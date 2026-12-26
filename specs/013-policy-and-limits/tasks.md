@@ -10,15 +10,15 @@
 
 ## Phase 2: Foundational
 
-- [ ] T001 `lib/app-info.ts` を作る（アプリ名 `共有家計簿`、運営者 `udon`、問い合わせ先、文書の最終更新日）
+- [X] T001 `lib/app-info.ts` を作る（アプリ名 `共有家計簿`、運営者 `udon`、問い合わせ先、文書の最終更新日）
 
 ## Phase 3: User Story 1 - 登録の前に文書を読める (P1) 🎯 MVP
 
 **Independent Test**: ログインせずに開け、登録画面とメニューから開ける。
 
-- [ ] T002 [US1] `tests/e2e/legal.spec.ts`（未ログインで開ける、運営者と問い合わせ先と更新日、登録画面とメニューのリンク）を書いて失敗を確認する
-- [ ] T003 [US1] `components/legal-page.tsx`、`app/privacy/page.tsx`、`app/terms/page.tsx` を作る。本文は requirements.md の8.4と、今のコードの動きに合わせる
-- [ ] T004 [US1] `app/(auth)/signup/signup-form.tsx` と `components/header-menu.tsx` にリンクを足す
+- [X] T002 [US1] `tests/e2e/legal.spec.ts`（未ログインで開ける、運営者と問い合わせ先と更新日、登録画面とメニューのリンク）を書いて失敗を確認する
+- [X] T003 [US1] `components/legal-page.tsx`、`app/privacy/page.tsx`、`app/terms/page.tsx` を作る。本文は requirements.md の8.4と、今のコードの動きに合わせる
+- [X] T004 [US1] `app/(auth)/signup/signup-form.tsx` と `components/header-menu.tsx` にリンクを足す
 
 ## Phase 4: User Story 2 - 上限 (P2)
 

@@ -92,6 +92,17 @@ export function SignupForm({ next }: { next: string }) {
               />
             </Field>
             {error && <ErrorMessage testId="signup-error">{error}</ErrorMessage>}
+            <p className="text-xs text-muted">
+              アカウントを作成すると、
+              <Link href="/terms" className="text-primary hover:underline">
+                利用規約
+              </Link>
+              と
+              <Link href="/privacy" className="text-primary hover:underline">
+                プライバシーポリシー
+              </Link>
+              に同意したことになります。
+            </p>
             <Button data-testid="signup-submit" type="submit" loading={submitting}>
               アカウントを作成する
             </Button>

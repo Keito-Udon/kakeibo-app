@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeftRight, KeyRound, Link2, LogOut, Wallet, MoreHorizontal, UserCog, UserX, Users } from "lucide-react";
+import { ArrowLeftRight, FileText, KeyRound, Link2, LogOut, Wallet, MoreHorizontal, ShieldCheck, UserCog, UserX, Users } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
@@ -65,6 +65,14 @@ export function HeaderMenu() {
           <Link data-testid="header-menu-delete-account" href="/delete-account" className={itemClass}>
             <UserX className="size-4 text-muted" aria-hidden="true" />
             アカウント削除
+          </Link>
+          <Link data-testid="header-menu-terms" href="/terms" className={itemClass}>
+            <FileText className="size-4 text-muted" aria-hidden="true" />
+            利用規約
+          </Link>
+          <Link data-testid="header-menu-privacy" href="/privacy" className={itemClass}>
+            <ShieldCheck className="size-4 text-muted" aria-hidden="true" />
+            プライバシーポリシー
           </Link>
           <form action={logout} className="border-t border-border">
             <button data-testid="header-menu-logout" type="submit" className={itemClass}>
