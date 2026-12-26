@@ -7,8 +7,8 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 `mobile/` にExpo SDK 58のアプリを作り、不要な見本を消す。`app.json` はiPhoneの縦向きのみ、仮の名前「共有家計簿」にする
-- [ ] T002 ルートの `tsconfig.json`、`eslint.config.mjs` の対象から `mobile/` を外し、Web版の型チェック、lint、テスト、ビルドが通ることを確認する
+- [X] T001 `mobile/` にExpo SDK 58のアプリを作り、不要な見本を消す。`app.json` はiPhoneの縦向きのみ、仮の名前「共有家計簿」にする
+- [X] T002 ルートの `tsconfig.json`、`eslint.config.mjs` の対象から `mobile/` を外し、Web版の型チェック、lint、テスト、ビルドが通ることを確認する
 - [ ] T003 仮の画面を1つ出して、iPhoneのExpo Goで開けることを利用者に確認してもらう
 
 ## Phase 2: Foundational

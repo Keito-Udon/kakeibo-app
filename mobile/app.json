@@ -1,0 +1,16 @@
+{
+  "expo": {
+    "name": "共有家計簿",
+    "slug": "kakeibo",
+    "scheme": "kakeibo",
+    "version": "1.0.0",
+    "platforms": ["ios"],
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": false
+    },
+    "plugins": ["expo-router", "expo-secure-store"]
+  }
+}
