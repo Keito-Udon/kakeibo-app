@@ -10,19 +10,19 @@
 
 ## Phase 2: Foundational
 
-- [ ] T001 `lib/deleted-user.ts` を作る。定数: 表示名 `退会したユーザー`、内訳の行の userId `deleted`、削除後の loginId `deleted:<利用者のID>`
-- [ ] T002 `lib/rate-limit.ts` の `limiters.reissue` を `confirm` に改名し（15分に10回、キーは利用者ID）、`app/api/me/recovery-code/route.ts` を合わせる
+- [X] T001 `lib/deleted-user.ts` を作る。定数: 表示名 `退会したユーザー`、内訳の行の userId `deleted`、削除後の loginId `deleted:<利用者のID>`
+- [X] T002 `lib/rate-limit.ts` の `limiters.reissue` を `confirm` に改名し（15分に10回、キーは利用者ID）、`app/api/me/recovery-code/route.ts` を合わせる
 
 ## Phase 3: User Story 1 - 自分のアカウントを削除する (P1) 🎯 MVP
 
 **Independent Test**: 削除後、同じIDとパスワードでログインできない。
 
-- [ ] T003 [US1] `tests/unit/account-deletion.test.ts`: 違うパスワードは何も変えない／削除後の値（loginId は `deleted:<ID>`、displayName は `退会したユーザー`、passwordHash は空文字、recoveryCodeHash と selectedGroupId は null、deletedAt あり、sessionVersion +1）／RefreshToken と所属が消える／同じログインIDで登録できる／二重の実行は1回分。失敗を確認する
-- [ ] T004 [US1] `tests/e2e/delete-account.spec.ts`: メニューから削除して `/login?deleted=1` の表示、ログインできない、違うパスワードの表示、別の端末がログイン画面に戻る、グループ未参加でも削除できる。失敗を確認する
-- [ ] T005 [US1] `lib/account-deletion.ts`: `deleteAccount(userId, password)` を作る。1つのトランザクションで、利用者の行、所属グループの行（ID順）を `FOR UPDATE` で固定してから、data-model.md の通りに更新する。違うパスワードは false。`user.delete` を記録する（個人の情報は入れない）
-- [ ] T006 [US1] `app/(dashboard)/delete-account/` に `page.tsx`（説明、戻るリンク `/`）、フォーム（`delete-password`、`delete-submit`、`delete-error`）、`actions.ts` を作る。回数制限は `limiters.confirm`。成功したら `signOut` で `/login?deleted=1` へ移る
-- [ ] T007 [US1] `app/(auth)/login/page.tsx` に、`?deleted=1` のとき「アカウントを削除しました」を表示する
-- [ ] T008 [US1] 入口を足す: `components/header-menu.tsx` に「アカウント削除」、`components/create-group-form.tsx` はグループがない場合（`backHref` が null）にリンクを出す
+- [X] T003 [US1] `tests/unit/account-deletion.test.ts`: 違うパスワードは何も変えない／削除後の値（loginId は `deleted:<ID>`、displayName は `退会したユーザー`、passwordHash は空文字、recoveryCodeHash と selectedGroupId は null、deletedAt あり、sessionVersion +1）／RefreshToken と所属が消える／同じログインIDで登録できる／二重の実行は1回分。失敗を確認する
+- [X] T004 [US1] `tests/e2e/delete-account.spec.ts`: メニューから削除して `/login?deleted=1` の表示、ログインできない、違うパスワードの表示、別の端末がログイン画面に戻る、グループ未参加でも削除できる。失敗を確認する
+- [X] T005 [US1] `lib/account-deletion.ts`: `deleteAccount(userId, password)` を作る。1つのトランザクションで、利用者の行、所属グループの行（ID順）を `FOR UPDATE` で固定してから、data-model.md の通りに更新する。違うパスワードは false。`user.delete` を記録する（個人の情報は入れない）
+- [X] T006 [US1] `app/(dashboard)/delete-account/` に `page.tsx`（説明、戻るリンク `/`）、フォーム（`delete-password`、`delete-submit`、`delete-error`）、`actions.ts` を作る。回数制限は `limiters.confirm`。成功したら `signOut` で `/login?deleted=1` へ移る
+- [X] T007 [US1] `app/(auth)/login/page.tsx` に、`?deleted=1` のとき「アカウントを削除しました」を表示する
+- [X] T008 [US1] 入口を足す: `components/header-menu.tsx` に「アカウント削除」、`components/create-group-form.tsx` はグループがない場合（`backHref` が null）にリンクを出す
 
 ## Phase 4: User Story 2 - 記録と残額が変わらない (P2)
 

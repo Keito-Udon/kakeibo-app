@@ -75,6 +75,17 @@ export function CreateGroupForm({ backHref }: { backHref: string | null }) {
           </Button>
         </form>
       </Card>
+
+      {/* グループがないとメニューがないので、ここから削除の画面へ行けるようにする（007 FR-001） */}
+      {!hasGroup && (
+        <Link
+          data-testid="groups-new-delete-account"
+          href="/delete-account"
+          className="text-sm text-muted hover:underline"
+        >
+          アカウント削除
+        </Link>
+      )}
     </main>
   );
 }

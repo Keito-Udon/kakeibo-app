@@ -18,7 +18,7 @@ export async function POST(request: Request) {
 
   // ログイン中の端末を他人が触っても、パスワードを何度も試せないようにする
   const userId = session.user.id;
-  if (!limiters.reissue.take(userId)) {
+  if (!limiters.confirm.take(userId)) {
     return NextResponse.json({ error: RATE_LIMIT_MESSAGE }, { status: 429 });
   }
 
@@ -28,6 +28,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "パスワードが違います" }, { status: 403 });
   }
 
-  limiters.reissue.reset(userId);
+  limiters.confirm.reset(userId);
   return NextResponse.json({ recoveryCode });
 }
