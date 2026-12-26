@@ -1,9 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, describe, expect, it } from "vitest";
 
-import { deleteAccount } from "@/lib/account-deletion";
+import { deleteAccount, getGroupsToBeDeleted } from "@/lib/account-deletion";
 import { registerUser } from "@/lib/accounts";
 import { prisma } from "@/lib/db";
+import { createGroup } from "@/lib/groups";
+import { InviteNotFoundError, joinGroupByToken } from "@/lib/invites";
 
 const PASSWORD = "password123";
 const userIds: string[] = [];
@@ -81,5 +83,107 @@ describe("deleteAccount", () => {
     await Promise.all([deleteAccount(userId, PASSWORD), deleteAccount(userId, PASSWORD)]);
 
     expect((await find(userId)).sessionVersion).toBe(before.sessionVersion + 1);
+  });
+});
+
+// 007 US3: 管理者の引き継ぎと、空のグループの削除
+describe("deleteAccount and groups", () => {
+  const day = (n: number) => new Date(Date.UTC(2026, 0, n));
+  const roles = async (groupId: string) =>
+    Object.fromEntries(
+      (await prisma.groupMember.findMany({ where: { groupId } })).map((m) => [m.userId, m.role]),
+    );
+
+  it("makes the earliest member admin when the only admin leaves", async () => {
+    const [admin, early, late] = [await register(), await register(), await register()];
+    const groupId = await group([
+      { userId: admin.userId, role: "ADMIN", joinedAt: day(1) },
+      { userId: late.userId, joinedAt: day(3) },
+      { userId: early.userId, joinedAt: day(2) },
+    ]);
+
+    await deleteAccount(admin.userId, PASSWORD);
+
+    await expect(roles(groupId)).resolves.toEqual({ [early.userId]: "ADMIN", [late.userId]: "MEMBER" });
+  });
+
+  it("keeps roles when another admin remains", async () => {
+    const [a, b, c] = [await register(), await register(), await register()];
+    const groupId = await group([
+      { userId: a.userId, role: "ADMIN", joinedAt: day(1) },
+      { userId: b.userId, joinedAt: day(2) },
+      { userId: c.userId, role: "ADMIN", joinedAt: day(3) },
+    ]);
+
+    await deleteAccount(a.userId, PASSWORD);
+
+    await expect(roles(groupId)).resolves.toEqual({ [b.userId]: "MEMBER", [c.userId]: "ADMIN" });
+  });
+
+  it("deletes a group with no other members, with all its data", async () => {
+    const { userId } = await register();
+    const groupId = await group([{ userId, role: "ADMIN" }]);
+    const by = { groupId, createdById: userId, paidById: userId };
+    await prisma.expenseRecord.create({
+      data: { ...by, amount: 1, title: "a", paymentMethod: "CASH", spentOn: "2026-01-01" },
+    });
+    await prisma.deposit.create({ data: { ...by, amount: 1, depositedOn: "2026-01-01" } });
+    await prisma.monthlyBudget.create({
+      data: { groupId, yearMonth: "2026-01", amount: 1, updatedById: userId },
+    });
+    await prisma.inviteToken.create({ data: { groupId, createdBy: userId, token: randomUUID() } });
+
+    await expect(getGroupsToBeDeleted(userId)).resolves.toEqual([{ id: groupId, name: "削除テスト" }]);
+    await deleteAccount(userId, PASSWORD);
+
+    await expect(prisma.group.count({ where: { id: groupId } })).resolves.toBe(0);
+    await expect(prisma.expenseRecord.count({ where: { groupId } })).resolves.toBe(0);
+    await expect(prisma.inviteToken.count({ where: { groupId } })).resolves.toBe(0);
+  });
+
+  it("keeps an admin when two admins delete at the same time", async () => {
+    const [a, b, c] = [await register(), await register(), await register()];
+    const groupId = await group([
+      { userId: a.userId, role: "ADMIN", joinedAt: day(1) },
+      { userId: b.userId, role: "ADMIN", joinedAt: day(2) },
+      { userId: c.userId, joinedAt: day(3) },
+    ]);
+
+    await Promise.all([deleteAccount(a.userId, PASSWORD), deleteAccount(b.userId, PASSWORD)]);
+
+    await expect(roles(groupId)).resolves.toEqual({ [c.userId]: "ADMIN" });
+  });
+
+  it("stays consistent when someone joins while the last member deletes", async () => {
+    for (let i = 0; i < 5; i++) {
+      const [last, joiner] = [await register(), await register()];
+      const groupId = await group([{ userId: last.userId, role: "ADMIN" }]);
+      const token = randomUUID();
+      await prisma.inviteToken.create({ data: { groupId, createdBy: last.userId, token } });
+
+      const [, joined] = await Promise.allSettled([
+        deleteAccount(last.userId, PASSWORD),
+        joinGroupByToken(joiner.userId, token),
+      ]);
+
+      if (joined.status === "fulfilled") {
+        await expect(roles(groupId)).resolves.toEqual({ [joiner.userId]: "ADMIN" });
+      } else {
+        expect(joined.reason).toBeInstanceOf(InviteNotFoundError);
+        await expect(prisma.group.count({ where: { id: groupId } })).resolves.toBe(0);
+      }
+    }
+  });
+
+  it("does not let a deleted user join or create a group", async () => {
+    const [owner, gone] = [await register(), await register()];
+    const groupId = await group([{ userId: owner.userId, role: "ADMIN" }]);
+    const token = randomUUID();
+    await prisma.inviteToken.create({ data: { groupId, createdBy: owner.userId, token } });
+    await deleteAccount(gone.userId, PASSWORD);
+
+    await expect(joinGroupByToken(gone.userId, token)).rejects.toThrow();
+    await expect(createGroup(gone.userId, "復活")).rejects.toThrow();
+    await expect(prisma.groupMember.count({ where: { userId: gone.userId } })).resolves.toBe(0);
   });
 });

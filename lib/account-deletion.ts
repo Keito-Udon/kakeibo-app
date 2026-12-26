@@ -5,6 +5,39 @@ import { prisma } from "@/lib/db";
 import { DELETED_DISPLAY_NAME, deletedLoginId } from "@/lib/deleted-user";
 import { logger } from "@/lib/logger";
 
+// 削除すると一緒に消えるグループ（自分しかいないグループ）
+export function getGroupsToBeDeleted(userId: string) {
+  return prisma.group.findMany({
+    where: { members: { some: { userId }, every: { userId } } },
+    select: { id: true, name: true },
+    orderBy: { createdAt: "asc" },
+  });
+}
+
+// 自分を除いたメンバーに合わせて、グループを引き継ぐか消す（007 FR-030, FR-031）
+async function leaveGroup(tx: Prisma.TransactionClient, userId: string, groupId: string) {
+  const others = await tx.groupMember.findMany({
+    where: { groupId, userId: { not: userId } },
+    orderBy: [{ joinedAt: "asc" }, { id: "asc" }],
+  });
+
+  if (others.length === 0) {
+    const where = { groupId };
+    await tx.expenseRecord.deleteMany({ where });
+    await tx.deposit.deleteMany({ where });
+    await tx.monthlyBudget.deleteMany({ where });
+    await tx.inviteToken.deleteMany({ where });
+    await tx.groupMember.deleteMany({ where });
+    await tx.group.delete({ where: { id: groupId } });
+    return true;
+  }
+
+  if (!others.some((m) => m.role === "ADMIN")) {
+    await tx.groupMember.update({ where: { id: others[0].id }, data: { role: "ADMIN" } });
+  }
+  return false;
+}
+
 // アカウントを削除する（007）。パスワードが違えば何も変えずに false。
 // 利用者の行は残し、個人の情報と所属を消す（research.md #1）
 export async function deleteAccount(userId: string, password: string): Promise<boolean> {
@@ -26,6 +59,10 @@ export async function deleteAccount(userId: string, password: string): Promise<b
       await tx.$queryRaw`SELECT id FROM "Group" WHERE id IN (${Prisma.join(groupIds)}) ORDER BY id FOR UPDATE`;
     }
 
+    let deletedGroupCount = 0;
+    for (const groupId of groupIds) {
+      if (await leaveGroup(tx, userId, groupId)) deletedGroupCount += 1;
+    }
     await tx.groupMember.deleteMany({ where: { userId } });
     await tx.refreshToken.deleteMany({ where: { userId } });
     await tx.user.update({
@@ -40,7 +77,7 @@ export async function deleteAccount(userId: string, password: string): Promise<b
         sessionVersion: { increment: 1 },
       },
     });
-    logger.info("user.delete", { userId });
+    logger.info("user.delete", { userId, deletedGroupCount });
   });
   return true;
 }

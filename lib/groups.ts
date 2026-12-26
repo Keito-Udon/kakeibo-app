@@ -1,4 +1,4 @@
-import type { Group } from "@prisma/client";
+import type { Group, Prisma } from "@prisma/client";
 
 import { prisma } from "@/lib/db";
 import { logger } from "@/lib/logger";
@@ -12,12 +12,26 @@ export async function isGroupMember(userId: string, groupId: string): Promise<bo
   return membership !== null;
 }
 
+// アカウントの削除と同時に届いた要求で、所属が復活しないようにする（007 research.md #2）。
+// 利用者の行を固定するので、所属を増やす操作と同じトランザクションで呼ぶ
+export async function assertActiveUser(tx: Prisma.TransactionClient, userId: string) {
+  const rows = await tx.$queryRaw<unknown[]>`
+    SELECT id FROM "User" WHERE id = ${userId} AND "deletedAt" IS NULL FOR SHARE`;
+  if (rows.length === 0) {
+    throw new Error(`user ${userId} is deleted`);
+  }
+}
+
 // グループを作る。作成者は管理者になり（005 FR-012）、作ったグループが選択中になる（FR-026）
 export async function createGroup(userId: string, name: string): Promise<Group> {
-  const group = await prisma.group.create({
-    data: { name, members: { create: { userId, role: "ADMIN" } } },
+  const group = await prisma.$transaction(async (tx) => {
+    await assertActiveUser(tx, userId);
+    const created = await tx.group.create({
+      data: { name, members: { create: { userId, role: "ADMIN" } } },
+    });
+    await tx.user.update({ where: { id: userId }, data: { selectedGroupId: created.id } });
+    return created;
   });
-  await prisma.user.update({ where: { id: userId }, data: { selectedGroupId: group.id } });
   logger.info("group.create", { groupId: group.id, userId });
   return group;
 }

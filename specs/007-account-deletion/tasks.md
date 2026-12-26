@@ -36,13 +36,13 @@
 
 **Independent Test**: 唯一の管理者を削除すると最も早いメンバーが管理者になり、1人だけのグループは消える。
 
-- [ ] T012 [US3] `tests/unit/account-deletion.test.ts` に足す: 管理者の引き継ぎ（joinedAt、id の順）／他に管理者がいれば変えない／1人だけのグループは支出、入金、予算、招待リンクごと消える／管理者2人の同時削除で管理者が残る／削除と参加が同時でも矛盾しない。失敗を確認する
-- [ ] T013 [US3] `lib/account-deletion.ts` に、管理者の引き継ぎ、空のグループの削除、消えるグループの一覧を足し、`app/(dashboard)/delete-account/page.tsx` に一覧を表示する（`delete-group-names`）
-- [ ] T014 [US3] `lib/invites.ts` と `lib/groups.ts` の参加・作成は、利用者が削除済みでないことを同じトランザクションで確認する。参加先が消えていた場合は `InviteNotFoundError`
+- [X] T012 [US3] `tests/unit/account-deletion.test.ts` に足す: 管理者の引き継ぎ（joinedAt、id の順）／他に管理者がいれば変えない／1人だけのグループは支出、入金、予算、招待リンクごと消える／管理者2人の同時削除で管理者が残る／削除と参加が同時でも矛盾しない。失敗を確認する
+- [X] T013 [US3] `lib/account-deletion.ts` に、管理者の引き継ぎ、空のグループの削除、消えるグループの一覧を足し、`app/(dashboard)/delete-account/page.tsx` に一覧を表示する（`delete-group-names`）
+- [X] T014 [US3] `lib/invites.ts` と `lib/groups.ts` の参加・作成は、利用者が削除済みでないことを同じトランザクションで確認する。参加先が消えていた場合は `InviteNotFoundError`
 
 ## Phase 6: Polish
 
-- [ ] T015 `README.md` の主な機能に削除を足し、quickstart.md の確認、lint、型チェック、全テスト、ビルドを実行する
+- [X] T015 `README.md` の主な機能に削除を足し、quickstart.md の確認、lint、型チェック、全テスト、ビルドを実行する
 
 ## Dependencies
 

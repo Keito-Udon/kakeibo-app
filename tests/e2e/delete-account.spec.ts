@@ -35,6 +35,8 @@ test("メニューから削除すると、ログインできなくなり、他�
   await page.getByTestId("header-menu-delete-account").click();
   await page.waitForURL("/delete-account");
   await page.waitForLoadState("networkidle");
+  // 自分しかいないグループは一緒に消えることを、先に知らせる
+  await expect(page.getByTestId("delete-group-names")).toContainText("削除の家");
 
   await deleteFromForm(page, "wrong-password");
   await expect(page.getByTestId("delete-error")).toHaveText("パスワードが違います");
