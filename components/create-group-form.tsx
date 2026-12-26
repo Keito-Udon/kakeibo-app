@@ -17,6 +17,7 @@ export function CreateGroupForm({ backHref }: { backHref: string | null }) {
   const hasGroup = backHref !== null;
   const router = useRouter();
   const [name, setName] = useState("");
+  const [useBudget, setUseBudget] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -25,7 +26,7 @@ export function CreateGroupForm({ backHref }: { backHref: string | null }) {
     setSubmitting(true);
     setError(null);
     try {
-      await postJson("/api/groups", { name });
+      await postJson("/api/groups", { name, useBudget });
       router.push("/");
     } catch {
       setError("グループの作成に失敗しました");
@@ -69,6 +70,17 @@ export function CreateGroupForm({ backHref }: { backHref: string | null }) {
               required
             />
           </Field>
+          {/* 010: 使わないグループは、財布の残高だけで管理する */}
+          <label className="flex items-center gap-2 text-sm text-foreground">
+            <input
+              data-testid="create-group-use-budget"
+              type="checkbox"
+              checked={useBudget}
+              onChange={(e) => setUseBudget(e.target.checked)}
+              className="size-4"
+            />
+            月の予算を使う
+          </label>
           {error && <ErrorMessage>{error}</ErrorMessage>}
           <Button data-testid="create-group-submit" type="submit" loading={submitting}>
             作成する

@@ -1,7 +1,7 @@
 import { afterAll, describe, expect, it } from "vitest";
 
 import { prisma } from "@/lib/db";
-import { getMonthSummary, hasAnyBudget, setMonthlyBudget } from "@/lib/budget";
+import { getMonthSummary, needsBudgetDecision, setMonthlyBudget } from "@/lib/budget";
 
 // FR-005, FR-010〜FR-014: 月別の設定額・繰越と、支出日（spentOn）基準の集計
 describe("monthly budget (DB)", () => {
@@ -102,11 +102,11 @@ describe("monthly budget (DB)", () => {
     ]);
   });
 
-  it("hasAnyBudget is true only after a budget is set", async () => {
+  it("asks for a budget only until one is set", async () => {
     const { user, group } = await makeGroupWithMember("has");
-    await expect(hasAnyBudget(group.id)).resolves.toBe(false);
+    await expect(needsBudgetDecision(group)).resolves.toBe(true);
     await setMonthlyBudget(group.id, "2026-09", 1, user.id);
-    await expect(hasAnyBudget(group.id)).resolves.toBe(true);
+    await expect(needsBudgetDecision(group)).resolves.toBe(false);
   });
 
   // 003: メンバーごとの支払額（memberTotals）

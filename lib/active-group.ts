@@ -2,7 +2,7 @@ import type { Group } from "@prisma/client";
 import { redirect } from "next/navigation";
 
 import { auth } from "@/lib/auth";
-import { hasAnyBudget } from "@/lib/budget";
+import { needsBudgetDecision } from "@/lib/budget";
 import { currentYearMonthJst } from "@/lib/date";
 import { resolveSelectedGroup } from "@/lib/groups";
 
@@ -25,7 +25,7 @@ export async function requireActiveGroup(): Promise<{ userId: string; group: Gro
 
 export async function requireBudgetedGroup(): Promise<{ userId: string; group: Group }> {
   const active = await requireActiveGroup();
-  if (!(await hasAnyBudget(active.group.id))) {
+  if (await needsBudgetDecision(active.group)) {
     redirect(`/months/${currentYearMonthJst()}/budget`);
   }
   return active;

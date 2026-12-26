@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 
 import { auth } from "@/lib/auth";
-import { hasAnyBudget } from "@/lib/budget";
+import { needsBudgetDecision } from "@/lib/budget";
 import { currentYearMonthJst } from "@/lib/date";
 import { resolveSelectedGroup } from "@/lib/groups";
 
@@ -20,7 +20,7 @@ export default async function RootPage() {
 
   // (2) グループで一度も予算が設定されていなければ初回の予算決定画面へ、(3) それ以外はカレンダーへ
   const thisMonth = currentYearMonthJst();
-  if (!(await hasAnyBudget(group.id))) {
+  if (await needsBudgetDecision(group)) {
     redirect(`/months/${thisMonth}/budget`);
   }
   redirect(`/months/${thisMonth}`);

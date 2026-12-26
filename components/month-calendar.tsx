@@ -38,6 +38,8 @@ export function MonthCalendar({
   const remaining = data?.remaining ?? null;
   const isOverBudget = remaining !== null && remaining < 0;
   const balance = data?.balance ?? null;
+  // 010: 予算を使わないグループは、残額の代わりに残高を大きく出す
+  const noBudget = data?.useBudget === false;
 
   return (
     <main
@@ -64,13 +66,19 @@ export function MonthCalendar({
           </Link>
           {/* 年月をタップするとその月の予算変更画面へ（FR-006） */}
           <h1 className="text-xl font-bold text-foreground">
-            <Link
-              data-testid="calendar-year-month"
-              href={`/months/${yearMonth}/budget`}
-              className="rounded-lg px-2 py-1 underline-offset-4 hover:underline"
-            >
-              {formatYearMonth(yearMonth)}
-            </Link>
+            {data?.budgetEditable === false ? (
+              <span data-testid="calendar-year-month" className="px-2 py-1">
+                {formatYearMonth(yearMonth)}
+              </span>
+            ) : (
+              <Link
+                data-testid="calendar-year-month"
+                href={`/months/${yearMonth}/budget`}
+                className="rounded-lg px-2 py-1 underline-offset-4 hover:underline"
+              >
+                {formatYearMonth(yearMonth)}
+              </Link>
+            )}
           </h1>
           <Link
             data-testid="calendar-next"
@@ -81,35 +89,37 @@ export function MonthCalendar({
             <ChevronRight className="size-5" aria-hidden="true" />
           </Link>
         </div>
-        <p
-          data-testid="calendar-remaining"
-          data-negative={isOverBudget ? "true" : "false"}
-          className="text-center"
-        >
-          {data === undefined ? (
-            <span className="text-sm text-muted">読み込み中…</span>
-          ) : remaining === null ? (
-            <span className="text-lg font-semibold text-muted">予算なし</span>
-          ) : (
-            <>
-              <span className="text-sm text-muted">残額 </span>
-              <span
-                className={`text-3xl font-bold ${isOverBudget ? "text-danger" : "text-foreground"}`}
-              >
-                {formatYen(remaining)}
-              </span>
-            </>
-          )}
-        </p>
+        {!noBudget && (
+          <p
+            data-testid="calendar-remaining"
+            data-negative={isOverBudget ? "true" : "false"}
+            className="text-center"
+          >
+            {data === undefined ? (
+              <span className="text-sm text-muted">読み込み中…</span>
+            ) : remaining === null ? (
+              <span className="text-lg font-semibold text-muted">予算なし</span>
+            ) : (
+              <>
+                <span className="text-sm text-muted">残額 </span>
+                <span
+                  className={`text-3xl font-bold ${isOverBudget ? "text-danger" : "text-foreground"}`}
+                >
+                  {formatYen(remaining)}
+                </span>
+              </>
+            )}
+          </p>
+        )}
         {/* 財布の残高は、入金を使っているグループだけに出す（009 FR-011） */}
         {balance !== null && (
           <Link
             data-testid="calendar-balance"
             href="/deposits"
-            className="self-center rounded-lg px-2 py-1 text-sm text-muted underline-offset-4 hover:underline"
+            className={`self-center rounded-lg px-2 py-1 text-muted underline-offset-4 hover:underline ${noBudget ? "text-base" : "text-sm"}`}
           >
             財布の残高{" "}
-            <span className={`font-bold ${balance < 0 ? "text-danger" : "text-foreground"}`}>
+            <span className={`font-bold ${noBudget ? "text-3xl" : ""} ${balance < 0 ? "text-danger" : "text-foreground"}`}>
               {formatYen(balance)}
             </span>
           </Link>

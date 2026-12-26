@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { auth } from "@/lib/auth";
-import { setMonthlyBudget } from "@/lib/budget";
+import { canSetBudget, setMonthlyBudget } from "@/lib/budget";
 import { isValidYearMonth } from "@/lib/date";
 import { isGroupMember } from "@/lib/groups";
 import { monthlyBudgetInputSchema } from "@/lib/validation/expense";
@@ -27,6 +27,10 @@ export async function PUT(
   const parsed = monthlyBudgetInputSchema.safeParse(await request.json());
   if (!parsed.success) {
     return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
+  }
+
+  if (!(await canSetBudget(groupId, yearMonth))) {
+    return NextResponse.json({ error: "このグループは、この月の予算を使いません" }, { status: 409 });
   }
 
   const budget = await setMonthlyBudget(groupId, yearMonth, parsed.data.amount, session.user.id);

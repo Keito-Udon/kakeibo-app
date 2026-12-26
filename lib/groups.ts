@@ -1,5 +1,6 @@
 import type { Group, Prisma } from "@prisma/client";
 
+import { currentYearMonthJst } from "@/lib/date";
 import { prisma } from "@/lib/db";
 import { logger } from "@/lib/logger";
 
@@ -38,11 +39,21 @@ export async function getRole(userId: string, groupId: string) {
 }
 
 // グループを作る。作成者は管理者になり（005 FR-012）、作ったグループが選択中になる（FR-026）
-export async function createGroup(userId: string, name: string): Promise<Group> {
+export async function createGroup(
+  userId: string,
+  name: string,
+  { useBudget = true, now = new Date() }: { useBudget?: boolean; now?: Date } = {},
+): Promise<Group> {
   const group = await prisma.$transaction(async (tx) => {
     await assertActiveUser(tx, userId);
     const created = await tx.group.create({
-      data: { name, members: { create: { userId, role: "ADMIN" } } },
+      data: {
+        name,
+        useBudget,
+        members: { create: { userId, role: "ADMIN" } },
+        // 使わない場合は、今月から使っていない期間とする（010）
+        budgetPauses: useBudget ? undefined : { create: { fromMonth: currentYearMonthJst(now) } },
+      },
     });
     await tx.user.update({ where: { id: userId }, data: { selectedGroupId: created.id } });
     return created;

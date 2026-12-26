@@ -16,7 +16,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "name is required" }, { status: 400 });
   }
 
-  const group = await createGroup(session.user.id, name);
+  const group = await createGroup(session.user.id, name, { useBudget: body.useBudget !== false });
 
   return NextResponse.json({ groupId: group.id }, { status: 201 });
 }

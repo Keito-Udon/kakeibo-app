@@ -22,7 +22,11 @@ export async function GET(_request: Request, { params }: Context) {
     return NextResponse.json({ error: "forbidden" }, { status: 403 });
   }
 
-  const [balance, deposits] = await Promise.all([getBalance(groupId), listDeposits(groupId)]);
+  const group = await prisma.group.findUniqueOrThrow({ where: { id: groupId } });
+  const [balance, deposits] = await Promise.all([
+    getBalance(groupId, { always: !group.useBudget }),
+    listDeposits(groupId),
+  ]);
   return NextResponse.json({
     balance,
     deposits: deposits.map((d) => ({ ...d, canModify: canModifyRecord(session.user.id, role, d) })),

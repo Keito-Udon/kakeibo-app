@@ -59,6 +59,7 @@ model Group {
   expenses       ExpenseRecord[]
   monthlyBudgets MonthlyBudget[]
   deposits       Deposit[]
+  budgetPauses   BudgetPause[]
   selectedBy     User[]          @relation("UserSelectedGroup")
 }
 
@@ -157,4 +158,16 @@ model RefreshToken {
   createdAt DateTime  @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// 月の予算を使わなかった期間（010）。fromMonth <= 月 < toMonth。toMonth が null なら今も使っていない
+model BudgetPause {
+  id        String  @id @default(cuid())
+  groupId   String
+  fromMonth String // "YYYY-MM"
+  toMonth   String?
+
+  group Group @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@index([groupId])
 }

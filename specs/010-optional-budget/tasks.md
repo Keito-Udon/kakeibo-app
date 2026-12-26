@@ -10,16 +10,16 @@
 
 ## Phase 2: Foundational
 
-- [ ] T001 `prisma/schema.prisma` に `BudgetPause`（groupId は `onDelete: Cascade`、fromMonth、toMonth は null 可）を追加し、移行を作って適用する
+- [X] T001 `prisma/schema.prisma` に `BudgetPause`（groupId は `onDelete: Cascade`、fromMonth、toMonth は null 可）を追加し、移行を作って適用する
 
 ## Phase 3: User Story 1 - 予算を使わないグループを作る (P1) 🎯 MVP
 
 **Independent Test**: 「使わない」で作ると、予算の決定画面が出ずにカレンダーに着く。
 
-- [ ] T002 [US1] `tests/unit/optional-budget.test.ts`: 作成時の `useBudget` と期間の行、初期値は使う、予算の決定が必要かの判定、使わない場合は入金0件でも残高を返す。失敗を確認する
-- [ ] T003 [US1] `tests/e2e/optional-budget.spec.ts`: 使わずに作成 → カレンダー、残高0円、残額と予算の入口がない、支出で残高が減る、予算画面を直接開くと戻る、保存は409。失敗を確認する
-- [ ] T004 [US1] `lib/groups.ts`、`app/api/groups/route.ts`、`components/create-group-form.tsx` に作成時の選択を足す
-- [ ] T005 [US1] `lib/budget.ts` の判定と、`lib/active-group.ts`、`app/(dashboard)/page.tsx`、予算の画面とAPI、`lib/deposits.ts`、`components/month-calendar.tsx` を合わせる
+- [X] T002 [US1] `tests/unit/optional-budget.test.ts`: 作成時の `useBudget` と期間の行、初期値は使う、予算の決定が必要かの判定、使わない場合は入金0件でも残高を返す。失敗を確認する
+- [X] T003 [US1] `tests/e2e/optional-budget.spec.ts`: 使わずに作成 → カレンダー、残高0円、残額と予算の入口がない、支出で残高が減る、予算画面を直接開くと戻る、保存は409。失敗を確認する
+- [X] T004 [US1] `lib/groups.ts`、`app/api/groups/route.ts`、`components/create-group-form.tsx` に作成時の選択を足す
+- [X] T005 [US1] `lib/budget.ts` の判定と、`lib/active-group.ts`、`app/(dashboard)/page.tsx`、予算の画面とAPI、`lib/deposits.ts`、`components/month-calendar.tsx` を合わせる
 
 ## Phase 4: User Story 2 - 管理者が後から切り替える (P2)
 

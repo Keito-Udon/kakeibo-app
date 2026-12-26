@@ -24,9 +24,8 @@ export async function GET(
     return NextResponse.json({ error: `invalid yearMonth: ${yearMonth}` }, { status: 400 });
   }
 
-  const [summary, balance] = await Promise.all([
-    getMonthSummary(groupId, yearMonth),
-    getBalance(groupId),
-  ]);
+  const summary = await getMonthSummary(groupId, yearMonth);
+  // 予算を使わないグループは、入金がなくても残高を出す（010 FR-004）
+  const balance = await getBalance(groupId, { always: !summary.useBudget });
   return NextResponse.json({ ...summary, balance });
 }
