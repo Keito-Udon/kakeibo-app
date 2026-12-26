@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { getRole, isGroupMember } from "@/lib/groups";
-import { canModifyExpense } from "@/lib/permissions";
+import { canModifyRecord } from "@/lib/permissions";
 import { expenseUpdateSchema } from "@/lib/validation/expense";
 import { logger } from "@/lib/logger";
 
@@ -38,7 +38,7 @@ export async function PATCH(
     return NextResponse.json({ error: "expense not found" }, { status: 404 });
   }
 
-  if (!canModifyExpense(session.user.id, role, existing)) {
+  if (!canModifyRecord(session.user.id, role, existing)) {
     return forbiddenToModify(groupId, expenseId, session.user.id);
   }
 
@@ -92,7 +92,7 @@ export async function DELETE(
     return NextResponse.json({ error: "expense not found" }, { status: 404 });
   }
 
-  if (!canModifyExpense(session.user.id, role, existing)) {
+  if (!canModifyRecord(session.user.id, role, existing)) {
     return forbiddenToModify(groupId, expenseId, session.user.id);
   }
 

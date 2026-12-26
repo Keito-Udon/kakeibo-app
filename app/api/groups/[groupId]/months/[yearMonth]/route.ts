@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { getMonthSummary } from "@/lib/budget";
 import { isValidYearMonth } from "@/lib/date";
+import { getBalance } from "@/lib/deposits";
 import { isGroupMember } from "@/lib/groups";
 
 // カレンダー画面の表示に必要な値（予算・繰越・残額・日別合計）。SWRのポーリング対象（FR-013, FR-014）
@@ -23,5 +24,9 @@ export async function GET(
     return NextResponse.json({ error: `invalid yearMonth: ${yearMonth}` }, { status: 400 });
   }
 
-  return NextResponse.json(await getMonthSummary(groupId, yearMonth));
+  const [summary, balance] = await Promise.all([
+    getMonthSummary(groupId, yearMonth),
+    getBalance(groupId),
+  ]);
+  return NextResponse.json({ ...summary, balance });
 }

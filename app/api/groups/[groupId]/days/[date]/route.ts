@@ -4,7 +4,7 @@ import { auth } from "@/lib/auth";
 import { isValidDate } from "@/lib/date";
 import { getDayExpenses } from "@/lib/expenses";
 import { getRole } from "@/lib/groups";
-import { canModifyExpense } from "@/lib/permissions";
+import { canModifyRecord } from "@/lib/permissions";
 
 // 日別詳細画面の一覧。SWRのポーリング対象（FR-019, FR-021）
 export async function GET(
@@ -30,7 +30,7 @@ export async function GET(
     ...day,
     expenses: day.expenses.map((e) => ({
       ...e,
-      canModify: canModifyExpense(session.user.id, role, e),
+      canModify: canModifyRecord(session.user.id, role, e),
     })),
   });
 }

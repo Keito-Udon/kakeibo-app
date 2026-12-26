@@ -4,7 +4,7 @@ import { ExpenseForm } from "@/components/expense-form";
 import { requireBudgetedGroup } from "@/lib/active-group";
 import { prisma } from "@/lib/db";
 import { getGroupMembers, getRole } from "@/lib/groups";
-import { canModifyExpense } from "@/lib/permissions";
+import { canModifyRecord } from "@/lib/permissions";
 
 // 支出編集画面。全項目（支出日を含む）を変更できる（FR-020）
 export default async function EditExpensePage({
@@ -24,7 +24,7 @@ export default async function EditExpensePage({
     notFound();
   }
   const role = await getRole(userId, group.id);
-  if (!role || !canModifyExpense(userId, role, expense)) {
+  if (!role || !canModifyRecord(userId, role, expense)) {
     redirect(`/days/${expense.spentOn}`);
   }
   const members = await getGroupMembers(group.id);

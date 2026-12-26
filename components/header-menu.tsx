@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeftRight, KeyRound, Link2, LogOut, MoreHorizontal, UserCog, UserX, Users } from "lucide-react";
+import { ArrowLeftRight, KeyRound, Link2, LogOut, Wallet, MoreHorizontal, UserCog, UserX, Users } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
@@ -38,6 +38,10 @@ export function HeaderMenu() {
       </button>
       {open && (
         <div className="absolute right-0 z-10 mt-1 w-52 overflow-hidden rounded-xl border border-border bg-surface shadow-lg">
+          <Link data-testid="header-menu-deposits" href="/deposits" className={itemClass}>
+            <Wallet className="size-4 text-muted" aria-hidden="true" />
+            入金
+          </Link>
           <Link data-testid="header-menu-members" href="/members" className={itemClass}>
             <UserCog className="size-4 text-muted" aria-hidden="true" />
             メンバー

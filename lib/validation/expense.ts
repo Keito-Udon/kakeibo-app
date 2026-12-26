@@ -7,7 +7,7 @@ export const TITLE_MAX_CHARS = 50;
 export const MEMO_MAX_CHARS = 200;
 
 // 支出日は実在する "YYYY-MM-DD"。過去・未来のどちらも許可する（002 FR-017, Edge Cases）
-const spentOnSchema = z.string().refine(isValidDate, { message: "invalid date (YYYY-MM-DD)" });
+export const spentOnSchema = z.string().refine(isValidDate, { message: "invalid date (YYYY-MM-DD)" });
 
 // タイトル: 前後の空白を除いて1〜50文字（見た目の文字数）、改行なし（004 FR-002）
 const titleSchema = z
@@ -20,7 +20,7 @@ const titleSchema = z
   .refine((t) => !/[\r\n]/.test(t), { message: "title must not contain line breaks" });
 
 // メモ: 前後の空白を除いて200文字以下（改行も1文字）。"" はメモなし（004 FR-003）
-const memoSchema = z
+export const memoSchema = z
   .string()
   .trim()
   .refine((m) => countChars(m) <= MEMO_MAX_CHARS, {

@@ -10,17 +10,17 @@
 
 ## Phase 2: Foundational
 
-- [ ] T001 `lib/permissions.ts` の `canModifyExpense` を `canModifyRecord` に改名し、使っている所（支出のAPI、日ごとの一覧、編集画面、テスト）を合わせる
+- [X] T001 `lib/permissions.ts` の `canModifyExpense` を `canModifyRecord` に改名し、使っている所（支出のAPI、日ごとの一覧、編集画面、テスト）を合わせる
 
 ## Phase 3: User Story 1 - 入金を記録して残高を見る (P1) 🎯 MVP
 
 **Independent Test**: 残高が「入金の合計 − 共有の財布の支出の合計」になる。
 
-- [ ] T002 [US1] `tests/unit/deposits.test.ts`: 入力の条件（1円〜1億円の整数、メモ200文字、実在する日付）、残高（入金0件は null、共有の財布の支出を引く、立て替えは引かない、マイナスになる）、一覧の並び（日付の新しい順）。失敗を確認する
-- [ ] T003 [US1] `tests/e2e/deposits.spec.ts`: 入金がなければ残高を出さない、入金の記録、カレンダーの残高、支出で減る、別のメンバーの画面に反映、メンバーでない人は403。失敗を確認する
-- [ ] T004 [US1] `lib/validation/deposit.ts` と `lib/deposits.ts`（`listDeposits`、`getBalance`）を作る
-- [ ] T005 [US1] `app/api/groups/[groupId]/deposits/route.ts`（GET、POST。入金した人はメンバー限定）を作り、月の取得に `balance` を足す
-- [ ] T006 [US1] `components/deposit-list.tsx`、`components/deposit-form.tsx`、`app/(dashboard)/deposits/` の一覧と追加画面を作る。`components/month-calendar.tsx` に残高（一覧へのリンク）、`components/header-menu.tsx` に「入金」を足す
+- [X] T002 [US1] `tests/unit/deposits.test.ts`: 入力の条件（1円〜1億円の整数、メモ200文字、実在する日付）、残高（入金0件は null、共有の財布の支出を引く、立て替えは引かない、マイナスになる）、一覧の並び（日付の新しい順）。失敗を確認する
+- [X] T003 [US1] `tests/e2e/deposits.spec.ts`: 入金がなければ残高を出さない、入金の記録、カレンダーの残高、支出で減る、別のメンバーの画面に反映、メンバーでない人は403。失敗を確認する
+- [X] T004 [US1] `lib/validation/deposit.ts` と `lib/deposits.ts`（`listDeposits`、`getBalance`）を作る
+- [X] T005 [US1] `app/api/groups/[groupId]/deposits/route.ts`（GET、POST。入金した人はメンバー限定）を作り、月の取得に `balance` を足す
+- [X] T006 [US1] `components/deposit-list.tsx`、`components/deposit-form.tsx`、`app/(dashboard)/deposits/` の一覧と追加画面を作る。`components/month-calendar.tsx` に残高（一覧へのリンク）、`components/header-menu.tsx` に「入金」を足す
 
 ## Phase 4: User Story 2 - お金の出どころ (P2)
 

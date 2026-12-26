@@ -31,12 +31,13 @@ export function MonthCalendar({
   yearMonth: string;
   today: string;
 }) {
-  const { data } = useSWR<MonthSummaryResponse>(monthSummaryKey(groupId, yearMonth), fetcher, {
+  const { data } = useSWR<MonthSummaryResponse & { balance: number | null }>(monthSummaryKey(groupId, yearMonth), fetcher, {
     refreshInterval: POLL_INTERVAL_MS,
   });
 
   const remaining = data?.remaining ?? null;
   const isOverBudget = remaining !== null && remaining < 0;
+  const balance = data?.balance ?? null;
 
   return (
     <main
@@ -100,6 +101,19 @@ export function MonthCalendar({
             </>
           )}
         </p>
+        {/* 財布の残高は、入金を使っているグループだけに出す（009 FR-011） */}
+        {balance !== null && (
+          <Link
+            data-testid="calendar-balance"
+            href="/deposits"
+            className="self-center rounded-lg px-2 py-1 text-sm text-muted underline-offset-4 hover:underline"
+          >
+            財布の残高{" "}
+            <span className={`font-bold ${balance < 0 ? "text-danger" : "text-foreground"}`}>
+              {formatYen(balance)}
+            </span>
+          </Link>
+        )}
       </header>
 
       {/* 表示中の月の状況: 左にメンバーごとの支払額（003 FR-004）、右に日付ごとの支出 */}
