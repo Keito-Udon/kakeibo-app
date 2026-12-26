@@ -1,30 +1,28 @@
 import { NextResponse } from "next/server";
-import bcrypt from "bcryptjs";
 
-import { prisma } from "@/lib/db";
-import { signupSchema } from "@/lib/validation/auth";
+import { LoginIdTakenError, registerUser } from "@/lib/accounts";
 import { logger } from "@/lib/logger";
+import { clientKey, limiters, RATE_LIMIT_MESSAGE } from "@/lib/rate-limit";
+import { firstError, signupSchema } from "@/lib/validation/auth";
 
 export async function POST(request: Request) {
-  const body = await request.json();
-  const parsed = signupSchema.safeParse(body);
+  const parsed = signupSchema.safeParse(await request.json().catch(() => ({})));
   if (!parsed.success) {
-    return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
+    return NextResponse.json({ error: firstError(parsed.error) }, { status: 400 });
   }
 
-  const { email, password, displayName } = parsed.data;
-
-  const existing = await prisma.user.findUnique({ where: { email } });
-  if (existing) {
-    return NextResponse.json({ error: "email already registered" }, { status: 409 });
+  if (!limiters.signup.take(clientKey(request))) {
+    logger.info("user.signup.rate_limited", {});
+    return NextResponse.json({ error: RATE_LIMIT_MESSAGE }, { status: 429 });
   }
 
-  const passwordHash = await bcrypt.hash(password, 10);
-  const user = await prisma.user.create({
-    data: { email, passwordHash, displayName },
-  });
-
-  logger.info("user.signup", { userId: user.id, email: user.email });
-
-  return NextResponse.json({ userId: user.id }, { status: 201 });
+  try {
+    const { recoveryCode } = await registerUser(parsed.data);
+    return NextResponse.json({ recoveryCode }, { status: 201 });
+  } catch (error) {
+    if (error instanceof LoginIdTakenError) {
+      return NextResponse.json({ error: "このログインIDは使われています" }, { status: 409 });
+    }
+    throw error;
+  }
 }

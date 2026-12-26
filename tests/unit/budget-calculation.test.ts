@@ -11,7 +11,7 @@ describe("monthly budget (DB)", () => {
   async function makeUser(suffix: string) {
     const user = await prisma.user.create({
       data: {
-        email: `budget-${suffix}-${Date.now()}-${Math.random()}@example.com`,
+        loginId: `budget-${suffix}-${Date.now()}-${Math.random()}@example.com`,
         passwordHash: "test-hash",
         displayName: `Test ${suffix}`,
       },

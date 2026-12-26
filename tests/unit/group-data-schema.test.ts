@@ -10,7 +10,7 @@ describe("group data schema", () => {
 
   async function makeUser() {
     const user = await prisma.user.create({
-      data: { email: `schema-${randomUUID()}@example.com`, passwordHash: "x", displayName: "s" },
+      data: { loginId: `schema-${randomUUID()}@example.com`, passwordHash: "x", displayName: "s" },
     });
     userIds.push(user.id);
     return user;

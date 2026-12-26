@@ -11,7 +11,7 @@ describe("isGroupMember", () => {
   async function makeUser(suffix: string) {
     const user = await prisma.user.create({
       data: {
-        email: `group-auth-${suffix}-${Date.now()}@example.com`,
+        loginId: `group-auth-${suffix}-${Date.now()}@example.com`,
         passwordHash: "test-hash",
         displayName: `Test ${suffix}`,
       },

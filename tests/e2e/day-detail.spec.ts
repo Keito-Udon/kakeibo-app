@@ -7,7 +7,7 @@ import {
   gotoForInput,
   groupIdOnCalendar,
   signupAndLogin,
-  uniqueEmail,
+  uniqueLoginId,
 } from "./helpers";
 
 // User Story 3 (P2): 日別の支出詳細と支出の追加・編集・削除（quickstart.md シナリオ3、US3 AC1〜7）
@@ -18,7 +18,7 @@ test("日別詳細から支出を追加・編集・削除でき、カレンダ�
   const day6 = `${thisMonth}-06`;
   page.on("dialog", (dialog) => dialog.accept());
 
-  await signupAndLogin(page, uniqueEmail("day"), "詳細太郎");
+  await signupAndLogin(page, uniqueLoginId("day"), "詳細太郎");
   await createGroupWithBudget(page, "日別テスト", 20000);
   const groupId = await groupIdOnCalendar(page);
 
@@ -122,7 +122,7 @@ test("日別詳細から支出を追加・編集・削除でき、カレンダ�
   // 001のFR-007: グループ外のユーザーは日別APIにアクセスできない
   const outsiderContext = await browser.newContext();
   const outsider = await outsiderContext.newPage();
-  await signupAndLogin(outsider, uniqueEmail("day-outsider"), "部外者");
+  await signupAndLogin(outsider, uniqueLoginId("day-outsider"), "部外者");
   const forbidden = await outsider.request.get(`/api/groups/${groupId}/days/${day5}`);
   expect(forbidden.status()).toBe(403);
   await outsiderContext.close();

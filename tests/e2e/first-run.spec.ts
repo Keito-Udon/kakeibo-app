@@ -1,15 +1,15 @@
 import { test, expect } from "@playwright/test";
 
 import { currentYearMonthJst } from "../../lib/date";
-import { createGroup, login, signupAndLogin, uniqueEmail } from "./helpers";
+import { createGroup, login, signupAndLogin, uniqueLoginId } from "./helpers";
 
 // User Story 2 (P1): 初回の予算決定（quickstart.md シナリオ1、US2 AC1〜2、FR-001〜FR-003）
 
 test("グループで最初の1回だけ、予算決定画面を経てカレンダーに進む", async ({ page }) => {
   const thisMonth = currentYearMonthJst();
-  const email = uniqueEmail("first-run");
+  const loginId = uniqueLoginId("first-run");
 
-  await signupAndLogin(page, email, "初回太郎");
+  await signupAndLogin(page, loginId, "初回太郎");
   await createGroup(page, "初回テスト");
 
   // FR-001(2): 予算が一度も設定されていなければ予算決定画面へ。初回は戻るボタンなし
@@ -34,7 +34,7 @@ test("グループで最初の1回だけ、予算決定画面を経てカレン�
   await page.getByTestId("header-menu-button").click();
   await page.getByTestId("header-menu-logout").click();
   await page.waitForURL("/login");
-  await login(page, email);
+  await login(page, loginId);
   await page.waitForURL(`/months/${thisMonth}`);
   await expect(page.getByTestId("calendar")).toBeVisible();
 });

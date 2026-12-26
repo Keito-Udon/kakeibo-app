@@ -7,7 +7,7 @@ import {
   currentUserId,
   groupIdOnCalendar,
   signupAndLogin,
-  uniqueEmail,
+  uniqueLoginId,
 } from "./helpers";
 
 // グループ外のユーザーによる操作の拒否（FR-017、Edge Cases「グループ外のユーザーのアクセスは拒否」、001のFR-007）
@@ -20,7 +20,7 @@ test("グループ外のユーザーは支払者にも操作者にもなれず�
   const day = `${thisMonth}-05`;
 
   // グループの持ち主A（予算20,000円、支出1,000円）
-  await signupAndLogin(page, uniqueEmail("auth-owner"), "持ち主");
+  await signupAndLogin(page, uniqueLoginId("auth-owner"), "持ち主");
   await createGroupWithBudget(page, "権限テスト", 20000);
   const groupId = await groupIdOnCalendar(page);
   const ownerId = await currentUserId(page);
@@ -29,7 +29,7 @@ test("グループ外のユーザーは支払者にも操作者にもなれず�
   // 部外者O（自分のグループと予算を持つ）
   const outsiderContext = await browser.newContext();
   const outsider = await outsiderContext.newPage();
-  await signupAndLogin(outsider, uniqueEmail("auth-outsider"), "部外者");
+  await signupAndLogin(outsider, uniqueLoginId("auth-outsider"), "部外者");
   await createGroupWithBudget(outsider, "部外者の家", 5000);
   const outsiderId = await currentUserId(outsider);
 

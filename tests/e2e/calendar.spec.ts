@@ -6,7 +6,7 @@ import {
   createGroupWithBudget,
   groupIdOnCalendar,
   signupAndLogin,
-  uniqueEmail,
+  uniqueLoginId,
 } from "./helpers";
 
 // User Story 1 (P1): カレンダーで月の支出を把握する（quickstart.md シナリオ2）
@@ -17,7 +17,7 @@ test("カレンダーに日別合計・残額が表示され、月を移動で�
 }) => {
   const thisMonth = currentYearMonthJst();
 
-  await signupAndLogin(page, uniqueEmail("calendar"), "カレンダー太郎");
+  await signupAndLogin(page, uniqueLoginId("calendar"), "カレンダー太郎");
   await createGroupWithBudget(page, "カレンダーテスト", 20000);
   const groupId = await groupIdOnCalendar(page);
 
@@ -65,7 +65,7 @@ test("カレンダーに日別合計・残額が表示され、月を移動で�
   // 001のFR-007: グループ外のユーザーは月別APIにアクセスできない
   const outsiderContext = await browser.newContext();
   const outsider = await outsiderContext.newPage();
-  await signupAndLogin(outsider, uniqueEmail("outsider"), "部外者");
+  await signupAndLogin(outsider, uniqueLoginId("outsider"), "部外者");
   const forbidden = await outsider.request.get(`/api/groups/${groupId}/months/${thisMonth}`);
   expect(forbidden.status()).toBe(403);
   await outsiderContext.close();

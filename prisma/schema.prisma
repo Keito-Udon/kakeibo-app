@@ -25,7 +25,8 @@ enum GroupRole {
 
 model User {
   id               String    @id @default(cuid())
-  email            String    @unique
+  loginId          String    @unique // 小文字で保存（006 FR-003）
+  sessionVersion   Int       @default(0) // 増やすと、それ以前のログインが無効になる（006 FR-014）
   passwordHash     String
   displayName      String
   createdAt        DateTime  @default(now())

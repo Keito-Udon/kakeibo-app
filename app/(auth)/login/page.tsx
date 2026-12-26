@@ -2,7 +2,7 @@
 
 import { PiggyBank } from "lucide-react";
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -13,6 +13,8 @@ import { loginAction } from "./actions";
 
 export default function LoginPage() {
   const [error, formAction, pending] = useActionState(loginAction, null);
+  // 失敗してもIDは残す
+  const [loginId, setLoginId] = useState("");
 
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center gap-6 px-4 py-12">
@@ -26,13 +28,21 @@ export default function LoginPage() {
 
       <Card className="w-full max-w-sm">
         <form className="flex flex-col gap-4" action={formAction}>
-          <Field label="メールアドレス">
-            <Input data-testid="login-email" name="email" type="email" required />
+          <Field label="ログインID">
+            <Input
+              data-testid="login-loginid"
+              name="loginId"
+              value={loginId}
+              onChange={(e) => setLoginId(e.target.value)}
+              autoComplete="username"
+              autoCapitalize="none"
+              required
+            />
           </Field>
           <Field label="パスワード">
             <Input data-testid="login-password" name="password" type="password" required />
           </Field>
-          {error && <ErrorMessage>{error}</ErrorMessage>}
+          {error && <ErrorMessage testId="login-error">{error}</ErrorMessage>}
           <Button data-testid="login-submit" type="submit" loading={pending}>
             ログイン
           </Button>

@@ -7,7 +7,7 @@ import {
   groupIdOnCalendar,
   login,
   signupAndLogin,
-  uniqueEmail,
+  uniqueLoginId,
 } from "./helpers";
 
 // User Story 4 (P3): 複数グループへの所属と切り替え（quickstart.md シナリオ6、US4 AC4〜8）
@@ -20,10 +20,10 @@ async function openMenuItem(page: Page, testId: string) {
 test("グループを作成・切り替えでき、最後に選んだグループが次回も開く", async ({ page, browser }) => {
   const thisMonth = currentYearMonthJst();
   const day = `${thisMonth}-05`;
-  const email = uniqueEmail("multi");
+  const loginId = uniqueLoginId("multi");
 
   // US4 AC5: 未所属ならログイン後はグループ作成画面
-  await signupAndLogin(page, email, "複数太郎");
+  await signupAndLogin(page, loginId, "複数太郎");
   await page.waitForURL("/groups/new");
   await createGroupWithBudget(page, "グループ1", 20000);
   const group1Id = await groupIdOnCalendar(page);
@@ -51,14 +51,14 @@ test("グループを作成・切り替えでき、最後に選んだグルー�
   // US4 AC7, FR-028: 再ログインでも最後に選んだグループ
   await openMenuItem(page, "header-menu-logout");
   await page.waitForURL("/login");
-  await login(page, email);
+  await login(page, loginId);
   await page.waitForURL(`/months/${thisMonth}`);
   await expect(page.getByTestId("calendar-group-name")).toHaveText("グループ1");
 
   // US4 AC8: 別ユーザーのグループの招待リンクから参加すると、そのグループが選択中になり、所属は3つになる
   const ownerContext = await browser.newContext();
   const owner = await ownerContext.newPage();
-  await signupAndLogin(owner, uniqueEmail("multi-owner"), "招待主");
+  await signupAndLogin(owner, uniqueLoginId("multi-owner"), "招待主");
   await createGroupWithBudget(owner, "グループC", 10000);
   const groupCId = await groupIdOnCalendar(owner);
   const invite = await (await owner.request.post(`/api/groups/${groupCId}/invite`)).json();

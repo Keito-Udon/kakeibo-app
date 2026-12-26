@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 
 import { currentYearMonthJst } from "../../lib/date";
-import { createGroupWithBudget, signupAndLogin, uniqueEmail } from "./helpers";
+import { createGroupWithBudget, signupAndLogin, uniqueLoginId } from "./helpers";
 
 // User Story 4 (P3): 3点リーダーメニュー（US4 AC1〜3、FR-023〜FR-025）
 
@@ -10,7 +10,7 @@ test.use({ permissions: ["clipboard-read", "clipboard-write"] });
 
 test("メニューから招待リンクの発行とログアウトができる", async ({ page }) => {
   const thisMonth = currentYearMonthJst();
-  await signupAndLogin(page, uniqueEmail("menu"), "メニュー太郎");
+  await signupAndLogin(page, uniqueLoginId("menu"), "メニュー太郎");
   await createGroupWithBudget(page, "メニューテスト", 20000);
 
   // FR-023: メニューの4項目

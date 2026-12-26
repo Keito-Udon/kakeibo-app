@@ -1,20 +1,24 @@
 "use server";
 
-import { AuthError } from "next-auth";
+import { AuthError, CredentialsSignin } from "next-auth";
 
 import { signIn } from "@/lib/auth";
+import { RATE_LIMIT_MESSAGE } from "@/lib/rate-limit";
 
 export async function loginAction(_prevState: string | null, formData: FormData) {
   try {
     await signIn("credentials", {
-      email: formData.get("email"),
+      loginId: formData.get("loginId"),
       password: formData.get("password"),
       redirectTo: "/",
     });
     return null;
   } catch (error) {
+    if (error instanceof CredentialsSignin && error.code === "rate_limited") {
+      return RATE_LIMIT_MESSAGE;
+    }
     if (error instanceof AuthError) {
-      return "メールアドレスまたはパスワードが違います";
+      return "ログインIDまたはパスワードが違います";
     }
     throw error;
   }

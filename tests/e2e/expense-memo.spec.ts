@@ -7,7 +7,7 @@ import {
   gotoForInput,
   groupIdOnCalendar,
   signupAndLogin,
-  uniqueEmail,
+  uniqueLoginId,
 } from "./helpers";
 
 // 004 User Story 1: タイトルとメモを分けて支出を記録する（quickstart.md シナリオ1〜3、US1 AC1〜5、Edge Cases）
@@ -28,7 +28,7 @@ test("タイトルとメモを分けて記録・編集でき、上限と空の�
   const thisMonth = currentYearMonthJst();
   const today = todayJst();
 
-  await signupAndLogin(page, uniqueEmail("memo"), "メモ太郎");
+  await signupAndLogin(page, uniqueLoginId("memo"), "メモ太郎");
   await createGroupWithBudget(page, "メモテスト", 20000);
 
   // (1) AC1: タイトルと2行のメモで記録し、編集画面で改行を含めて同じ内容が出る
@@ -102,7 +102,7 @@ test("日別詳細でタイトルの下にメモの全文が改行を保って�
 }) => {
   const day = `${currentYearMonthJst()}-14`;
 
-  await signupAndLogin(page, uniqueEmail("memo-view-a"), "表示A");
+  await signupAndLogin(page, uniqueLoginId("memo-view-a"), "表示A");
   await createGroupWithBudget(page, "メモ表示テスト", 20000);
   const groupId = await groupIdOnCalendar(page);
   const aId = await currentUserId(page);
@@ -129,7 +129,7 @@ test("日別詳細でタイトルの下にメモの全文が改行を保って�
   // メンバーBを横幅390pxで開く
   const contextB = await browser.newContext({ viewport: { width: 390, height: 800 } });
   const pageB = await contextB.newPage();
-  await signupAndLogin(pageB, uniqueEmail("memo-view-b"), "表示B");
+  await signupAndLogin(pageB, uniqueLoginId("memo-view-b"), "表示B");
   await pageB.goto(new URL(invite.inviteUrl).pathname);
   await pageB.waitForURL(/\/months\//);
   await pageB.goto(`/days/${day}`);

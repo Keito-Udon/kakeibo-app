@@ -6,7 +6,7 @@ import {
   createGroupWithBudget,
   groupIdOnCalendar,
   signupAndLogin,
-  uniqueEmail,
+  uniqueLoginId,
 } from "./helpers";
 
 // 2人での共有と自動反映（quickstart.md シナリオ5、US1 AC6、US2 AC3、FR-009, FR-021）
@@ -19,7 +19,7 @@ test("招待されたメンバーはカレンダーに直接進み、相手の�
 
   const contextA = await browser.newContext();
   const pageA = await contextA.newPage();
-  await signupAndLogin(pageA, uniqueEmail("share-a"), "ユーザーA");
+  await signupAndLogin(pageA, uniqueLoginId("share-a"), "ユーザーA");
   await createGroupWithBudget(pageA, "共有家計簿", 20000);
   const groupId = await groupIdOnCalendar(pageA);
 
@@ -33,7 +33,7 @@ test("招待されたメンバーはカレンダーに直接進み、相手の�
   // US2 AC3: ユーザーBは参加後、予算決定画面を経ずにカレンダーへ
   const contextB = await browser.newContext();
   const pageB = await contextB.newPage();
-  await signupAndLogin(pageB, uniqueEmail("share-b"), "ユーザーB");
+  await signupAndLogin(pageB, uniqueLoginId("share-b"), "ユーザーB");
   await pageB.goto(new URL(inviteUrl).pathname);
   await pageB.waitForURL(`/months/${thisMonth}`);
   await expect(pageB.getByTestId("calendar-group-name")).toHaveText("共有家計簿");

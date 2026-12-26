@@ -12,7 +12,7 @@ describe("group roles", () => {
 
   async function makeUser() {
     const user = await prisma.user.create({
-      data: { email: `role-${randomUUID()}@example.com`, passwordHash: "x", displayName: "role" },
+      data: { loginId: `role-${randomUUID()}@example.com`, passwordHash: "x", displayName: "role" },
     });
     userIds.push(user.id);
     return user;

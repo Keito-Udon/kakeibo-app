@@ -4,9 +4,10 @@ import { currentYearMonthJst } from "../../lib/date";
 
 export const PASSWORD = "password123";
 
-// 実行ごとに衝突しないメールアドレスを作る（E2EはローカルDBを共有するため）
-export function uniqueEmail(prefix: string): string {
-  return `${prefix}-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.com`;
+// 実行ごとに衝突しないログインIDを作る（E2EはローカルDBを共有するため）。4〜20文字の英数字と_
+export function uniqueLoginId(prefix: string): string {
+  const head = prefix.replace(/[^A-Za-z0-9]/g, "").slice(0, 6);
+  return `${head}_${Date.now().toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`;
 }
 
 // URLを直接開いたあと、フォームに入力する前にハイドレーションを待つ。待たずに入力すると、
@@ -16,26 +17,30 @@ export async function gotoForInput(page: Page, path: string) {
   await page.waitForLoadState("networkidle");
 }
 
-export async function signup(page: Page, email: string, displayName: string) {
-  await page.goto("/signup");
-  await page.getByTestId("signup-email").fill(email);
+// 登録フォームを送信し、表示された復旧コードを返す
+export async function signup(page: Page, loginId: string, displayName: string): Promise<string> {
+  await gotoForInput(page, "/signup");
+  await page.getByTestId("signup-loginid").fill(loginId);
   await page.getByTestId("signup-password").fill(PASSWORD);
   await page.getByTestId("signup-displayname").fill(displayName);
   await page.getByTestId("signup-submit").click();
-  await page.waitForURL("/login");
+  return page.getByTestId("recovery-code").innerText();
 }
 
-export async function login(page: Page, email: string) {
-  await page.goto("/login");
-  await page.getByTestId("login-email").fill(email);
+export async function login(page: Page, loginId: string) {
+  await gotoForInput(page, "/login");
+  await page.getByTestId("login-loginid").fill(loginId);
   await page.getByTestId("login-password").fill(PASSWORD);
   await page.getByTestId("login-submit").click();
   await page.waitForURL((url) => url.pathname !== "/login");
 }
 
-export async function signupAndLogin(page: Page, email: string, displayName: string) {
-  await signup(page, email, displayName);
-  await login(page, email);
+// 復旧コードを控えて進むと、そのままログインした状態になる（006 US1）
+export async function signupAndLogin(page: Page, loginId: string, displayName: string) {
+  const recoveryCode = await signup(page, loginId, displayName);
+  await page.getByTestId("recovery-continue").click();
+  await page.waitForURL((url) => url.pathname !== "/signup");
+  return recoveryCode;
 }
 
 // ログイン直後に表示されるグループ作成フォームからグループを作る

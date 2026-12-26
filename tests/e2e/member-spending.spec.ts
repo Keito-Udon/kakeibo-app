@@ -6,7 +6,7 @@ import {
   currentUserId,
   groupIdOnCalendar,
   signupAndLogin,
-  uniqueEmail,
+  uniqueLoginId,
 } from "./helpers";
 
 // 003 User Story 1: 表示中の月の、メンバーごとの支払額（quickstart.md シナリオ1〜3, 5）
@@ -56,7 +56,7 @@ test("カレンダーの左に、支払者ごとの支払額と割合が表示�
   const thisMonth = currentYearMonthJst();
 
   // ユーザーAがグループを作り、ユーザーBが招待リンクから参加する
-  await signupAndLogin(page, uniqueEmail("pay-a"), "支払A");
+  await signupAndLogin(page, uniqueLoginId("pay-a"), "支払A");
   await createGroupWithBudget(page, "支払テスト", 20000);
   const groupId = await groupIdOnCalendar(page);
   const aId = await currentUserId(page);
@@ -64,7 +64,7 @@ test("カレンダーの左に、支払者ごとの支払額と割合が表示�
 
   const contextB = await browser.newContext();
   const pageB = await contextB.newPage();
-  await signupAndLogin(pageB, uniqueEmail("pay-b"), "支払B");
+  await signupAndLogin(pageB, uniqueLoginId("pay-b"), "支払B");
   await pageB.goto(new URL(invite.inviteUrl).pathname);
   await pageB.waitForURL(`/months/${thisMonth}`);
   const bId = await currentUserId(pageB);
@@ -116,7 +116,7 @@ test("スマホの幅でも左の列とカレンダーが両方とも省略・�
   const thisMonth = currentYearMonthJst();
   const longName = "とても長い表示名のメンバーさんですよね！"; // 20文字
 
-  await signupAndLogin(page, uniqueEmail("layout-a"), "レイアウトA");
+  await signupAndLogin(page, uniqueLoginId("layout-a"), "レイアウトA");
   await createGroupWithBudget(page, "配置テスト", 20000);
   const groupId = await groupIdOnCalendar(page);
   const aId = await currentUserId(page);
@@ -124,7 +124,7 @@ test("スマホの幅でも左の列とカレンダーが両方とも省略・�
 
   const contextB = await browser.newContext();
   const pageB = await contextB.newPage();
-  await signupAndLogin(pageB, uniqueEmail("layout-b"), longName);
+  await signupAndLogin(pageB, uniqueLoginId("layout-b"), longName);
   await pageB.goto(new URL(invite.inviteUrl).pathname);
   await pageB.waitForURL(`/months/${thisMonth}`);
   const bId = await currentUserId(pageB);

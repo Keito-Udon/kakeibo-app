@@ -18,7 +18,7 @@ describe("getDayExpenses", () => {
   async function setup() {
     const user = await prisma.user.create({
       data: {
-        email: `day-${Date.now()}-${Math.random()}@example.com`,
+        loginId: `day-${Date.now()}-${Math.random()}@example.com`,
         passwordHash: "test-hash",
         displayName: "日別太郎",
       },

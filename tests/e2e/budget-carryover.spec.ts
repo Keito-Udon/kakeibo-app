@@ -7,7 +7,7 @@ import {
   gotoForInput,
   groupIdOnCalendar,
   signupAndLogin,
-  uniqueEmail,
+  uniqueLoginId,
 } from "./helpers";
 
 // User Story 2 (P1): 月ごとの予算変更と繰越（quickstart.md シナリオ4、US2 AC4〜9）
@@ -16,7 +16,7 @@ test("年月から予算を変更でき、余り・超過が翌月に繰り越�
   const thisMonth = currentYearMonthJst();
   const nextMonth = addMonths(thisMonth, 1);
 
-  await signupAndLogin(page, uniqueEmail("carryover"), "繰越花子");
+  await signupAndLogin(page, uniqueLoginId("carryover"), "繰越花子");
   await createGroupWithBudget(page, "繰越テスト", 20000);
   const groupId = await groupIdOnCalendar(page);
 

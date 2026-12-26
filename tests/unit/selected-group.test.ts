@@ -12,7 +12,7 @@ describe("resolveSelectedGroup", () => {
   async function makeUser(suffix: string) {
     const user = await prisma.user.create({
       data: {
-        email: `selected-${suffix}-${Date.now()}-${Math.random()}@example.com`,
+        loginId: `selected-${suffix}-${Date.now()}-${Math.random()}@example.com`,
         passwordHash: "test-hash",
         displayName: `Test ${suffix}`,
       },
@@ -90,7 +90,7 @@ describe("selectGroup / joinGroupByToken", () => {
   async function makeUser(suffix: string) {
     const user = await prisma.user.create({
       data: {
-        email: `select-${suffix}-${Date.now()}-${Math.random()}@example.com`,
+        loginId: `select-${suffix}-${Date.now()}-${Math.random()}@example.com`,
         passwordHash: "test-hash",
         displayName: `Test ${suffix}`,
       },

@@ -13,11 +13,11 @@
 - [X] T004 [P] `tests/unit/auth-validation.test.ts`（data-model.md の「入力の条件」と日本語の文）を書き、`lib/validation/auth.ts` を直す
 
 ## Phase 3: User Story 1 - ログインIDで登録してログインする (P1) 🎯
-- [ ] T005 [US1] `tests/e2e/helpers.ts` をログインIDと復旧コードの表示に合わせて直し、`tests/e2e/login-id.spec.ts`（大文字でのログイン、重複、入力の誤り、メール欄がない）を書いて失敗を確認する
-- [ ] T006 [US1] `prisma/schema.prisma` の `email` を `loginId` にし、`sessionVersion Int @default(0)` を追加する。マイグレーションは `RENAME COLUMN` と索引の名前の変更にし、行を消さない。`tests/unit/` の既存テストの `email` を `loginId` に直す
-- [ ] T007 [US1] `lib/accounts.ts` に登録を作り、`app/api/auth/signup/route.ts` を contracts のとおりにする（登録の上限 `SIGNUP_LIMIT_PER_HOUR`、ログに秘密の値を出さない）。`.env.example` と `playwright.config.ts` に上限の設定を足す
-- [ ] T008 [US1] `lib/auth.ts`、`app/(auth)/login/`、`types/next-auth.d.ts` を loginId にする（回数制限、IDがない場合も bcrypt の比較をする、`sessionVersion` の確認）
-- [ ] T009 [US1] `components/recovery-code-panel.tsx` を作り、`app/(auth)/signup/page.tsx` を直す（コードを表示し、確認後にログインする。条件はラベルの横）
+- [X] T005 [US1] `tests/e2e/helpers.ts` をログインIDと復旧コードの表示に合わせて直し、`tests/e2e/login-id.spec.ts`（大文字でのログイン、重複、入力の誤り、メール欄がない）を書いて失敗を確認する
+- [X] T006 [US1] `prisma/schema.prisma` の `email` を `loginId` にし、`sessionVersion Int @default(0)` を追加する。マイグレーションは `RENAME COLUMN` と索引の名前の変更にし、行を消さない。`tests/unit/` の既存テストの `email` を `loginId` に直す
+- [X] T007 [US1] `lib/accounts.ts` に登録を作り、`app/api/auth/signup/route.ts` を contracts のとおりにする（登録の上限 `SIGNUP_LIMIT_PER_HOUR`、ログに秘密の値を出さない）。`.env.example` と `playwright.config.ts` に上限の設定を足す
+- [X] T008 [US1] `lib/auth.ts`、`app/(auth)/login/`、`types/next-auth.d.ts` を loginId にする（回数制限、IDがない場合も bcrypt の比較をする、`sessionVersion` の確認）
+- [X] T009 [US1] `components/recovery-code-panel.tsx` を作り、`app/(auth)/signup/page.tsx` を直す（コードを表示し、確認後にログインする。条件はラベルの横）
 
 ## Phase 4: User Story 2 - 復旧コードで再設定する (P2)
 - [ ] T010 [US2] `tests/unit/accounts.test.ts`（再設定でコードが入れ替わる、古いコードは使えない、`sessionVersion` が増える）と `tests/e2e/reset-password.spec.ts`（画面の流れ、他の端末のログアウト、同じエラー表示）を書いて失敗を確認する
