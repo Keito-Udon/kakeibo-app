@@ -1,12 +1,15 @@
 "use client";
 
-import { ArrowLeft, Plus } from "lucide-react";
+import { ArrowLeft, Pencil, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
+import { useState } from "react";
 import useSWR from "swr";
 
 import { Card } from "@/components/ui/card";
+import { ErrorMessage } from "@/components/ui/message";
 import { fetcher } from "@/lib/fetcher";
 import { formatYen } from "@/lib/format";
+import { revalidateGroup } from "@/lib/swr-cache";
 
 // 他メンバーの変更を数秒以内に反映する（009 FR-012）
 const POLL_INTERVAL_MS = 3000;
@@ -29,10 +32,28 @@ function formatDate(date: string) {
 }
 
 export function DepositList({ groupId, backHref }: { groupId: string; backHref: string }) {
-  const { data } = useSWR<DepositListResponse>(`/api/groups/${groupId}/deposits`, fetcher, {
+  const { data, mutate } = useSWR<DepositListResponse>(`/api/groups/${groupId}/deposits`, fetcher, {
     refreshInterval: POLL_INTERVAL_MS,
   });
   const balance = data?.balance ?? null;
+  const [error, setError] = useState<string | null>(null);
+
+  async function handleDelete(depositId: string) {
+    if (!confirm("この入金を削除しますか？")) return;
+    setError(null);
+    try {
+      const res = await fetch(`/api/groups/${groupId}/deposits/${depositId}`, { method: "DELETE" });
+      if (res.status === 404) {
+        setError("この入金は既に削除されています");
+      } else if (!res.ok) {
+        setError(`削除に失敗しました（${res.status}）`);
+      }
+    } catch {
+      setError("通信に失敗しました。一覧を確認してください");
+    }
+    await mutate();
+    await revalidateGroup(groupId);
+  }
 
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-4 px-4 pb-12 pt-4">
@@ -67,6 +88,8 @@ export function DepositList({ groupId, backHref }: { groupId: string; backHref: 
         </Link>
       </header>
 
+      {error && <ErrorMessage testId="deposit-error">{error}</ErrorMessage>}
+
       {data !== undefined && data.deposits.length === 0 ? (
         <Card>
           <p data-testid="deposit-empty" className="text-center text-sm text-muted">
@@ -92,6 +115,27 @@ export function DepositList({ groupId, backHref }: { groupId: string; backHref: 
                   {formatDate(deposit.depositedOn)}・{deposit.paidBy.displayName}
                 </p>
               </div>
+              {deposit.canModify && (
+                <div className="flex shrink-0 gap-1">
+                  <Link
+                    data-testid="deposit-edit"
+                    href={`/deposits/${deposit.id}/edit`}
+                    aria-label="編集"
+                    className="rounded-lg p-2 text-muted hover:bg-background hover:text-foreground"
+                  >
+                    <Pencil className="size-4" aria-hidden="true" />
+                  </Link>
+                  <button
+                    data-testid="deposit-delete"
+                    type="button"
+                    aria-label="削除"
+                    onClick={() => handleDelete(deposit.id)}
+                    className="rounded-lg p-2 text-muted hover:bg-danger/10 hover:text-danger"
+                  >
+                    <Trash2 className="size-4" aria-hidden="true" />
+                  </button>
+                </div>
+              )}
             </li>
           ))}
         </ul>

@@ -93,3 +93,63 @@ test("立て替えの支出は残高を変えず、残額には含まれる", as
   await admin.goto(`/months/${thisMonth}`);
   await expect(admin.getByTestId("calendar-balance")).toContainText("8,000円");
 });
+
+test("入金は、記録した本人と管理者だけが直せる", async ({ browser }) => {
+  const { admin, member, groupId } = await setup(browser);
+  await addDeposit(admin, 10000, "管理者の記録");
+  await addDeposit(member, 3000, "部員の記録");
+  const item = (page: Page, memo: string) =>
+    page.getByTestId("deposit-item").filter({ hasText: memo });
+
+  // 一般メンバーは、自分の記録だけ操作できる
+  await expect(item(member, "部員の記録").getByTestId("deposit-edit")).toBeVisible();
+  await expect(item(member, "管理者の記録").getByTestId("deposit-edit")).toHaveCount(0);
+  await expect(item(member, "管理者の記録").getByTestId("deposit-delete")).toHaveCount(0);
+  const list = await (await member.request.get(`/api/groups/${groupId}/deposits`)).json();
+  const adminDeposit = list.deposits.find((d: { memo: string }) => d.memo === "管理者の記録");
+  const url = `/api/groups/${groupId}/deposits/${adminDeposit.id}`;
+  expect((await member.request.patch(url, { data: { amount: 1 } })).status()).toBe(403);
+  expect((await member.request.delete(url)).status()).toBe(403);
+  await member.goto(`/deposits/${adminDeposit.id}/edit`);
+  await member.waitForURL("/deposits");
+
+  // 本人の編集
+  await item(member, "部員の記録").getByTestId("deposit-edit").click();
+  await member.waitForURL(/\/edit$/);
+  await member.waitForLoadState("networkidle");
+  await member.getByTestId("deposit-form-amount").fill("4000");
+  await member.getByTestId("deposit-form-submit").click();
+  await member.waitForURL("/deposits");
+  await expect(member.getByTestId("deposit-balance")).toContainText("14,000円");
+
+  // 抜けた人の入金は、人を変えずに管理者が直せる
+  await member.goto("/members");
+  await member.waitForLoadState("networkidle");
+  member.on("dialog", (dialog) => dialog.accept());
+  await member.getByTestId("member-leave").click();
+  await member.waitForURL("/groups/new");
+
+  await admin.goto("/deposits");
+  await item(admin, "部員の記録").getByTestId("deposit-edit").click();
+  await admin.waitForURL(/\/edit$/);
+  await admin.waitForLoadState("networkidle");
+  await admin.getByTestId("deposit-form-memo").fill("部員の記録（確認済み）");
+  await admin.getByTestId("deposit-form-submit").click();
+  await admin.waitForURL("/deposits");
+  await expect(item(admin, "確認済み")).toContainText("部員");
+
+  // 消された入金を編集して保存すると、知らせる
+  await item(admin, "確認済み").getByTestId("deposit-edit").click();
+  await admin.waitForURL(/\/edit$/);
+  await admin.waitForLoadState("networkidle");
+  const editedId = admin.url().split("/").at(-2);
+  expect((await admin.request.delete(`/api/groups/${groupId}/deposits/${editedId}`)).status()).toBe(204);
+  await admin.getByTestId("deposit-form-submit").click();
+  await expect(admin.getByTestId("deposit-form-error")).toHaveText("この入金は既に削除されています");
+
+  // 管理者は、確認してから削除できる
+  await admin.goto("/deposits");
+  admin.on("dialog", (dialog) => dialog.accept());
+  await item(admin, "管理者の記録").getByTestId("deposit-delete").click();
+  await expect(admin.getByTestId("deposit-empty")).toBeVisible();
+});

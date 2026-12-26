@@ -33,12 +33,12 @@
 
 **Independent Test**: 記録した人と管理者だけが直せる。
 
-- [ ] T009 [US3] `tests/e2e/deposits.spec.ts` に足す: 本人の編集と削除、他の一般メンバーは操作が出ず403、管理者はできる、消された入金の編集は通知、抜けた人の入金は人を変えずに保存できる。失敗を確認する
-- [ ] T010 [US3] `app/api/groups/[groupId]/deposits/[depositId]/route.ts`（PATCH、DELETE）、編集画面、一覧の操作を作る
+- [X] T009 [US3] `tests/e2e/deposits.spec.ts` に足す: 本人の編集と削除、他の一般メンバーは操作が出ず403、管理者はできる、消された入金の編集は通知、抜けた人の入金は人を変えずに保存できる。失敗を確認する
+- [X] T010 [US3] `app/api/groups/[groupId]/deposits/[depositId]/route.ts`（PATCH、DELETE）、編集画面、一覧の操作を作る
 
 ## Phase 6: Polish
 
-- [ ] T011 `README.md` の主な機能を直し、quickstart.md の確認、lint、型チェック、全テスト、ビルドを実行する
+- [X] T011 `README.md` の主な機能を直し、quickstart.md の確認、lint、型チェック、全テスト、ビルドを実行する
 
 ## Dependencies
 
