@@ -40,8 +40,8 @@ description: "Task list for 005-postgres-group-data"
 
 **Independent Test**: 各項目を保存して読み出せ、既定値が入る。
 
-- [ ] T010 [US3] `tests/unit/group-data-schema.test.ts` を作り、失敗を確認する: `Group.useBudget` の既定は `true`、`ExpenseRecord.fundSource` の既定は `WALLET`、`User.deletedAt` は未指定なら `null`、`Deposit`（`memo` の既定は `""`）、`RefreshToken` と `PasswordResetToken`（`tokenHash` は重複不可、ユーザー削除で一緒に消える）を保存して読み出せる
-- [ ] T011 [US3] `prisma/schema.prisma` に data-model.md のとおり追加する: `Group.useBudget Boolean @default(true)`、`enum FundSource { WALLET PERSONAL }` と `ExpenseRecord.fundSource @default(WALLET)`、`User.deletedAt DateTime?`、`Deposit`（`@@index([groupId, depositedOn])`、`depositedOn` は `"YYYY-MM-DD"`）、`RefreshToken`、`PasswordResetToken`（`onDelete: Cascade`）。マイグレーションを作り、T010 が通ることを確認する
+- [ ] T010 [US3] `tests/unit/group-data-schema.test.ts` を作り、失敗を確認する: `Group.useBudget` の既定は `true`、`ExpenseRecord.fundSource` の既定は `WALLET`、`User.deletedAt` と `User.recoveryCodeHash` は未指定なら `null`、`Deposit`（`memo` の既定は `""`）、`RefreshToken`（`tokenHash` は重複不可、ユーザー削除で一緒に消える）を保存して読み出せる
+- [ ] T011 [US3] `prisma/schema.prisma` に data-model.md のとおり追加する: `Group.useBudget Boolean @default(true)`、`enum FundSource { WALLET PERSONAL }` と `ExpenseRecord.fundSource @default(WALLET)`、`User.deletedAt DateTime?`、`User.recoveryCodeHash String?`、`Deposit`（`@@index([groupId, depositedOn])`、`depositedOn` は `"YYYY-MM-DD"`）、`RefreshToken`（`onDelete: Cascade`）。マイグレーションを作り、T010 が通ることを確認する
 
 ## Phase 6: Polish
 

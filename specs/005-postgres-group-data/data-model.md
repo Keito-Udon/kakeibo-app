@@ -10,6 +10,7 @@
 | Group | useBudget | Boolean、既定 true | FR-013 |
 | ExpenseRecord | fundSource | `FundSource`（WALLET, PERSONAL）、既定 WALLET | FR-015 |
 | User | deletedAt | DateTime?、既定なし | FR-016 |
+| User | recoveryCodeHash | String?、既定なし | FR-018 |
 
 ## 追加するモデル
 
@@ -19,7 +20,6 @@ memo（既定 ""）, createdById, updatedById?, createdAt, updatedAt。
 
 **RefreshToken**（FR-018）: id, userId, tokenHash（重複不可）, expiresAt, revokedAt?, createdAt。
 
-**PasswordResetToken**（FR-018）: id, userId, tokenHash（重複不可）, expiresAt, usedAt?, createdAt。
 
 一時的な鍵は、ユーザーの行が消えるときに一緒に消す。
 
