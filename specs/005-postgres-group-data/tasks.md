@@ -45,9 +45,9 @@ description: "Task list for 005-postgres-group-data"
 
 ## Phase 6: Polish
 
-- [ ] T012 [P] `README.md` の技術スタック（DB）とセットアップ手順を、Docker Compose と PostgreSQL に更新する
-- [ ] T013 [P] `docs/deployment.md` の冒頭に、SQLite 前提の手順は使えず、本番手順は後で作り直すことを明記する
-- [ ] T014 `specs/005-postgres-group-data/quickstart.md` の確認を通しで行う（`docker compose down -v` からの準備を含む。`down -v` で消えるのはこの機能で作る開発用DBだけであることを確認してから実行する）。`npm run lint`、`npm run test`、`npm run test:e2e`、`npm run build` を実行する
+- [X] T012 [P] `README.md` の技術スタック（DB）とセットアップ手順を、Docker Compose と PostgreSQL に更新する
+- [X] T013 [P] `docs/deployment.md` の冒頭に、SQLite 前提の手順は使えず、本番手順は後で作り直すことを明記する
+- [X] T014 `specs/005-postgres-group-data/quickstart.md` の確認を通しで行う（`docker compose down -v` からの準備を含む。`down -v` で消えるのはこの機能で作る開発用DBだけであることを確認してから実行する）。`npm run lint`、`npm run test`、`npm run test:e2e`、`npm run build` を実行する
 
 ## Dependencies & Execution Order
 

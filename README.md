@@ -26,17 +26,22 @@
 
 ## セットアップ
 
+開発には Docker Desktop が必要（PostgreSQL を動かすため）。
+
 ```bash
 npm install
 cp .env.example .env
 # .env の AUTH_SECRET を生成して設定する
 openssl rand -base64 32
-npx prisma migrate dev --name init
+docker compose up -d
+npx prisma migrate deploy
+npx prisma generate
 ```
 
 ## 開発サーバーの起動
 
 ```bash
+docker compose up -d
 npm run dev
 ```
 
@@ -65,7 +70,7 @@ npm run lint
 | 分類 | 採用技術 |
 |---|---|
 | フロントエンド/バックエンド | [Next.js](https://nextjs.org/)（App Router, TypeScript）によるフルスタック単一プロジェクト |
-| DB | SQLite |
+| DB | PostgreSQL 17（開発は Docker Compose） |
 | ORM | [Prisma](https://www.prisma.io/) 6.19.3（7系はdriver adapter必須化で複雑になるため6系に固定） |
 | 認証 | [Auth.js](https://authjs.dev/)（`next-auth` v5, Credentials Provider）。パスワードは[bcryptjs](https://github.com/dcodeIO/bcrypt.js)でハッシュ化 |
 | データ取得・同期 | [SWR](https://swr.vercel.app/)（ショートポーリングによる数秒間隔の準リアルタイム同期） |
@@ -84,7 +89,7 @@ npm run lint
 
 | 分類 | 採用技術 |
 |---|---|
-| ホスティング | 自前サーバー（常時稼働のLinuxマシン）上で`next start`を常駐実行。SQLiteのファイル永続化を前提とするため、Vercel等のサーバーレス環境は不採用 |
+| ホスティング | 自前サーバー（常時稼働のLinuxマシン）上で`next start`を常駐実行。SQLite時代の構成。PostgreSQLへの移行に伴い作り直し予定 |
 | プロセス管理 | [pm2](https://pm2.keymetrics.io/)（クラッシュ時の自動再起動・OS起動時の自動起動） |
 | 外部公開 | [Tailscale Funnel](https://tailscale.com/kb/1223/funnel)（独自ドメイン・ポート開放なしで、大学ネットワーク等のNAT/FW配下からもHTTPS公開できる） |
 
