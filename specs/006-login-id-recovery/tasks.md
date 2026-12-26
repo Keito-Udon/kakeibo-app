@@ -5,12 +5,12 @@
 憲法の原則IIにより、テストを先に書いて失敗を確認する。
 
 ## Phase 1: Setup
-- [ ] T001 `node_modules/next/dist/docs/` の Route Handlers、Server Actions、redirect の説明と、`node_modules/next-auth` の `CredentialsSignin` と `jwt` コールバックの型を確認する
+- [X] T001 `node_modules/next/dist/docs/` の Route Handlers、Server Actions、redirect の説明と、`node_modules/next-auth` の `CredentialsSignin` と `jwt` コールバックの型を確認する
 
 ## Phase 2: Foundational
-- [ ] T002 [P] `tests/unit/recovery-code.test.ts`（形式 `XXXX-XXXX-XXXX-XXXX`、I・L・O・U を含まない、入力の読み替え）を書き、`lib/recovery-code.ts` を作る
-- [ ] T003 [P] `tests/unit/rate-limit.test.ts`（15分に10回まで、11回目は拒否、期間が過ぎると戻る、成功で消える）を書き、`lib/rate-limit.ts` を作る
-- [ ] T004 [P] `tests/unit/auth-validation.test.ts`（data-model.md の「入力の条件」と日本語の文）を書き、`lib/validation/auth.ts` を直す
+- [X] T002 [P] `tests/unit/recovery-code.test.ts`（形式 `XXXX-XXXX-XXXX-XXXX`、I・L・O・U を含まない、入力の読み替え）を書き、`lib/recovery-code.ts` を作る
+- [X] T003 [P] `tests/unit/rate-limit.test.ts`（15分に10回まで、11回目は拒否、期間が過ぎると戻る、成功で消える）を書き、`lib/rate-limit.ts` を作る
+- [X] T004 [P] `tests/unit/auth-validation.test.ts`（data-model.md の「入力の条件」と日本語の文）を書き、`lib/validation/auth.ts` を直す
 
 ## Phase 3: User Story 1 - ログインIDで登録してログインする (P1) 🎯
 - [ ] T005 [US1] `tests/e2e/helpers.ts` をログインIDと復旧コードの表示に合わせて直し、`tests/e2e/login-id.spec.ts`（大文字でのログイン、重複、入力の誤り、メール欄がない）を書いて失敗を確認する
