@@ -54,6 +54,56 @@ export async function leaveGroup(
       }
       await tx.groupMember.delete({ where: { id: self.id } });
     }
-    logger.info("member.leave", { userId, groupId, groupDeleted: others.length === 0 });
+    logger.info("member.leave", { userId, groupId, groupDeleted: others.length === 0 ? 1 : 0 });
+  });
+}
+
+// 操作する人が管理者であることを確認して、グループのメンバーを返す（008 FR-013）
+async function membersForAdmin(tx: Prisma.TransactionClient, actorId: string, groupId: string) {
+  const members = await tx.groupMember.findMany({ where: { groupId } });
+  if (!members.some((m) => m.userId === actorId && m.role === "ADMIN")) {
+    logger.info("member.forbidden", { userId: actorId, groupId });
+    throw new MemberError("この操作は管理者だけができます");
+  }
+  return members;
+}
+
+// 管理者にする・一般に戻す（008 FR-010, FR-011）。対象がもういなければ何もしない
+export async function setRole(
+  actorId: string,
+  groupId: string,
+  targetId: string,
+  role: "ADMIN" | "MEMBER",
+) {
+  await withLockedGroup(groupId, async (tx) => {
+    const members = await membersForAdmin(tx, actorId, groupId);
+    const target = members.find((m) => m.userId === targetId);
+    if (!target || target.role === role) return;
+    if (role === "MEMBER" && !members.some((m) => m.role === "ADMIN" && m.userId !== targetId)) {
+      throw new MemberError("管理者が1人以上必要です。先に他の管理者を指定してください");
+    }
+    await tx.groupMember.update({ where: { id: target.id }, data: { role } });
+    logger.info("member.role", { userId: actorId, targetId, groupId, role });
+  });
+}
+
+// 除外する（008 FR-012, FR-023）。招待リンクを無効にした場合は true
+export async function removeMember(actorId: string, groupId: string, targetId: string) {
+  return withLockedGroup(groupId, async (tx) => {
+    const members = await membersForAdmin(tx, actorId, groupId);
+    if (targetId === actorId) {
+      throw new MemberError("自分は除外できません。「このグループから退出」を使ってください");
+    }
+    const target = members.find((m) => m.userId === targetId);
+    if (!target) return false;
+
+    await tx.groupMember.delete({ where: { id: target.id } });
+    // 除外した人が、以前のリンクで戻れないようにする
+    await tx.inviteToken.updateMany({
+      where: { groupId, revokedAt: null },
+      data: { revokedAt: new Date() },
+    });
+    logger.info("member.remove", { userId: actorId, targetId, groupId });
+    return true;
   });
 }

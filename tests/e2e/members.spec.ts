@@ -48,8 +48,8 @@ test("退出すると見られなくなり、支払いは退出の印つきで�
   await addExpenseViaApi(member, groupId, 3000, `${thisMonth}-05`);
 
   await openMembers(admin);
-  await expect(row(admin, "管理の人")).toContainText("管理者");
-  await expect(row(admin, "一般の人")).not.toContainText("管理者");
+  await expect(row(admin, "管理の人").getByTestId("member-admin-badge")).toBeVisible();
+  await expect(row(admin, "一般の人").getByTestId("member-admin-badge")).toHaveCount(0);
   await admin.getByTestId("member-leave").click();
   await expect(admin.getByTestId("member-error")).toHaveText("先に他の管理者を指定してください");
 
@@ -61,4 +61,36 @@ test("退出すると見られなくなり、支払いは退出の印つきで�
   await admin.goto(`/months/${thisMonth}`);
   await expect(admin.getByTestId("member-spending")).toContainText("一般の人（退出）");
   await expect(admin.getByTestId("calendar-remaining")).toContainText("7,000");
+});
+
+test("管理者を引き継いで退出できる", async ({ browser }) => {
+  const { admin, member } = await setup(browser);
+
+  await openMembers(member);
+  await expect(member.getByTestId("member-promote")).toHaveCount(0);
+  await expect(member.getByTestId("member-remove")).toHaveCount(0);
+
+  await openMembers(admin);
+  await row(admin, "一般の人").getByTestId("member-promote").click();
+  await expect(row(admin, "一般の人").getByTestId("member-admin-badge")).toBeVisible();
+  await row(admin, "管理の人").getByTestId("member-demote").click();
+  await expect(row(admin, "管理の人").getByTestId("member-admin-badge")).toHaveCount(0);
+  await expect(admin.getByTestId("member-remove")).toHaveCount(0);
+  await admin.getByTestId("member-leave").click();
+  await admin.waitForURL("/groups/new");
+});
+
+test("除外された人は画面が切り替わり、古いリンクで戻れない", async ({ browser }) => {
+  const { admin, member, invitePath } = await setup(browser);
+  await member.goto(`/months/${thisMonth}`);
+
+  await openMembers(admin);
+  await row(admin, "一般の人").getByTestId("member-remove").click();
+  await expect(admin.getByTestId("member-message")).toContainText("招待リンクを無効にしました");
+  await expect(admin.getByTestId("member-item")).toHaveCount(1);
+
+  // 開いたままのカレンダーは、定期取得で気づいて移る
+  await member.waitForURL("/groups/new", { timeout: 15_000 });
+  await member.goto(invitePath);
+  await expect(member.getByTestId("invite-error")).toBeVisible();
 });

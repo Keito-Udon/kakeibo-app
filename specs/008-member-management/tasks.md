@@ -27,15 +27,15 @@
 
 **Independent Test**: 別の人を管理者にした後、自分が退出できる。
 
-- [ ] T008 [US2] `tests/unit/members.test.ts` と `tests/e2e/members.spec.ts` に足す: 管理者にする、戻す（自分を含む）、唯一の管理者は戻せない、一般メンバーは拒否、互いに同時に戻しても管理者が残る。失敗を確認する
-- [ ] T009 [US2] `lib/members.ts` に `setRole`、`app/(dashboard)/members/` に「管理者にする」「一般に戻す」を足す
+- [X] T008 [US2] `tests/unit/members.test.ts` と `tests/e2e/members.spec.ts` に足す: 管理者にする、戻す（自分を含む）、唯一の管理者は戻せない、一般メンバーは拒否、互いに同時に戻しても管理者が残る。失敗を確認する
+- [X] T009 [US2] `lib/members.ts` に `setRole`、`app/(dashboard)/members/` に「管理者にする」「一般に戻す」を足す
 
 ## Phase 5: User Story 3 - 除外 (P3)
 
 **Independent Test**: 除外された人はグループを見られず、古い招待リンクで戻れない。
 
-- [ ] T010 [US3] `tests/unit/members.test.ts` と `tests/e2e/members.spec.ts` に足す: 除外、招待リンクの無効化、一般メンバーと自分自身の除外は拒否、二重の除外は成功、除外された人の画面の切り替わり、再参加は一般メンバー。失敗を確認する
-- [ ] T011 [US3] `lib/members.ts` に `removeMember`、`app/(dashboard)/members/` に「除外」と無効化の表示を足す
+- [X] T010 [US3] `tests/unit/members.test.ts` と `tests/e2e/members.spec.ts` に足す: 除外、招待リンクの無効化、一般メンバーと自分自身の除外は拒否、二重の除外は成功、除外された人の画面の切り替わり、再参加は一般メンバー。失敗を確認する
+- [X] T011 [US3] `lib/members.ts` に `removeMember`、`app/(dashboard)/members/` に「除外」と無効化の表示を足す
 
 ## Phase 6: User Story 4 - 権限と人数 (P4)
 

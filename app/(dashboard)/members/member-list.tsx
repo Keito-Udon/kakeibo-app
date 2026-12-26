@@ -54,10 +54,17 @@ export function MemberList({
 }) {
   const [state, formAction, pending] = useActionState(memberAction, null);
   const isLast = members.length === 1;
+  const isAdmin = members.some((m) => m.userId === currentUserId && m.role === "ADMIN");
 
   return (
     <div className="flex flex-col gap-3">
       {state?.error && <ErrorMessage testId="member-error">{state.error}</ErrorMessage>}
+
+      {state?.message && (
+        <p data-testid="member-message" role="status" className="text-sm text-foreground">
+          {state.message}
+        </p>
+      )}
 
       <ul className="flex flex-col gap-2">
         {members.map((member) => (
@@ -69,8 +76,43 @@ export function MemberList({
             <p className="flex items-center gap-2 text-sm font-medium text-foreground">
               <span className="break-all">{member.displayName}</span>
               {member.userId === currentUserId && <span className="text-muted">（自分）</span>}
-              {member.role === "ADMIN" && <Badge tone="cash">管理者</Badge>}
+              {member.role === "ADMIN" && (
+                <span data-testid="member-admin-badge">
+                  <Badge tone="cash">管理者</Badge>
+                </span>
+              )}
             </p>
+            {isAdmin && (
+              <div className="flex flex-wrap gap-2">
+                {member.role === "MEMBER" ? (
+                  <ActionForm
+                    action={formAction}
+                    pending={pending}
+                    fields={{ intent: "promote", groupId, targetId: member.userId }}
+                    testId="member-promote"
+                    label="管理者にする"
+                  />
+                ) : (
+                  <ActionForm
+                    action={formAction}
+                    pending={pending}
+                    fields={{ intent: "demote", groupId, targetId: member.userId }}
+                    testId="member-demote"
+                    label="一般に戻す"
+                  />
+                )}
+                {member.userId !== currentUserId && (
+                  <ActionForm
+                    action={formAction}
+                    pending={pending}
+                    fields={{ intent: "remove", groupId, targetId: member.userId }}
+                    question={`${member.displayName}さんを除外しますか？招待リンクも無効になります。`}
+                    testId="member-remove"
+                    label="除外"
+                  />
+                )}
+              </div>
+            )}
           </li>
         ))}
       </ul>

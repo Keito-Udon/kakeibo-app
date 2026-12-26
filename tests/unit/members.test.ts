@@ -2,7 +2,8 @@ import { randomUUID } from "node:crypto";
 import { afterAll, describe, expect, it } from "vitest";
 
 import { prisma } from "@/lib/db";
-import { leaveGroup, listMembers, MemberError } from "@/lib/members";
+import { InviteNotFoundError, joinGroupByToken } from "@/lib/invites";
+import { leaveGroup, listMembers, MemberError, removeMember, setRole } from "@/lib/members";
 
 const userIds: string[] = [];
 const groupIds: string[] = [];
@@ -96,5 +97,70 @@ describe("listMembers and leaveGroup", () => {
 
     expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
     expect(Object.values(await roles(groupId))).toContain("ADMIN");
+  });
+});
+
+// 008 US2
+describe("setRole", () => {
+  it("promotes and demotes members, including oneself", async () => {
+    const [a, b] = [await user(), await user()];
+    const groupId = await group([[a, "ADMIN"], [b]]);
+
+    await setRole(a, groupId, b, "ADMIN");
+    await expect(roles(groupId)).resolves.toEqual({ [a]: "ADMIN", [b]: "ADMIN" });
+
+    await setRole(a, groupId, a, "MEMBER");
+    await expect(roles(groupId)).resolves.toEqual({ [a]: "MEMBER", [b]: "ADMIN" });
+  });
+
+  it("keeps the only admin and refuses non-admins", async () => {
+    const [a, b] = [await user(), await user()];
+    const groupId = await group([[a, "ADMIN"], [b]]);
+
+    await expect(setRole(a, groupId, a, "MEMBER")).rejects.toThrow(MemberError);
+    await expect(setRole(b, groupId, b, "ADMIN")).rejects.toThrow(MemberError);
+    await expect(roles(groupId)).resolves.toEqual({ [a]: "ADMIN", [b]: "MEMBER" });
+  });
+
+  it("keeps an admin when two admins demote each other at the same time", async () => {
+    const [a, b] = [await user(), await user()];
+    const groupId = await group([[a, "ADMIN"], [b, "ADMIN"]]);
+
+    await Promise.allSettled([
+      setRole(a, groupId, b, "MEMBER"),
+      setRole(b, groupId, a, "MEMBER"),
+    ]);
+
+    expect(Object.values(await roles(groupId))).toContain("ADMIN");
+  });
+});
+
+// 008 US3
+describe("removeMember", () => {
+  it("removes the member and revokes invite links", async () => {
+    const [a, b] = [await user(), await user()];
+    const groupId = await group([[a, "ADMIN"], [b, "ADMIN"]]);
+    const token = randomUUID();
+    await prisma.inviteToken.create({ data: { groupId, createdBy: a, token } });
+
+    await expect(removeMember(a, groupId, b)).resolves.toBe(true);
+
+    await expect(roles(groupId)).resolves.toEqual({ [a]: "ADMIN" });
+    await expect(joinGroupByToken(b, token)).rejects.toThrow(InviteNotFoundError);
+    // すでにいない人の除外は、何もせず成功
+    await expect(removeMember(a, groupId, b)).resolves.toBe(false);
+
+    const next = randomUUID();
+    await prisma.inviteToken.create({ data: { groupId, createdBy: a, token: next } });
+    await joinGroupByToken(b, next);
+    await expect(roles(groupId)).resolves.toEqual({ [a]: "ADMIN", [b]: "MEMBER" });
+  });
+
+  it("refuses non-admins and removing oneself", async () => {
+    const [a, b] = [await user(), await user()];
+    const groupId = await group([[a, "ADMIN"], [b]]);
+
+    await expect(removeMember(b, groupId, a)).rejects.toThrow(MemberError);
+    await expect(removeMember(a, groupId, a)).rejects.toThrow(MemberError);
   });
 });
