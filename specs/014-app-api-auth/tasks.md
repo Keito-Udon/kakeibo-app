@@ -6,21 +6,21 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 `prisma/schema.prisma` に `AppSession` を追加し、`RefreshToken` に `sessionId`(必須、`AppSession` を消すと一緒に消える)と `usedAt` を足して、マイグレーションを作る(data-model.md)
+- [X] T001 `prisma/schema.prisma` に `AppSession` を追加し、`RefreshToken` に `sessionId`(必須、`AppSession` を消すと一緒に消える)と `usedAt` を足して、マイグレーションを作る(data-model.md)
 
 ## Phase 2: Foundational
 
-- [ ] T002 `lib/api/error.ts`(状態、符号、日本語の文を持つ `ApiError`)と `lib/api/route.ts`(Cookie用と鍵用の受け付け。返事は Web が `{ error: 文 }`、アプリが `{ error: { code, message } }`。想定外の失敗は500 `internal`)を作る
+- [X] T002 `lib/api/error.ts`(状態、符号、日本語の文を持つ `ApiError`)と `lib/api/route.ts`(Cookie用と鍵用の受け付け。返事は Web が `{ error: 文 }`、アプリが `{ error: { code, message } }`。想定外の失敗は500 `internal`)を作る
 
 ## Phase 3: User Story 1 - ログインして使い続けられる (P1) 🎯 MVP
 
 **Independent Test**: APIだけで登録、ログイン、更新、ログアウトができる。
 
-- [ ] T003 [US1] `tests/unit/app-session.test.ts`(発行、照合、15分と30日の期限、更新で古いアクセス用が無効、60秒以内の再利用は受け付ける、60秒後の再利用で端末が無効、ログアウトはその端末だけ、`sessionVersion` と削除で無効、鍵はそのまま保存しない)を書いて失敗を確認する
-- [ ] T004 [US1] `tests/e2e/api-auth.spec.ts`(登録、ログイン、`GET /me`、更新、ログアウト、再設定で全端末が無効、回数制限が Web と共通)を書いて失敗を確認する
-- [ ] T005 [US1] `lib/app-session.ts` を作り、`lib/account-deletion.ts` で `AppSession` も消す
-- [ ] T006 [US1] ログインの確認を `lib/auth.ts` から `lib/accounts.ts` に移して両方で使う
-- [ ] T007 [US1] `app/api/v1/auth/{signup,login,refresh,logout,password-reset}/route.ts` と `app/api/v1/me/route.ts`(GET)を作る
+- [X] T003 [US1] `tests/unit/app-session.test.ts`(発行、照合、15分と30日の期限、更新で古いアクセス用が無効、60秒以内の再利用は受け付ける、60秒後の再利用で端末が無効、ログアウトはその端末だけ、`sessionVersion` と削除で無効、鍵はそのまま保存しない)を書いて失敗を確認する
+- [X] T004 [US1] `tests/e2e/api-auth.spec.ts`(登録、ログイン、`GET /me`、更新、ログアウト、再設定で全端末が無効、回数制限が Web と共通)を書いて失敗を確認する
+- [X] T005 [US1] `lib/app-session.ts` を作り、`lib/account-deletion.ts` で `AppSession` も消す
+- [X] T006 [US1] ログインの確認を `lib/auth.ts` から `lib/accounts.ts` に移して両方で使う
+- [X] T007 [US1] `app/api/v1/auth/{signup,login,refresh,logout,password-reset}/route.ts` と `app/api/v1/me/route.ts`(GET)を作る
 
 ## Phase 4: User Story 2 - 毎日の記録 (P2)
 

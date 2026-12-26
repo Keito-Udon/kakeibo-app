@@ -59,7 +59,8 @@ export async function deleteAccount(userId: string, password: string): Promise<b
       if (await leaveGroup(tx, userId, groupId)) deletedGroupCount += 1;
     }
     await tx.groupMember.deleteMany({ where: { userId } });
-    await tx.refreshToken.deleteMany({ where: { userId } });
+    // 更新用の鍵は、ログインの行と一緒に消える
+    await tx.appSession.deleteMany({ where: { userId } });
     await tx.user.update({
       where: { id: userId },
       data: {

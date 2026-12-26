@@ -53,8 +53,21 @@ describe("deleteAccount", () => {
     const other = await register();
     const groupId = await group([{ userId, role: "ADMIN" }, { userId: other.userId, role: "ADMIN" }]);
     await prisma.user.update({ where: { id: userId }, data: { selectedGroupId: groupId } });
+    const appSession = await prisma.appSession.create({
+      data: {
+        userId,
+        sessionVersion: 0,
+        accessTokenHash: randomUUID(),
+        accessExpiresAt: new Date(Date.now() + 60_000),
+      },
+    });
     await prisma.refreshToken.create({
-      data: { userId, tokenHash: randomUUID(), expiresAt: new Date(Date.now() + 60_000) },
+      data: {
+        userId,
+        sessionId: appSession.id,
+        tokenHash: randomUUID(),
+        expiresAt: new Date(Date.now() + 60_000),
+      },
     });
     const before = await find(userId);
 
@@ -71,6 +84,7 @@ describe("deleteAccount", () => {
     });
     expect(after.deletedAt).not.toBeNull();
     await expect(prisma.refreshToken.count({ where: { userId } })).resolves.toBe(0);
+    await expect(prisma.appSession.count({ where: { userId } })).resolves.toBe(0);
     await expect(prisma.groupMember.count({ where: { userId } })).resolves.toBe(0);
     // 同じログインIDで登録できる
     await expect(register(loginId)).resolves.toBeDefined();

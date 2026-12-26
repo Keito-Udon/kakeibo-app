@@ -76,7 +76,20 @@ describe("group data schema", () => {
   it("keeps refresh token hashes unique and removes them with the user", async () => {
     const user = await makeUser();
     const tokenHash = randomUUID();
-    const data = { userId: user.id, tokenHash, expiresAt: new Date(Date.now() + 60_000) };
+    const appSession = await prisma.appSession.create({
+      data: {
+        userId: user.id,
+        sessionVersion: 0,
+        accessTokenHash: randomUUID(),
+        accessExpiresAt: new Date(Date.now() + 60_000),
+      },
+    });
+    const data = {
+      userId: user.id,
+      sessionId: appSession.id,
+      tokenHash,
+      expiresAt: new Date(Date.now() + 60_000),
+    };
     await prisma.refreshToken.create({ data });
 
     await expect(prisma.refreshToken.create({ data })).rejects.toThrow();

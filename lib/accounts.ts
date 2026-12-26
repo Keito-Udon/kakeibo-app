@@ -8,9 +8,31 @@ import {
   hashRecoveryCode,
   matchesRecoveryCode,
 } from "@/lib/recovery-code";
-import type { SignupInput } from "@/lib/validation/auth";
+import { limiters } from "@/lib/rate-limit";
+import { normalizeLoginId, type SignupInput } from "@/lib/validation/auth";
 
 export class LoginIdTakenError extends Error {}
+
+// IDが存在しない場合も同じだけ時間をかけて、存在が分からないようにする（006 FR-006）
+const DUMMY_HASH = bcrypt.hashSync("dummy-password", 10);
+
+// ログインの確認。Web版とアプリで同じ条件と回数制限を使う（014 FR-006）。違えば null
+export async function verifyCredentials(rawLoginId: string, password: string) {
+  const loginId = normalizeLoginId(rawLoginId).slice(0, 100);
+
+  // 006 FR-020。画面を通さない直接の呼び出しにも効くように、ここで数える
+  if (!limiters.login.take(loginId)) {
+    logger.info("user.login.rate_limited", {});
+    return "rate_limited" as const;
+  }
+
+  const user = await prisma.user.findUnique({ where: { loginId } });
+  const isValid = await bcrypt.compare(password, user?.passwordHash ?? DUMMY_HASH);
+  if (!user || user.deletedAt || !isValid) return null;
+
+  limiters.login.reset(loginId);
+  return user;
+}
 
 export async function registerUser({ loginId, password, displayName }: SignupInput) {
   const recoveryCode = generateRecoveryCode();

@@ -46,6 +46,7 @@ model User {
   createdDeposits Deposit[]       @relation("DepositCreatedBy")
   updatedDeposits Deposit[]       @relation("DepositUpdatedBy")
   refreshTokens   RefreshToken[]
+  appSessions     AppSession[]
 }
 
 model Group {
@@ -148,16 +149,37 @@ model Deposit {
   @@index([groupId, depositedOn])
 }
 
+// アプリの1回のログイン（014）。アクセス用の鍵はこの行に持つ。鍵そのものは保存しない
+model AppSession {
+  id              String    @id @default(cuid())
+  userId          String
+  sessionVersion  Int // 発行した時の User.sessionVersion。違えば無効
+  accessTokenHash String    @unique
+  accessExpiresAt DateTime
+  createdAt       DateTime  @default(now())
+  revokedAt       DateTime?
+
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  refreshTokens RefreshToken[]
+
+  @@index([userId])
+}
+
 // ログインの更新用の鍵（005 FR-018）。鍵そのものは保存しない
 model RefreshToken {
   id        String    @id @default(cuid())
   userId    String
+  sessionId String
   tokenHash String    @unique
   expiresAt DateTime
+  usedAt    DateTime? // 更新に使った時刻（014）
   revokedAt DateTime?
   createdAt DateTime  @default(now())
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user    User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  session AppSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId])
 }
 
 // 月の予算を使わなかった期間（010）。fromMonth <= 月 < toMonth。toMonth が null なら今も使っていない
