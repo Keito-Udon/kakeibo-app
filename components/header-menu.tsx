@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeftRight, Link2, LogOut, MoreHorizontal, Users } from "lucide-react";
+import { ArrowLeftRight, KeyRound, Link2, LogOut, MoreHorizontal, Users } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
@@ -49,6 +49,10 @@ export function HeaderMenu() {
           <Link data-testid="header-menu-switch-group" href="/groups" className={itemClass}>
             <ArrowLeftRight className="size-4 text-muted" aria-hidden="true" />
             グループ切り替え
+          </Link>
+          <Link data-testid="header-menu-recovery-code" href="/recovery-code" className={itemClass}>
+            <KeyRound className="size-4 text-muted" aria-hidden="true" />
+            復旧コード
           </Link>
           <form action={logout} className="border-t border-border">
             <button data-testid="header-menu-logout" type="submit" className={itemClass}>

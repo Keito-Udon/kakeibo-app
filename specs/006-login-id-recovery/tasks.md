@@ -24,11 +24,11 @@
 - [X] T011 [US2] `lib/accounts.ts`、`app/api/auth/reset-password/route.ts`、`app/(auth)/reset-password/page.tsx` を作り、ログイン画面からリンクする
 
 ## Phase 5: User Story 3 - 復旧コードを作り直す (P3)
-- [ ] T012 [US3] `tests/e2e/recovery-code.spec.ts`（作り直し、違うパスワード、古いコードが無効）を書いて失敗を確認する
-- [ ] T013 [US3] `app/api/me/recovery-code/route.ts`、`app/(dashboard)/recovery-code/page.tsx` を作り、`components/header-menu.tsx` に項目を足す
+- [X] T012 [US3] `tests/e2e/recovery-code.spec.ts`（作り直し、違うパスワード、古いコードが無効）を書いて失敗を確認する
+- [X] T013 [US3] `app/api/me/recovery-code/route.ts`、`app/(dashboard)/recovery-code/page.tsx` を作り、`components/header-menu.tsx` に項目を足す
 
 ## Phase 6: Polish
-- [ ] T014 `README.md` の認証の説明を直し、quickstart.md の確認と全テスト、ビルドを実行する
+- [X] T014 `README.md` の認証の説明を直し、quickstart.md の確認と全テスト、ビルドを実行する
 
 ## Dependencies
 T001 → T002〜T004（並行可）→ US1 → US2 → US3 → T014。MVP は US1 まで。

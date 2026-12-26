@@ -39,12 +39,13 @@ export const RATE_LIMIT_MESSAGE = "回数の上限に達しました。時間を
 
 // 開発サーバーの再読み込みで記録が消えないように、globalThis に持つ
 const globalForLimits = globalThis as unknown as {
-  limiters?: Record<"login" | "recovery" | "signup", ReturnType<typeof createRateLimiter>>;
+  limiters?: Record<"login" | "recovery" | "reissue" | "signup", ReturnType<typeof createRateLimiter>>;
 };
 
 export const limiters = (globalForLimits.limiters ??= {
   login: createRateLimiter({ limit: 10, windowMs: 15 * 60_000 }),
   recovery: createRateLimiter({ limit: 10, windowMs: 15 * 60_000 }),
+  reissue: createRateLimiter({ limit: 10, windowMs: 15 * 60_000 }),
   signup: createRateLimiter({
     limit: Number(process.env.SIGNUP_LIMIT_PER_HOUR) || 10,
     windowMs: 60 * 60_000,

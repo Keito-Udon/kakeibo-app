@@ -57,3 +57,19 @@ export async function resetPassword(loginId: string, recoveryCode: string, passw
   logger.info("user.password.reset", { userId: user.id });
   return newCode;
 }
+
+// ログイン中の利用者が、パスワードを確かめてコードを作り直す（006 FR-015）。違えば null
+export async function reissueRecoveryCode(userId: string, password: string) {
+  const user = await prisma.user.findUnique({ where: { id: userId } });
+  if (!user || user.deletedAt || !(await bcrypt.compare(password, user.passwordHash))) {
+    return null;
+  }
+
+  const newCode = generateRecoveryCode();
+  await prisma.user.update({
+    where: { id: userId },
+    data: { recoveryCodeHash: hashRecoveryCode(newCode) },
+  });
+  logger.info("user.recovery_code.reissued", { userId });
+  return newCode;
+}

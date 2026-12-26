@@ -72,7 +72,7 @@ npm run lint
 | フロントエンド/バックエンド | [Next.js](https://nextjs.org/)（App Router, TypeScript）によるフルスタック単一プロジェクト |
 | DB | PostgreSQL 17（開発は Docker Compose） |
 | ORM | [Prisma](https://www.prisma.io/) 6.19.3（7系はdriver adapter必須化で複雑になるため6系に固定） |
-| 認証 | [Auth.js](https://authjs.dev/)（`next-auth` v5, Credentials Provider）。パスワードは[bcryptjs](https://github.com/dcodeIO/bcrypt.js)でハッシュ化 |
+| 認証 | [Auth.js](https://authjs.dev/)（`next-auth` v5, Credentials Provider）。ログインIDとパスワードで認証し（メールアドレスは使わない）、忘れた場合は登録時に表示する復旧コードで再設定する。パスワードは[bcryptjs](https://github.com/dcodeIO/bcrypt.js)でハッシュ化 |
 | データ取得・同期 | [SWR](https://swr.vercel.app/)（ショートポーリングによる数秒間隔の準リアルタイム同期） |
 | バリデーション | [Zod](https://zod.dev/) |
 | UI | Tailwind CSS + 自作の共通コンポーネント（`components/ui/`）、アイコンは[lucide-react](https://lucide.dev/) |

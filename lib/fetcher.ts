@@ -9,8 +9,10 @@ export class HttpError extends Error {
 }
 
 // ログインが無効になった場合（パスワードの再設定など）は、ログイン画面に戻す（006 FR-014）
-function leaveIfSignedOut(res: Response) {
+export function leaveIfSignedOut(res: Response) {
   if (res.status === 401 && typeof window !== "undefined") {
+    // 画面の状態と取得済みのデータを捨てたいので、あえてページごと読み込み直す
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     window.location.assign("/login");
   }
 }
