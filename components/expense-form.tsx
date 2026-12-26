@@ -12,6 +12,7 @@ import { HttpError, sendJson } from "@/lib/fetcher";
 import { revalidateGroup } from "@/lib/swr-cache";
 import { countChars } from "@/lib/text";
 import { MEMO_MAX_CHARS, TITLE_MAX_CHARS } from "@/lib/validation/expense";
+import { AMOUNT_RANGE_TEXT } from "@/lib/validation/limits";
 
 type Member = { id: string; displayName: string };
 
@@ -68,7 +69,7 @@ export function ExpenseForm({
         setError("この支出は既に削除されています");
       } else {
         setError(
-          `保存に失敗しました（金額は1円以上、タイトルは${TITLE_MAX_CHARS}文字以内で必須、メモは${MEMO_MAX_CHARS}文字以内、支出日は必須です）`,
+          `保存に失敗しました（金額は${AMOUNT_RANGE_TEXT}、タイトルは${TITLE_MAX_CHARS}文字以内で必須、メモは${MEMO_MAX_CHARS}文字以内、支出日は必須です）`,
         );
       }
       setSubmitting(false);

@@ -1,6 +1,12 @@
 import { expect, test } from "@playwright/test";
 
-import { createGroupWithBudget, signupAndLogin, uniqueLoginId } from "./helpers";
+import {
+  createGroup,
+  createGroupWithBudget,
+  gotoForInput,
+  signupAndLogin,
+  uniqueLoginId,
+} from "./helpers";
 
 const documents = [
   { path: "/privacy", title: "プライバシーポリシー" },
@@ -34,4 +40,27 @@ test("登録画面とメニューから文書を開ける", async ({ page }) => 
     await expect(page).toHaveURL(path);
     await page.goBack();
   }
+});
+
+test("上限を超えるグループ名と金額は、理由を表示して断る", async ({ page }) => {
+  await signupAndLogin(page, uniqueLoginId("limit"), "はなこ");
+
+  await createGroup(page, "あ".repeat(11));
+  await expect(page.getByText("グループ名は1〜10文字にしてください")).toBeVisible();
+
+  await createGroup(page, "あ".repeat(10));
+  await page.waitForURL(/\/budget$/);
+  await page.getByTestId("budget-form-amount").fill("50000001");
+  await page.getByTestId("budget-form-submit").click();
+  await expect(page.getByText(/50,000,000円以下/)).toBeVisible();
+
+  await page.getByTestId("budget-form-amount").fill("50000000");
+  await page.getByTestId("budget-form-submit").click();
+  await page.waitForURL(/\/months\/\d{4}-\d{2}$/);
+
+  await gotoForInput(page, "/expenses/new");
+  await page.getByTestId("expense-form-amount").fill("50000001");
+  await page.getByTestId("expense-form-title").fill("大きな買い物");
+  await page.getByTestId("expense-form-submit").click();
+  await expect(page.getByText(/50,000,000円以下/)).toBeVisible();
 });

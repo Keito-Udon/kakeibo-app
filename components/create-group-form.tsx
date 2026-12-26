@@ -9,7 +9,8 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Field, Input } from "@/components/ui/field";
 import { ErrorMessage } from "@/components/ui/message";
-import { postJson } from "@/lib/fetcher";
+import { HttpError, postJson } from "@/lib/fetcher";
+import { GROUP_NAME_ERROR, GROUP_NAME_MAX_CHARS } from "@/lib/validation/limits";
 
 // グループ作成画面（FR-026）。作成したグループが選択中になり、振り分け（/）が初回の予算画面へ案内する
 // backHref は所属グループがあるときの戻り先（カレンダー）。未所属なら戻る先はない
@@ -28,8 +29,13 @@ export function CreateGroupForm({ backHref }: { backHref: string | null }) {
     try {
       await postJson("/api/groups", { name, useBudget });
       router.push("/");
-    } catch {
-      setError("グループの作成に失敗しました");
+    } catch (err) {
+      // 400 は名前が上限に合わない場合（013）
+      setError(
+        err instanceof HttpError && err.status === 400
+          ? GROUP_NAME_ERROR
+          : "グループの作成に失敗しました",
+      );
       setSubmitting(false);
     }
   }
@@ -61,7 +67,7 @@ export function CreateGroupForm({ backHref }: { backHref: string | null }) {
 
       <Card className="w-full max-w-sm">
         <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
-          <Field label="グループ名">
+          <Field label="グループ名" hint={`${GROUP_NAME_MAX_CHARS}文字以内`}>
             <Input
               data-testid="create-group-name"
               value={name}

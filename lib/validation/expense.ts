@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { isValidDate } from "@/lib/date";
 import { countChars } from "@/lib/text";
+import { AMOUNT_MAX } from "@/lib/validation/limits";
 
 export const TITLE_MAX_CHARS = 50;
 export const MEMO_MAX_CHARS = 200;
@@ -31,7 +32,7 @@ const fundSourceSchema = z.enum(["WALLET", "PERSONAL"]);
 
 // amount must be > 0 (002 FR-022, Edge Cases: reject 0 or negative amounts)
 export const expenseInputSchema = z.object({
-  amount: z.number().int().positive(),
+  amount: z.number().int().positive().max(AMOUNT_MAX), // 013 FR-011
   title: titleSchema,
   memo: memoSchema.default(""),
   paidById: z.string().min(1),
@@ -50,5 +51,5 @@ export type ExpenseUpdateInput = z.infer<typeof expenseUpdateSchema>;
 
 // 月別の設定額は1円以上の整数（002 FR-007）
 export const monthlyBudgetInputSchema = z.object({
-  amount: z.number().int().positive(),
+  amount: z.number().int().positive().max(AMOUNT_MAX), // 013 FR-012
 });

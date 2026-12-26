@@ -12,6 +12,7 @@ import { Card } from "@/components/ui/card";
 import { Field, Input } from "@/components/ui/field";
 import { ErrorMessage } from "@/components/ui/message";
 import { HttpError, sendJson } from "@/lib/fetcher";
+import { AMOUNT_RANGE_TEXT } from "@/lib/validation/limits";
 import { formatYearMonth, formatYen } from "@/lib/format";
 
 // 予算決定・変更画面（contracts/screens.md「予算決定・変更」）。役割は「その月の設定額を決める」だけ
@@ -50,7 +51,7 @@ export function BudgetForm({
         router.push(`/months/${yearMonth}`);
         return;
       }
-      setError("予算の保存に失敗しました（1円以上の整数で入力してください）");
+      setError(`予算の保存に失敗しました（${AMOUNT_RANGE_TEXT}の整数で入力してください）`);
       setSubmitting(false);
     }
   }

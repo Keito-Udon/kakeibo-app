@@ -24,8 +24,8 @@
 
 **Independent Test**: 上限を超える入力が、理由を表示して断られる。
 
-- [ ] T005 [US2] `tests/unit/limits.test.ts`（グループ名10文字と11文字、絵文字、支出と予算の5000万円と超過）と `tests/e2e/legal.spec.ts` に画面の表示を足して失敗を確認する。上限を超える名前を使う既存のテストがあれば直す
-- [ ] T006 [US2] `lib/validation/limits.ts` を作り、グループ作成のAPIと画面、支出と予算の検証と画面に適用する
+- [X] T005 [US2] `tests/unit/limits.test.ts`（グループ名10文字と11文字、絵文字、支出と予算の5000万円と超過）と `tests/e2e/legal.spec.ts` に画面の表示を足して失敗を確認する。上限を超える名前を使う既存のテストがあれば直す
+- [X] T006 [US2] `lib/validation/limits.ts` を作り、グループ作成のAPIと画面、支出と予算の検証と画面に適用する
 
 ## Phase 5: User Story 3 - タブの名前と言語 (P3)
 
