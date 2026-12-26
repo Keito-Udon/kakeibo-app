@@ -1,46 +1,71 @@
 # kakeibo-app
 
-半同棲・新婚カップル(2人)が、共有財布の支出を記録・共有できるWebアプリ。spec-kitのワークフロー
-（`.specify/`）を使って仕様駆動で開発している。詳細は以下を参照:
+家族、ルームシェア、サークル・部活など、3人以上のグループで共有の財布と支出を記録するアプリ。
+現在はWeb版を開発中で、iOSアプリ（App Store）としての公開を目指している。
 
-- 企画検討メモ: [`docs/project-plan.md`](docs/project-plan.md)
-- 機能仕様・実装プラン:
-  - 001 共有家計簿MVP: [`spec.md`](specs/001-shared-budget/spec.md) / [`plan.md`](specs/001-shared-budget/plan.md)
-  - 002 カレンダー表示と月別予算: [`spec.md`](specs/002-calendar-monthly-budget/spec.md) / [`plan.md`](specs/002-calendar-monthly-budget/plan.md)
-- デプロイ手順: [`docs/deployment.md`](docs/deployment.md)
+spec-kitのワークフロー（`.specify/`）を使い、仕様駆動で開発している。
+
+## ドキュメント
+
+| 内容 | 場所 |
+|---|---|
+| 要件定義、利用の場面、チェックシート | [`docs/requirements/`](docs/requirements/requirements.md)（[利用の場面](docs/requirements/usecases.md)、[チェックシート](docs/requirements/checklist.md)） |
+| 全体設計、画面設計（iOSアプリ向け） | [`docs/design/`](docs/design/architecture.md)（[画面](docs/design/screens.md)） |
+| 機能ごとの仕様・計画・タスク | [`specs/`](specs/)（下の表） |
+| 初期の企画メモ（2人向けだった当時のもの） | [`docs/project-plan.md`](docs/project-plan.md) |
+
+| 番号 | 機能 |
+|---|---|
+| [001](specs/001-shared-budget/spec.md) | 共有家計簿の最初の版 |
+| [002](specs/002-calendar-monthly-budget/spec.md) | カレンダー表示と月別予算 |
+| [003](specs/003-member-spending/spec.md) | メンバーごとの支払額 |
+| [004](specs/004-expense-title-memo/spec.md) | 支出のタイトルとメモ |
+| [005](specs/005-postgres-group-data/spec.md) | PostgreSQLへの移行、グループ向けのデータ |
+| [006](specs/006-login-id-recovery/spec.md) | ログインIDと復旧コード |
+| [007](specs/007-account-deletion/spec.md) | アカウント削除 |
+| [008](specs/008-member-management/spec.md) | メンバーの管理 |
+| [009](specs/009-deposits/spec.md) | 入金の記録と財布の残高 |
+| [010](specs/010-optional-budget/spec.md) | 予算を使うかどうかの選択 |
 
 ## 主な機能
 
-画面は「1画面1機能」で分けている（画面ごとの役割は
-[`specs/002-calendar-monthly-budget/contracts/screens.md`](specs/002-calendar-monthly-budget/contracts/screens.md)）。
+**アカウント**
 
-- **カレンダー**（ログイン後の主画面）: 月の残額と、日ごとの支出合計を表示。前後の月に移動できる。
-  カレンダーの左には、その月にメンバーごとに払った金額（支払者で集計）と、全体に占める割合を表示する
-  （[`specs/003-member-spending`](specs/003-member-spending/spec.md)）
-- **月別予算**: 年月をタップして月ごとに設定額を変更。使い切れなかった分は翌月に繰り越し、超過分は翌月から差し引く。グループで最初の1回だけ、ログイン後に予算決定画面が出る
-- **日別詳細・支出の追加／編集**: 日付をタップしてその日の支出を確認。タイトル（必須・50文字まで）、
-  メモ（任意・改行可・200文字まで）、支出日・支払者・支払い方法（現金／モバイル決済）を記録。日別詳細では
-  タイトルの下にメモの全文を表示する。編集と削除は、記録した本人と管理者だけができる（[`specs/004-expense-title-memo`](specs/004-expense-title-memo/spec.md)）
-- **予算を使わないグループ**: グループ作成時か、管理者が「メンバー」の画面で、月の予算を使わない設定にできる。
-  残高だけで管理する（[`specs/010-optional-budget`](specs/010-optional-budget/spec.md)）
-- **入金と財布の残高**: 共有の財布に入れたお金を記録し、残高（入金 − 共有の財布から払った支出）を表示する。
-  支出は「共有の財布」か「個人の立て替え」を選べる（[`specs/009-deposits`](specs/009-deposits/spec.md)）
-- **メニュー（…）**: 招待リンクの発行、グループ作成、グループ切り替え（複数グループに所属可）、メンバー（退出・管理者の指定・除外。50人まで）、復旧コード、アカウント削除（共有の記録は「退会したユーザー」として残る）、ログアウト
-- 同じグループのメンバーの変更は、数秒以内に自動で画面に反映される
+- ログインID、パスワード、ニックネームで登録する（メールアドレスは使わない）
+- 登録の直後に表示する復旧コードで、パスワードを再設定できる。コードは作り直せる
+- アプリ内からアカウントを削除できる。共有の記録は「退会したユーザー」として残る
+
+**グループ**
+
+- 招待リンクで参加する。複数のグループに所属して切り替えられる。1グループは50人まで
+- 管理者は、他の人を管理者にする、除外する、予算を使うかを選ぶ、ができる。メンバーは自分で退出できる
+
+**記録**
+
+- **カレンダー**（ログイン後の主画面）: 月の残額、財布の残高、日ごとの支出合計、メンバーごとの支払額と割合
+- **支出**: 金額、タイトル（50文字まで）、メモ（200文字まで）、日付、支払者、支払い方法（現金／モバイル決済）、
+  お金の出どころ（共有の財布／個人の立て替え）
+- **入金**: 共有の財布に入れたお金を記録する。残高は「入金 − 共有の財布から払った支出」
+- **月別予算**: 月ごとに設定し、余りや超過は翌月へ繰り越す。予算を使わず、残高だけで管理することもできる
+- 支出と入金の編集・削除は、記録した本人と管理者だけができる
+- 他のメンバーの変更は、数秒で画面に反映される
 
 ## セットアップ
 
-開発には Docker Desktop が必要（PostgreSQL を動かすため）。
+必要なもの: Node.js（24で開発）、Docker Desktop（PostgreSQL を動かすため）。
 
 ```bash
 npm install
 cp .env.example .env
-# .env の AUTH_SECRET を生成して設定する
-openssl rand -base64 32
+# 次のコマンドの出力を、.env の AUTH_SECRET に設定する
+node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
 docker compose up -d
 npx prisma migrate deploy
 npx prisma generate
 ```
+
+コードを取り込んでデータベースの変更があった場合は、`npx prisma migrate deploy` と
+`npx prisma generate` をもう一度実行し、開発サーバーを起動し直す。
 
 ## 開発サーバーの起動
 
@@ -52,6 +77,8 @@ npm run dev
 [http://localhost:3000](http://localhost:3000) を開く。
 
 ## テスト
+
+データベースを起動した状態で実行する。
 
 ```bash
 # ユニットテスト（Vitest）
@@ -89,13 +116,10 @@ npm run lint
 | E2Eテスト | [Playwright](https://playwright.dev/) |
 | Lint | ESLint（`eslint-config-next`） |
 
-### デプロイ・運用
+## 公開の状況
 
-| 分類 | 採用技術 |
-|---|---|
-| ホスティング | 自前サーバー（常時稼働のLinuxマシン）上で`next start`を常駐実行。SQLite時代の構成。PostgreSQLへの移行に伴い作り直し予定 |
-| プロセス管理 | [pm2](https://pm2.keymetrics.io/)（クラッシュ時の自動再起動・OS起動時の自動起動） |
-| 外部公開 | [Tailscale Funnel](https://tailscale.com/kb/1223/funnel)（独自ドメイン・ポート開放なしで、大学ネットワーク等のNAT/FW配下からもHTTPS公開できる） |
+本番環境はまだない。SQLiteを使っていた時の手順（[`docs/deployment.md`](docs/deployment.md)）は、
+今のコードでは使えない。本番は有料のVPSを想定し、iOSアプリ向けのAPIとあわせて準備する
+（[`docs/design/architecture.md`](docs/design/architecture.md)）。
 
-各技術の選定理由は [`specs/001-shared-budget/research.md`](specs/001-shared-budget/research.md)、
-デプロイ手順は [`docs/deployment.md`](docs/deployment.md) を参照。
+技術の選定理由は、各機能の `specs/*/research.md` にある。
