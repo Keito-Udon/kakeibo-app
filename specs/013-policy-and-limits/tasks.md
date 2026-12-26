@@ -29,11 +29,11 @@
 
 ## Phase 5: User Story 3 - タブの名前と言語 (P3)
 
-- [ ] T007 [US3] `tests/e2e/legal.spec.ts` にタブの名前と言語の確認を足して失敗を確認し、`app/layout.tsx` を直す
+- [X] T007 [US3] `tests/e2e/legal.spec.ts` にタブの名前と言語の確認を足して失敗を確認し、`app/layout.tsx` を直す
 
 ## Phase 6: Polish
 
-- [ ] T008 `README.md` と `docs/requirements/checklist.md` を直し、quickstart.md の確認、lint、型チェック、全テスト、ビルドを実行する
+- [X] T008 `README.md` と `docs/requirements/checklist.md` を直し、quickstart.md の確認、lint、型チェック、全テスト、ビルドを実行する
 
 ## Dependencies
 
