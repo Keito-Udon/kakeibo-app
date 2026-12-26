@@ -25,13 +25,13 @@
 
 **Independent Test**: 切り替えると全員の表示が変わり、記録と残高は変わらない。
 
-- [ ] T006 [US2] 上の2つのテストに足す: やめる、同じ月に戻す、後の月に戻す（繰越0円、決め直し、以前の月は変わらない、使わなかった月は残額なし）、何度も切り替える、一般メンバーは拒否。失敗を確認する
-- [ ] T007 [US2] `lib/budget.ts` の `computeMonthSummary` が使わなかった期間を扱い、`lib/members.ts` に `setBudgetUse` を作る
-- [ ] T008 [US2] `app/(dashboard)/members/` に設定の表示と切り替えを足し、予算の保存が409の場合はカレンダーへ戻る
+- [X] T006 [US2] 上の2つのテストに足す: やめる、同じ月に戻す、後の月に戻す（繰越0円、決め直し、以前の月は変わらない、使わなかった月は残額なし）、何度も切り替える、一般メンバーは拒否。失敗を確認する
+- [X] T007 [US2] `lib/budget.ts` の `computeMonthSummary` が使わなかった期間を扱い、`lib/members.ts` に `setBudgetUse` を作る
+- [X] T008 [US2] `app/(dashboard)/members/` に設定の表示と切り替えを足し、予算の保存が409の場合はカレンダーへ戻る
 
 ## Phase 5: Polish
 
-- [ ] T009 `README.md` の主な機能を直し、quickstart.md の確認、lint、型チェック、全テスト、ビルドを実行する
+- [X] T009 `README.md` の主な機能を直し、quickstart.md の確認、lint、型チェック、全テスト、ビルドを実行する
 
 ## Dependencies
 

@@ -1,5 +1,6 @@
 import type { Prisma } from "@prisma/client";
 
+import { currentYearMonthJst } from "@/lib/date";
 import { prisma } from "@/lib/db";
 import { deleteGroupData } from "@/lib/group-data";
 import { lockGroup } from "@/lib/groups";
@@ -105,5 +106,33 @@ export async function removeMember(actorId: string, groupId: string, targetId: s
     });
     logger.info("member.remove", { userId: actorId, targetId, groupId });
     return true;
+  });
+}
+
+// 月の予算を使うかを切り替える（010 FR-002, FR-005〜007）
+export async function setBudgetUse(
+  actorId: string,
+  groupId: string,
+  useBudget: boolean,
+  now: Date = new Date(),
+) {
+  await withLockedGroup(groupId, async (tx) => {
+    await membersForAdmin(tx, actorId, groupId);
+    const group = await tx.group.findUniqueOrThrow({ where: { id: groupId } });
+    if (group.useBudget === useBudget) return;
+
+    const month = currentYearMonthJst(now);
+    if (!useBudget) {
+      await tx.budgetPause.create({ data: { groupId, fromMonth: month } });
+    } else {
+      // 同じ月のうちに戻した場合は、やめたことをなかったことにする（research.md #2）
+      await tx.budgetPause.deleteMany({ where: { groupId, toMonth: null, fromMonth: month } });
+      await tx.budgetPause.updateMany({
+        where: { groupId, toMonth: null },
+        data: { toMonth: month },
+      });
+    }
+    await tx.group.update({ where: { id: groupId }, data: { useBudget } });
+    logger.info("group.budget_use", { userId: actorId, groupId, useBudget: useBudget ? 1 : 0 });
   });
 }

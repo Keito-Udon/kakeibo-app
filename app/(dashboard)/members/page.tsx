@@ -23,7 +23,12 @@ export default async function MembersPage() {
         カレンダーに戻る
       </Link>
       <h1 className="break-all text-lg font-bold text-foreground">「{group.name}」のメンバー</h1>
-      <MemberList groupId={group.id} currentUserId={userId} members={members} />
+      <MemberList
+        groupId={group.id}
+        currentUserId={userId}
+        members={members}
+        useBudget={group.useBudget}
+      />
     </main>
   );
 }

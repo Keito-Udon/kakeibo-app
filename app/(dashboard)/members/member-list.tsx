@@ -47,8 +47,10 @@ export function MemberList({
   groupId,
   currentUserId,
   members,
+  useBudget,
 }: {
   groupId: string;
+  useBudget: boolean;
   currentUserId: string;
   members: Member[];
 }) {
@@ -116,6 +118,27 @@ export function MemberList({
           </li>
         ))}
       </ul>
+
+      {/* 010: グループの設定。切り替えは管理者だけ */}
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-surface p-3">
+        <p data-testid="budget-use-state" className="text-sm font-medium text-foreground">
+          月の予算: {useBudget ? "使う" : "使わない"}
+        </p>
+        {isAdmin && (
+          <ActionForm
+            action={formAction}
+            pending={pending}
+            fields={{ intent: "budget", groupId, useBudget: useBudget ? "0" : "1" }}
+            question={
+              useBudget
+                ? "予算を使わないようにしますか？記録は消えません。後の月に使い直すと、繰越は0円から始まります。"
+                : "予算を使うようにしますか？"
+            }
+            testId="budget-use-toggle"
+            label={useBudget ? "使わないようにする" : "使うようにする"}
+          />
+        )}
+      </div>
 
       <ActionForm
         action={formAction}
