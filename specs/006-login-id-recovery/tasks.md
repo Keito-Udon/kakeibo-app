@@ -20,8 +20,8 @@
 - [X] T009 [US1] `components/recovery-code-panel.tsx` を作り、`app/(auth)/signup/page.tsx` を直す（コードを表示し、確認後にログインする。条件はラベルの横）
 
 ## Phase 4: User Story 2 - 復旧コードで再設定する (P2)
-- [ ] T010 [US2] `tests/unit/accounts.test.ts`（再設定でコードが入れ替わる、古いコードは使えない、`sessionVersion` が増える）と `tests/e2e/reset-password.spec.ts`（画面の流れ、他の端末のログアウト、同じエラー表示）を書いて失敗を確認する
-- [ ] T011 [US2] `lib/accounts.ts`、`app/api/auth/reset-password/route.ts`、`app/(auth)/reset-password/page.tsx` を作り、ログイン画面からリンクする
+- [X] T010 [US2] `tests/unit/accounts.test.ts`（再設定でコードが入れ替わる、古いコードは使えない、`sessionVersion` が増える）と `tests/e2e/reset-password.spec.ts`（画面の流れ、他の端末のログアウト、同じエラー表示）を書いて失敗を確認する
+- [X] T011 [US2] `lib/accounts.ts`、`app/api/auth/reset-password/route.ts`、`app/(auth)/reset-password/page.tsx` を作り、ログイン画面からリンクする
 
 ## Phase 5: User Story 3 - 復旧コードを作り直す (P3)
 - [ ] T012 [US3] `tests/e2e/recovery-code.spec.ts`（作り直し、違うパスワード、古いコードが無効）を書いて失敗を確認する

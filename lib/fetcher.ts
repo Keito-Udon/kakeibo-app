@@ -8,9 +8,17 @@ export class HttpError extends Error {
   }
 }
 
+// ログインが無効になった場合（パスワードの再設定など）は、ログイン画面に戻す（006 FR-014）
+function leaveIfSignedOut(res: Response) {
+  if (res.status === 401 && typeof window !== "undefined") {
+    window.location.assign("/login");
+  }
+}
+
 export async function fetcher<T>(url: string): Promise<T> {
   const res = await fetch(url);
   if (!res.ok) {
+    leaveIfSignedOut(res);
     throw new HttpError(res.status, `request failed: ${res.status}`);
   }
   return res.json();
@@ -27,6 +35,7 @@ export async function sendJson<T>(
     body: JSON.stringify(body),
   });
   if (!res.ok) {
+    leaveIfSignedOut(res);
     const data = await res.json().catch(() => null);
     throw new HttpError(
       res.status,

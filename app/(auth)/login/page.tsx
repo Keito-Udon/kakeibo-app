@@ -49,6 +49,14 @@ export default function LoginPage() {
         </form>
       </Card>
 
+      <Link
+        data-testid="login-reset-link"
+        href="/reset-password"
+        className="text-sm font-medium text-primary hover:underline"
+      >
+        パスワードを忘れた場合
+      </Link>
+
       <p className="text-sm text-muted">
         アカウントをお持ちでないですか？{" "}
         <Link href="/signup" className="font-medium text-primary hover:underline">

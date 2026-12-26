@@ -3,7 +3,11 @@ import bcrypt from "bcryptjs";
 
 import { prisma } from "@/lib/db";
 import { logger } from "@/lib/logger";
-import { generateRecoveryCode, hashRecoveryCode } from "@/lib/recovery-code";
+import {
+  generateRecoveryCode,
+  hashRecoveryCode,
+  matchesRecoveryCode,
+} from "@/lib/recovery-code";
 import type { SignupInput } from "@/lib/validation/auth";
 
 export class LoginIdTakenError extends Error {}
@@ -28,4 +32,28 @@ export async function registerUser({ loginId, password, displayName }: SignupInp
     }
     throw error;
   }
+}
+
+// 復旧コードが合えば、パスワードとコードを入れ替えて新しいコードを返す（006 FR-013, FR-014）。
+// 合わない場合も、IDがない場合も null（どちらかは分からないようにする）
+export async function resetPassword(loginId: string, recoveryCode: string, password: string) {
+  const user = await prisma.user.findUnique({ where: { loginId } });
+  if (!user || user.deletedAt || !matchesRecoveryCode(recoveryCode, user.recoveryCodeHash)) {
+    return null;
+  }
+
+  const newCode = generateRecoveryCode();
+  // 照合に使った値がまだ残っている場合だけ更新する（同時に使われても1回だけ成功する）
+  const { count } = await prisma.user.updateMany({
+    where: { id: user.id, recoveryCodeHash: user.recoveryCodeHash },
+    data: {
+      passwordHash: await bcrypt.hash(password, 10),
+      recoveryCodeHash: hashRecoveryCode(newCode),
+      sessionVersion: { increment: 1 },
+    },
+  });
+  if (count === 0) return null;
+
+  logger.info("user.password.reset", { userId: user.id });
+  return newCode;
 }
