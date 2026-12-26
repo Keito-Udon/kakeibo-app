@@ -90,3 +90,9 @@ export async function addExpenseViaApi(
   expect(response.status()).toBe(201);
   return response.json();
 }
+
+// 招待の画面を開いて参加する（011 FR-001: 開いただけでは参加しない）
+export async function acceptInvite(page: Page, invitePath: string) {
+  await gotoForInput(page, invitePath);
+  await page.getByTestId("invite-join").click();
+}

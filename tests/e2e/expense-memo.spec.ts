@@ -2,6 +2,7 @@ import { test, expect, type Page } from "@playwright/test";
 
 import { currentYearMonthJst, todayJst } from "../../lib/date";
 import {
+  acceptInvite,
   createGroupWithBudget,
   currentUserId,
   gotoForInput,
@@ -130,7 +131,7 @@ test("日別詳細でタイトルの下にメモの全文が改行を保って�
   const contextB = await browser.newContext({ viewport: { width: 390, height: 800 } });
   const pageB = await contextB.newPage();
   await signupAndLogin(pageB, uniqueLoginId("memo-view-b"), "表示B");
-  await pageB.goto(new URL(invite.inviteUrl).pathname);
+  await acceptInvite(pageB, new URL(invite.inviteUrl).pathname);
   await pageB.waitForURL(/\/months\//);
   await pageB.goto(`/days/${day}`);
 

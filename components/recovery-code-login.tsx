@@ -12,10 +12,12 @@ export function RecoveryCodeLogin({
   recoveryCode,
   loginId,
   password,
+  next = "/",
 }: {
   recoveryCode: string;
   loginId: string;
   password: string;
+  next?: string; // ログイン後の移動先（招待の画面）
 }) {
   const [error, formAction, pending] = useActionState(loginAction, null);
 
@@ -24,6 +26,7 @@ export function RecoveryCodeLogin({
       <form action={formAction} className="flex flex-col gap-3">
         <input type="hidden" name="loginId" value={loginId} />
         <input type="hidden" name="password" value={password} />
+        <input type="hidden" name="next" value={next} />
         {error && <ErrorMessage>{error}</ErrorMessage>}
         <Button data-testid="recovery-continue" type="submit" loading={pending}>
           控えました

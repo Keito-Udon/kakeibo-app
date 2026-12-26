@@ -2,6 +2,7 @@ import { test, expect, type Page } from "@playwright/test";
 
 import { currentYearMonthJst } from "../../lib/date";
 import {
+  acceptInvite,
   addExpenseViaApi,
   createGroupWithBudget,
   groupIdOnCalendar,
@@ -64,7 +65,7 @@ test("グループを作成・切り替えでき、最後に選んだグルー�
   const invite = await (await owner.request.post(`/api/groups/${groupCId}/invite`)).json();
   await ownerContext.close();
 
-  await page.goto(new URL(invite.inviteUrl).pathname);
+  await acceptInvite(page, new URL(invite.inviteUrl).pathname);
   await page.waitForURL(`/months/${thisMonth}`);
   await expect(page.getByTestId("calendar-group-name")).toHaveText("グループC");
   await page.goto("/groups");

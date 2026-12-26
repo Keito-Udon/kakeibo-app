@@ -10,15 +10,15 @@
 
 ## Phase 2: Foundational
 
-- [ ] T001 `tests/e2e/helpers.ts` に、招待の画面を開いて「参加する」を押す `acceptInvite` を足し、招待で参加する既存のブラウザテストで使う（この時点では失敗する）
+- [X] T001 `tests/e2e/helpers.ts` に、招待の画面を開いて「参加する」を押す `acceptInvite` を足し、招待で参加する既存のブラウザテストで使う（この時点では失敗する）
 
 ## Phase 3: User Story 1 - 未ログインでも招待から参加できる (P1) 🎯 MVP
 
 **Independent Test**: 未ログインでリンクを開き、登録して、招待されたグループに参加できる。
 
-- [ ] T002 [US1] `tests/unit/safe-next.test.ts`（招待の画面だけを許し、外部のURLや別の画面は `/`）と `tests/e2e/invite.spec.ts`（未ログインの表示、登録して参加、ログインして参加、参加しない、参加済み、使えないリンク、`next` に外部を指定しても移らない）を書いて失敗を確認する
-- [ ] T003 [US1] `lib/safe-next.ts` を作り、`app/(auth)/login` の画面と処理、`app/(auth)/signup`、`components/recovery-code-login.tsx` で戻り先を引き継ぐ
-- [ ] T004 [US1] `lib/invites.ts` に `getInviteInfo` を足し、招待の画面を `app/invite/[token]/` に移して、状態ごとの表示と参加の操作を作る
+- [X] T002 [US1] `tests/unit/safe-next.test.ts`（招待の画面だけを許し、外部のURLや別の画面は `/`）と `tests/e2e/invite.spec.ts`（未ログインの表示、登録して参加、ログインして参加、参加しない、参加済み、使えないリンク、`next` に外部を指定しても移らない）を書いて失敗を確認する
+- [X] T003 [US1] `lib/safe-next.ts` を作り、`app/(auth)/login` の画面と処理、`app/(auth)/signup`、`components/recovery-code-login.tsx` で戻り先を引き継ぐ
+- [X] T004 [US1] `lib/invites.ts` に `getInviteInfo` を足し、招待の画面を `app/invite/[token]/` に移して、状態ごとの表示と参加の操作を作る
 
 ## Phase 4: User Story 2 - 管理者がリンクを無効にする (P2)
 

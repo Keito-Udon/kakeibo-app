@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 
 import { currentYearMonthJst } from "../../lib/date";
 import {
+  acceptInvite,
   addExpenseViaApi,
   createGroupWithBudget,
   groupIdOnCalendar,
@@ -34,7 +35,7 @@ test("招待されたメンバーはカレンダーに直接進み、相手の�
   const contextB = await browser.newContext();
   const pageB = await contextB.newPage();
   await signupAndLogin(pageB, uniqueLoginId("share-b"), "ユーザーB");
-  await pageB.goto(new URL(inviteUrl).pathname);
+  await acceptInvite(pageB, new URL(inviteUrl).pathname);
   await pageB.waitForURL(`/months/${thisMonth}`);
   await expect(pageB.getByTestId("calendar-group-name")).toHaveText("共有家計簿");
   await expect(pageB.getByTestId("calendar-remaining")).toContainText("20,000円");

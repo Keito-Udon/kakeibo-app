@@ -55,7 +55,7 @@ export function CreateGroupForm({ backHref }: { backHref: string | null }) {
         <p className="max-w-xs text-sm text-muted">
           {hasGroup
             ? "新しいグループを作成します。今のグループからは抜けず、メニューの「グループ切り替え」で行き来できます。"
-            : "まだどのグループにも参加していません。新しくグループを作成するか、パートナーからの招待リンクを開いてください。"}
+            : "まだどのグループにも参加していません。新しくグループを作成するか、グループの人からの招待リンクを開いてください。"}
         </p>
       </div>
 

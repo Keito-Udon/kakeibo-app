@@ -2,6 +2,7 @@ import { test, expect, type Page } from "@playwright/test";
 
 import { addMonths, currentYearMonthJst } from "../../lib/date";
 import {
+  acceptInvite,
   createGroupWithBudget,
   currentUserId,
   groupIdOnCalendar,
@@ -65,7 +66,7 @@ test("カレンダーの左に、支払者ごとの支払額と割合が表示�
   const contextB = await browser.newContext();
   const pageB = await contextB.newPage();
   await signupAndLogin(pageB, uniqueLoginId("pay-b"), "支払B");
-  await pageB.goto(new URL(invite.inviteUrl).pathname);
+  await acceptInvite(pageB, new URL(invite.inviteUrl).pathname);
   await pageB.waitForURL(`/months/${thisMonth}`);
   const bId = await currentUserId(pageB);
 
@@ -125,7 +126,7 @@ test("スマホの幅でも左の列とカレンダーが両方とも省略・�
   const contextB = await browser.newContext();
   const pageB = await contextB.newPage();
   await signupAndLogin(pageB, uniqueLoginId("layout-b"), longName);
-  await pageB.goto(new URL(invite.inviteUrl).pathname);
+  await acceptInvite(pageB, new URL(invite.inviteUrl).pathname);
   await pageB.waitForURL(`/months/${thisMonth}`);
   const bId = await currentUserId(pageB);
   await contextB.close();

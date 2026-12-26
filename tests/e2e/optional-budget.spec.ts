@@ -1,7 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 
 import { currentYearMonthJst } from "../../lib/date";
-import { addExpenseViaApi, groupIdOnCalendar, signupAndLogin, uniqueLoginId } from "./helpers";
+import { acceptInvite, addExpenseViaApi, groupIdOnCalendar, signupAndLogin, uniqueLoginId } from "./helpers";
 
 // 010: 予算を使うかどうかの選択
 
@@ -46,7 +46,7 @@ test("管理者が切り替えると全員の表示が変わり、記録と残�
 
   const member = await (await browser.newContext()).newPage();
   await signupAndLogin(member, uniqueLoginId("sw-b"), "一般の人");
-  await member.goto(new URL(invite.inviteUrl).pathname);
+  await acceptInvite(member, new URL(invite.inviteUrl).pathname);
   await member.waitForURL(`/months/${thisMonth}`);
 
   await member.goto("/members");

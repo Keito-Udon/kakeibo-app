@@ -7,6 +7,24 @@ export class GroupFullError extends Error {}
 
 export const MAX_MEMBERS = 50; // 008 FR-031
 
+// 招待の画面に出す内容。使えないリンクは null（グループ名も出さない。011 FR-020）
+export async function getInviteInfo(token: string, userId: string | null) {
+  const invite = await prisma.inviteToken.findUnique({
+    where: { token },
+    include: { group: { select: { name: true, members: { select: { userId: true } } } } },
+  });
+  if (!invite || invite.revokedAt) return null;
+
+  const { name, members } = invite.group;
+  const isMember = members.some((m) => m.userId === userId);
+  return {
+    groupId: invite.groupId,
+    groupName: name,
+    isMember,
+    isFull: !isMember && members.length >= MAX_MEMBERS,
+  };
+}
+
 export async function joinGroupByToken(userId: string, token: string): Promise<string> {
   const invite = await prisma.inviteToken.findUnique({ where: { token } });
 

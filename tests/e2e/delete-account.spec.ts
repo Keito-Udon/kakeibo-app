@@ -2,6 +2,7 @@ import { test, expect, type Page } from "@playwright/test";
 
 import { currentYearMonthJst } from "../../lib/date";
 import {
+  acceptInvite,
   addExpenseViaApi,
   createGroupWithBudget,
   gotoForInput,
@@ -75,7 +76,7 @@ test("残るメンバーの金額と残額は変わらず、名前が退会し�
 
   const leaving = await (await browser.newContext()).newPage();
   await signupAndLogin(leaving, uniqueLoginId("leave"), "去る人");
-  await leaving.goto(new URL(invite.inviteUrl).pathname);
+  await acceptInvite(leaving, new URL(invite.inviteUrl).pathname);
   await leaving.waitForURL(`/months/${thisMonth}`);
   const expense = await addExpenseViaApi(leaving, groupId, 3000, spentOn, "去る人の買い物");
 

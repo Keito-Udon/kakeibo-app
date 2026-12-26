@@ -2,6 +2,7 @@ import { test, expect, type Browser, type Page } from "@playwright/test";
 
 import { currentYearMonthJst } from "../../lib/date";
 import {
+  acceptInvite,
   addExpenseViaApi,
   createGroupWithBudget,
   gotoForInput,
@@ -24,7 +25,7 @@ async function setup(browser: Browser) {
 
   const member = await (await browser.newContext()).newPage();
   await signupAndLogin(member, uniqueLoginId("clubm"), "部員");
-  await member.goto(new URL(invite.inviteUrl).pathname);
+  await acceptInvite(member, new URL(invite.inviteUrl).pathname);
   await member.waitForURL(`/months/${thisMonth}`);
   return { admin, member, groupId };
 }
