@@ -46,14 +46,26 @@ test("招待されたメンバーはカレンダーに直接進み、相手の�
   });
   await expect(pageB.getByTestId("calendar-remaining")).toContainText("18,500円");
 
-  // 001のFR-012（FR-030で維持）: ユーザーBが、ユーザーAの追加した支出を日別詳細から編集できる
+  // 008 FR-030: 他の人が記録した支出は、一般メンバーには編集も削除もできない
   pageB.on("dialog", (dialog) => dialog.accept());
   await pageB.getByTestId(`calendar-day-${day}`).click();
   await pageB.waitForURL(`/days/${day}`);
-  const itemB = pageB.getByTestId("day-expense-item").filter({ hasText: "コンビニ" });
-  await expect(itemB).toContainText("ユーザーA");
+  const othersItem = pageB.getByTestId("day-expense-item").filter({ hasText: "コンビニ" });
+  await expect(othersItem).toContainText("ユーザーA");
+  await expect(othersItem.getByTestId("day-expense-edit")).toHaveCount(0);
+  await expect(othersItem.getByTestId("day-expense-delete")).toHaveCount(0);
+  const url = `/api/groups/${groupId}/expenses/${expense.id}`;
+  expect((await pageB.request.patch(url, { data: { amount: 1 } })).status()).toBe(403);
+  expect((await pageB.request.delete(url)).status()).toBe(403);
+  await pageB.goto(`/expenses/${expense.id}/edit`);
+  await pageB.waitForURL(`/days/${day}`);
+
+  // 管理者は、他の人の支出も消せる。自分の支出は本人が編集・削除できる
+  expect((await pageA.request.delete(url)).status()).toBe(204);
+  const own = await addExpenseViaApi(pageB, groupId, 1500, day, "パン屋");
+  const itemB = pageB.getByTestId("day-expense-item").filter({ hasText: "パン屋" });
   await itemB.getByTestId("day-expense-edit").click();
-  await pageB.waitForURL(`/expenses/${expense.id}/edit`);
+  await pageB.waitForURL(`/expenses/${own.id}/edit`);
   await expect(pageB.getByTestId("expense-form-amount")).toHaveValue("1500");
   await pageB.getByTestId("expense-form-amount").fill("2000");
   await pageB.getByTestId("expense-form-submit").click();
@@ -65,7 +77,7 @@ test("招待されたメンバーはカレンダーに直接進み、相手の�
   });
   await expect(pageA.getByTestId("calendar-remaining")).toContainText("18,000円");
 
-  // Bが、Aの追加した支出を削除できる。Aのカレンダーから消える
+  // Bが自分の支出を削除すると、Aのカレンダーから消える
   await itemB.getByTestId("day-expense-delete").click();
   await expect(pageB.getByTestId("day-empty")).toBeVisible();
   await expect(pageA.getByTestId(`calendar-day-amount-${day}`)).toHaveCount(0, { timeout: 10_000 });

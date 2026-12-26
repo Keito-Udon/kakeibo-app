@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 
 import { auth } from "@/lib/auth";
-import { InviteNotFoundError, joinGroupByToken } from "@/lib/invites";
+import { GroupFullError, InviteNotFoundError, joinGroupByToken, MAX_MEMBERS } from "@/lib/invites";
 
 export default async function InviteJoinPage({
   params,
@@ -22,6 +22,13 @@ export default async function InviteJoinPage({
       return (
         <main className="mx-auto max-w-sm p-8">
           <p data-testid="invite-error">この招待リンクは無効か、期限切れです。</p>
+        </main>
+      );
+    }
+    if (error instanceof GroupFullError) {
+      return (
+        <main className="mx-auto max-w-sm p-8">
+          <p data-testid="invite-error">このグループは満員です（{MAX_MEMBERS}人まで）。</p>
         </main>
       );
     }

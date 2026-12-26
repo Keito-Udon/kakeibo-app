@@ -29,6 +29,14 @@ export async function lockGroup(tx: Prisma.TransactionClient, groupId: string) {
   return rows.length > 0;
 }
 
+// 所属していなければ null
+export async function getRole(userId: string, groupId: string) {
+  const membership = await prisma.groupMember.findUnique({
+    where: { userId_groupId: { userId, groupId } },
+  });
+  return membership?.role ?? null;
+}
+
 // グループを作る。作成者は管理者になり（005 FR-012）、作ったグループが選択中になる（FR-026）
 export async function createGroup(userId: string, name: string): Promise<Group> {
   const group = await prisma.$transaction(async (tx) => {

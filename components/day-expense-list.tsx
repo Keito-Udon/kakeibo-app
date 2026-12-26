@@ -22,6 +22,7 @@ type DayExpensesResponse = Omit<DayExpenses, "expenses"> & {
   expenses: (Omit<DayExpenses["expenses"][number], "createdAt" | "updatedAt"> & {
     createdAt: string;
     updatedAt: string;
+    canModify: boolean;
   })[];
 };
 
@@ -127,25 +128,27 @@ export function DayExpenseList({ groupId, date }: { groupId: string; date: strin
                     )}
                   </div>
                 </div>
-                <div className="flex shrink-0 gap-1">
-                  <Link
-                    data-testid="day-expense-edit"
-                    href={`/expenses/${expense.id}/edit`}
-                    aria-label="編集"
-                    className="rounded-lg p-2 text-muted hover:bg-background hover:text-foreground"
-                  >
-                    <Pencil className="size-4" aria-hidden="true" />
-                  </Link>
-                  <button
-                    data-testid="day-expense-delete"
-                    type="button"
-                    aria-label="削除"
-                    onClick={() => handleDelete(expense.id)}
-                    className="rounded-lg p-2 text-muted hover:bg-danger/10 hover:text-danger"
-                  >
-                    <Trash2 className="size-4" aria-hidden="true" />
-                  </button>
-                </div>
+                {expense.canModify && (
+                  <div className="flex shrink-0 gap-1">
+                    <Link
+                      data-testid="day-expense-edit"
+                      href={`/expenses/${expense.id}/edit`}
+                      aria-label="編集"
+                      className="rounded-lg p-2 text-muted hover:bg-background hover:text-foreground"
+                    >
+                      <Pencil className="size-4" aria-hidden="true" />
+                    </Link>
+                    <button
+                      data-testid="day-expense-delete"
+                      type="button"
+                      aria-label="削除"
+                      onClick={() => handleDelete(expense.id)}
+                      className="rounded-lg p-2 text-muted hover:bg-danger/10 hover:text-danger"
+                    >
+                      <Trash2 className="size-4" aria-hidden="true" />
+                    </button>
+                  </div>
+                )}
             </li>
           ))}
         </ul>

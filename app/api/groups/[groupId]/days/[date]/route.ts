@@ -3,7 +3,8 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { isValidDate } from "@/lib/date";
 import { getDayExpenses } from "@/lib/expenses";
-import { isGroupMember } from "@/lib/groups";
+import { getRole } from "@/lib/groups";
+import { canModifyExpense } from "@/lib/permissions";
 
 // 日別詳細画面の一覧。SWRのポーリング対象（FR-019, FR-021）
 export async function GET(
@@ -16,12 +17,20 @@ export async function GET(
   }
 
   const { groupId, date } = await params;
-  if (!(await isGroupMember(session.user.id, groupId))) {
+  const role = await getRole(session.user.id, groupId);
+  if (!role) {
     return NextResponse.json({ error: "forbidden" }, { status: 403 });
   }
   if (!isValidDate(date)) {
     return NextResponse.json({ error: `invalid date: ${date}` }, { status: 400 });
   }
 
-  return NextResponse.json(await getDayExpenses(groupId, date));
+  const day = await getDayExpenses(groupId, date);
+  return NextResponse.json({
+    ...day,
+    expenses: day.expenses.map((e) => ({
+      ...e,
+      canModify: canModifyExpense(session.user.id, role, e),
+    })),
+  });
 }

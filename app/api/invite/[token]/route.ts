@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { auth } from "@/lib/auth";
-import { InviteNotFoundError, joinGroupByToken } from "@/lib/invites";
+import { GroupFullError, InviteNotFoundError, joinGroupByToken } from "@/lib/invites";
 
 export async function POST(
   _request: Request,
@@ -19,6 +19,9 @@ export async function POST(
   } catch (error) {
     if (error instanceof InviteNotFoundError) {
       return NextResponse.json({ error: "invite not found" }, { status: 404 });
+    }
+    if (error instanceof GroupFullError) {
+      return NextResponse.json({ error: "group is full" }, { status: 409 });
     }
     throw error;
   }

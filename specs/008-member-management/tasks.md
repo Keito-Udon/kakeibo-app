@@ -41,13 +41,13 @@
 
 **Independent Test**: 一般メンバーは他人の支出を編集も削除もできない。
 
-- [ ] T012 [US4] `tests/unit/permissions.test.ts`、`tests/unit/invite-limit.test.ts`（51人目は断る、すでにメンバーなら通る、同時の参加でも50人まで）を書く。`tests/e2e/expense-sharing.spec.ts` など他人の支出を変える既存テストを新しい決まりに直し、拒否（403）の確認を足す。失敗を確認する
-- [ ] T013 [US4] `lib/permissions.ts` を作り、支出の PATCH と DELETE で確認する。`lib/expenses.ts` と days の取得で `canModify` を返し、`components/day-expense-list.tsx` で操作を隠す。編集画面は権限がなければ一覧へ戻す
-- [ ] T014 [US4] `lib/invites.ts` に50人の上限を足し、固定した後で招待を読み直す。`app/(dashboard)/invite/[token]/page.tsx` と `app/api/invite/[token]/route.ts` で満員を表示する
+- [X] T012 [US4] `tests/unit/permissions.test.ts`、`tests/unit/invite-limit.test.ts`（51人目は断る、すでにメンバーなら通る、同時の参加でも50人まで）を書く。`tests/e2e/expense-sharing.spec.ts` など他人の支出を変える既存テストを新しい決まりに直し、拒否（403）の確認を足す。失敗を確認する
+- [X] T013 [US4] `lib/permissions.ts` を作り、支出の PATCH と DELETE で確認する。`lib/expenses.ts` と days の取得で `canModify` を返し、`components/day-expense-list.tsx` で操作を隠す。編集画面は権限がなければ一覧へ戻す
+- [X] T014 [US4] `lib/invites.ts` に50人の上限を足し、固定した後で招待を読み直す。`app/(dashboard)/invite/[token]/page.tsx` と `app/api/invite/[token]/route.ts` で満員を表示する
 
 ## Phase 7: Polish
 
-- [ ] T015 `README.md` の主な機能を直し、quickstart.md の確認、lint、型チェック、全テスト、ビルドを実行する
+- [X] T015 `README.md` の主な機能を直し、quickstart.md の確認、lint、型チェック、全テスト、ビルドを実行する
 
 ## Dependencies
 

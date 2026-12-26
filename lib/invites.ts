@@ -3,6 +3,9 @@ import { assertActiveUser, lockGroup } from "@/lib/groups";
 import { logger } from "@/lib/logger";
 
 export class InviteNotFoundError extends Error {}
+export class GroupFullError extends Error {}
+
+export const MAX_MEMBERS = 50; // 008 FR-031
 
 export async function joinGroupByToken(userId: string, token: string): Promise<string> {
   const invite = await prisma.inviteToken.findUnique({ where: { token } });
@@ -19,6 +22,13 @@ export async function joinGroupByToken(userId: string, token: string): Promise<s
     const current = await tx.inviteToken.findUnique({ where: { token } });
     if (!current || current.revokedAt) {
       throw new InviteNotFoundError(`invite revoked or removed: ${token}`);
+    }
+    const members = await tx.groupMember.findMany({
+      where: { groupId: invite.groupId },
+      select: { userId: true },
+    });
+    if (members.length >= MAX_MEMBERS && !members.some((m) => m.userId === userId)) {
+      throw new GroupFullError(`group is full: ${invite.groupId}`);
     }
     await tx.groupMember.upsert({
       where: { userId_groupId: { userId, groupId: invite.groupId } },

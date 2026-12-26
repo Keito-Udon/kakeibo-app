@@ -2,9 +2,18 @@ import { NextResponse } from "next/server";
 
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
-import { isGroupMember } from "@/lib/groups";
+import { getRole, isGroupMember } from "@/lib/groups";
+import { canModifyExpense } from "@/lib/permissions";
 import { expenseUpdateSchema } from "@/lib/validation/expense";
 import { logger } from "@/lib/logger";
+
+function forbiddenToModify(groupId: string, expenseId: string, userId: string) {
+  logger.info("expense.forbidden", { groupId, expenseId, userId });
+  return NextResponse.json(
+    { error: "この支出を変えられるのは、記録した人と管理者だけです" },
+    { status: 403 },
+  );
+}
 
 export async function PATCH(
   request: Request,
@@ -16,7 +25,8 @@ export async function PATCH(
   }
 
   const { groupId, expenseId } = await params;
-  if (!(await isGroupMember(session.user.id, groupId))) {
+  const role = await getRole(session.user.id, groupId);
+  if (!role) {
     return NextResponse.json({ error: "forbidden" }, { status: 403 });
   }
 
@@ -26,6 +36,10 @@ export async function PATCH(
   // 対象が既に削除されている場合は404（Edge Cases: 編集と削除の競合）
   if (!existing) {
     return NextResponse.json({ error: "expense not found" }, { status: 404 });
+  }
+
+  if (!canModifyExpense(session.user.id, role, existing)) {
+    return forbiddenToModify(groupId, expenseId, session.user.id);
   }
 
   const body = await request.json();
@@ -40,7 +54,7 @@ export async function PATCH(
     return NextResponse.json({ error: "paidById is not a group member" }, { status: 400 });
   }
 
-  // グループの誰でも編集可（001のFR-012）。支出日も変更できる（FR-020）
+  // 支出日も変更できる（FR-020）
   const updated = await prisma.expenseRecord.update({
     where: { id: expenseId },
     data: { ...parsed.data, updatedById: session.user.id },
@@ -66,7 +80,8 @@ export async function DELETE(
   }
 
   const { groupId, expenseId } = await params;
-  if (!(await isGroupMember(session.user.id, groupId))) {
+  const role = await getRole(session.user.id, groupId);
+  if (!role) {
     return NextResponse.json({ error: "forbidden" }, { status: 403 });
   }
 
@@ -77,7 +92,10 @@ export async function DELETE(
     return NextResponse.json({ error: "expense not found" }, { status: 404 });
   }
 
-  // グループの誰でも削除可（FR-012）
+  if (!canModifyExpense(session.user.id, role, existing)) {
+    return forbiddenToModify(groupId, expenseId, session.user.id);
+  }
+
   await prisma.expenseRecord.delete({ where: { id: expenseId } });
 
   logger.info("expense.delete", { groupId, expenseId, userId: session.user.id });
