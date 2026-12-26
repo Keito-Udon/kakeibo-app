@@ -19,12 +19,12 @@
 
 **Independent Test**: 一覧に全員の名前と金額が省略されずに出る。
 
-- [ ] T003 [US2] `tests/e2e/many-members.spec.ts` に足す: 「ほか」から一覧へ、全員の件数と月の合計、長いニックネームがはみ出さない、他のメンバーの変更の反映、戻る、メンバーでない人は見られない。失敗を確認する
-- [ ] T004 [US2] `components/member-spending-list.tsx` と `app/(dashboard)/months/[yearMonth]/members/page.tsx` を作る
+- [X] T003 [US2] `tests/e2e/many-members.spec.ts` に足す: 「ほか」から一覧へ、全員の件数と月の合計、長いニックネームがはみ出さない、他のメンバーの変更の反映、戻る、メンバーでない人は見られない。失敗を確認する
+- [X] T004 [US2] `components/member-spending-list.tsx` と `app/(dashboard)/months/[yearMonth]/members/page.tsx` を作る
 
 ## Phase 5: Polish
 
-- [ ] T005 `README.md` の主な機能を直し、quickstart.md の確認、lint、型チェック、全テスト、ビルドを実行する
+- [X] T005 `README.md` の主な機能を直し、quickstart.md の確認、lint、型チェック、全テスト、ビルドを実行する
 
 ## Dependencies
 

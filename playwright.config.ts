@@ -4,6 +4,8 @@ export default defineConfig({
   testDir: "./tests/e2e",
   fullyParallel: false,
   workers: 1,
+  // 開発サーバーは初回の表示が遅く、何人も登録するテストは30秒を超えることがある
+  timeout: 60_000,
   reporter: "list",
   use: {
     baseURL: "http://localhost:3000",

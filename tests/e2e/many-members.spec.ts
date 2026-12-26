@@ -81,3 +81,38 @@ test("5人以下のグループは全員を表示する", async ({ page }) => {
   await expect(items(page)).toHaveCount(5);
   await expect(page.getByTestId("member-spending-more")).toHaveCount(0);
 });
+
+test("残りの表示から一覧を開くと、全員の金額と月の合計が分かる", async ({ page, browser }) => {
+  const { groupId, users } = await setup(page, 19);
+  const longName = "とても長いニックネーム".repeat(4) + "のひと番";
+  await prisma.user.update({ where: { id: users[0].id }, data: { displayName: longName } });
+
+  await page.getByTestId("member-spending-more").click();
+  await page.waitForURL(`/months/${thisMonth}/members`);
+  await expect(items(page)).toHaveCount(20);
+  await expect(page.getByTestId("member-list-total")).toContainText("19,000円");
+  await expect(items(page).filter({ hasText: longName })).toContainText("100円");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+
+  // 開いたままでも、他の人の支出が反映される
+  await prisma.expenseRecord.create({
+    data: {
+      groupId,
+      amount: 1000,
+      title: "追加",
+      spentOn: `${thisMonth}-06`,
+      paymentMethod: "CASH",
+      paidById: users[0].id,
+      createdById: users[0].id,
+    },
+  });
+  await expect(page.getByTestId("member-list-total")).toContainText("20,000円", { timeout: 10_000 });
+
+  await page.getByTestId("member-list-back").click();
+  await page.waitForURL(`/months/${thisMonth}`);
+
+  const outsider = await (await browser.newContext()).newPage();
+  await signupAndLogin(outsider, uniqueLoginId("outs"), "部外者");
+  const res = await outsider.request.get(`/api/groups/${groupId}/months/${thisMonth}`);
+  expect(res.status()).toBe(403);
+});

@@ -15,8 +15,6 @@ import {
 test("招待されたメンバーはカレンダーに直接進み、相手の変更が数秒以内に反映される", async ({
   browser,
 }) => {
-  // 2人分の登録と操作があり、標準の30秒では足りないことがある
-  test.setTimeout(60_000);
   const thisMonth = currentYearMonthJst();
   const day = `${thisMonth}-12`;
 
