@@ -34,13 +34,13 @@
 
 **Independent Test**: APIだけで招待、参加、役割の変更、除外、退出、削除ができる。
 
-- [ ] T011 [US3] `tests/e2e/api-manage.spec.ts`(招待の発行・確認・参加・無効化、満員と無効なリンク、役割の変更、除外と `not_member`、退出、最後の1人の退出は確認が必要、予算を使うかの変更、復旧コードの作り直し、削除の下見と削除、削除後は鍵が使えない)を書いて失敗を確認する
-- [ ] T012 [US3] `lib/api/{members,invites,account}.ts` を作り、今の route と server action が使う処理をそろえる
-- [ ] T013 [US3] `app/api/v1/` に `groups/[groupId]`(PATCH)、`members`、`invite`、`invites/[token]`、`invites/[token]/accept`、`me`(DELETE)、`me/deletion-preview`、`me/recovery-code` の route を作る
+- [X] T011 [US3] `tests/e2e/api-manage.spec.ts`(招待の発行・確認・参加・無効化、満員と無効なリンク、役割の変更、除外と `not_member`、退出、最後の1人の退出は確認が必要、予算を使うかの変更、復旧コードの作り直し、削除の下見と削除、削除後は鍵が使えない)を書いて失敗を確認する
+- [X] T012 [US3] `lib/api/{members,invites,account}.ts` を作り、今の route と server action が使う処理をそろえる
+- [X] T013 [US3] `app/api/v1/` に `groups/[groupId]`(PATCH)、`members`、`invite`、`invites/[token]`、`invites/[token]/accept`、`me`(DELETE)、`me/deletion-preview`、`me/recovery-code` の route を作る
 
 ## Phase 6: Polish
 
-- [ ] T014 操作の記録に鍵やパスワードが出ないことを確認し、`README.md`、`docs/design/architecture.md` の4章、`docs/requirements/checklist.md` を直して、quickstart.md の確認、lint、型チェック、全テスト、ビルドを実行する
+- [X] T014 操作の記録に鍵やパスワードが出ないことを確認し、`README.md`、`docs/design/architecture.md` の4章、`docs/requirements/checklist.md` を直して、quickstart.md の確認、lint、型チェック、全テスト、ビルドを実行する
 
 ## Dependencies
 

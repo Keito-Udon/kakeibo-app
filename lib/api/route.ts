@@ -36,7 +36,12 @@ function route<P extends Params>(
     } catch (error) {
       let known = toApiError(error);
       if (!known) {
-        logger.error("api.error", { message: error instanceof Error ? error.message : "unknown" });
+        // エラーの文には入力値が混ざることがあるので、種類と場所だけを残す（014 FR-020）
+        logger.error("api.error", {
+          name: error instanceof Error ? error.name : "unknown",
+          method: request.method,
+          path: new URL(request.url).pathname.replace(/\/invites?\/[^/]+/, "/invite/***"),
+        });
         known = new ApiError(500, "internal", "処理に失敗しました");
       }
       return NextResponse.json(body(known), { status: known.status });
