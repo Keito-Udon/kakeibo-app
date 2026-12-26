@@ -21,6 +21,11 @@ export async function fetcher<T>(url: string): Promise<T> {
   const res = await fetch(url);
   if (!res.ok) {
     leaveIfSignedOut(res);
+    // 取得の403は、グループから抜けた場合。所属している画面へ移る（008 FR-020）
+    if (res.status === 403 && typeof window !== "undefined") {
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+      window.location.assign("/");
+    }
     throw new HttpError(res.status, `request failed: ${res.status}`);
   }
   return res.json();

@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 
 import { prisma } from "@/lib/db";
 import { DELETED_DISPLAY_NAME, deletedLoginId } from "@/lib/deleted-user";
+import { deleteGroupData } from "@/lib/group-data";
 import { logger } from "@/lib/logger";
 
 // 削除すると一緒に消えるグループ（自分しかいないグループ）
@@ -22,13 +23,7 @@ async function leaveGroup(tx: Prisma.TransactionClient, userId: string, groupId:
   });
 
   if (others.length === 0) {
-    const where = { groupId };
-    await tx.expenseRecord.deleteMany({ where });
-    await tx.deposit.deleteMany({ where });
-    await tx.monthlyBudget.deleteMany({ where });
-    await tx.inviteToken.deleteMany({ where });
-    await tx.groupMember.deleteMany({ where });
-    await tx.group.delete({ where: { id: groupId } });
+    await deleteGroupData(tx, groupId);
     return true;
   }
 

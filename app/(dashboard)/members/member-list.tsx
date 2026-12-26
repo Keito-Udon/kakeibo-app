@@ -1,0 +1,92 @@
+"use client";
+
+import { useActionState } from "react";
+
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { ErrorMessage } from "@/components/ui/message";
+
+import { memberAction } from "./actions";
+
+// 1つの操作を1つのフォームにする。question があれば、確認してから送る
+function ActionForm({
+  action,
+  fields,
+  pending,
+  question,
+  testId,
+  label,
+}: {
+  action: (formData: FormData) => void;
+  fields: Record<string, string>;
+  pending: boolean;
+  question?: string;
+  testId: string;
+  label: string;
+}) {
+  return (
+    <form
+      action={action}
+      onSubmit={(e) => {
+        if (question && !confirm(question)) e.preventDefault();
+      }}
+    >
+      {Object.entries(fields).map(([name, value]) => (
+        <input key={name} type="hidden" name={name} value={value} />
+      ))}
+      <Button data-testid={testId} type="submit" variant="secondary" disabled={pending}>
+        {label}
+      </Button>
+    </form>
+  );
+}
+
+type Member = { userId: string; displayName: string; role: "ADMIN" | "MEMBER" };
+
+export function MemberList({
+  groupId,
+  currentUserId,
+  members,
+}: {
+  groupId: string;
+  currentUserId: string;
+  members: Member[];
+}) {
+  const [state, formAction, pending] = useActionState(memberAction, null);
+  const isLast = members.length === 1;
+
+  return (
+    <div className="flex flex-col gap-3">
+      {state?.error && <ErrorMessage testId="member-error">{state.error}</ErrorMessage>}
+
+      <ul className="flex flex-col gap-2">
+        {members.map((member) => (
+          <li
+            key={member.userId}
+            data-testid="member-item"
+            className="flex flex-col gap-2 rounded-xl border border-border bg-surface p-3"
+          >
+            <p className="flex items-center gap-2 text-sm font-medium text-foreground">
+              <span className="break-all">{member.displayName}</span>
+              {member.userId === currentUserId && <span className="text-muted">（自分）</span>}
+              {member.role === "ADMIN" && <Badge tone="cash">管理者</Badge>}
+            </p>
+          </li>
+        ))}
+      </ul>
+
+      <ActionForm
+        action={formAction}
+        pending={pending}
+        fields={{ intent: "leave", groupId, ...(isLast ? { confirmDelete: "1" } : {}) }}
+        testId="member-leave"
+        label="このグループから退出"
+        question={
+          isLast
+            ? "あなたが最後のメンバーです。グループは支出などの記録ごと削除されます。よろしいですか？"
+            : "このグループから退出しますか？退出すると、このグループは見られなくなります。"
+        }
+      />
+    </div>
+  );
+}

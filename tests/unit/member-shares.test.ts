@@ -78,3 +78,22 @@ describe("computeMemberShares with deleted users", () => {
     expect(computeMemberShares(members, { a: 1000 })).toHaveLength(1);
   });
 });
+
+// 008 US1: 抜けた人は1人ずつ、削除した人は1件にまとめる
+describe("computeMemberShares with former members", () => {
+  it("shows each former member with a mark", () => {
+    const shares = computeMemberShares(
+      [{ userId: "a", displayName: "A" }],
+      { a: 1000, left: 2000, gone: 1000 },
+      [
+        { userId: "left", displayName: "B", deleted: false },
+        { userId: "gone", displayName: "退会したユーザー", deleted: true },
+      ],
+    );
+    expect(shares.map((s) => [s.userId, s.displayName, s.amount, s.colorIndex])).toEqual([
+      ["left", "B（退出）", 2000, -1],
+      ["a", "A", 1000, 0],
+      ["deleted", "退会したユーザー", 1000, -1],
+    ]);
+  });
+});

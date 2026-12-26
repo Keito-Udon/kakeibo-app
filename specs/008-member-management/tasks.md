@@ -10,18 +10,18 @@
 
 ## Phase 2: Foundational
 
-- [ ] T001 `lib/group-data.ts` に、グループをデータごと削除する処理（支出、入金、予算、招待リンク、所属、グループ）を移し、`lib/account-deletion.ts` から使う。既存の `tests/unit/account-deletion.test.ts` が通ることを確認する
+- [X] T001 `lib/group-data.ts` に、グループをデータごと削除する処理（支出、入金、予算、招待リンク、所属、グループ）を移し、`lib/account-deletion.ts` から使う。既存の `tests/unit/account-deletion.test.ts` が通ることを確認する
 
 ## Phase 3: User Story 1 - 一覧と退出 (P1) 🎯 MVP
 
 **Independent Test**: 退出した人はグループを見られず、残った人の金額と残額は変わらない。
 
-- [ ] T002 [US1] `tests/unit/members.test.ts`: 一覧は参加の順で役割つき／退出で所属が消え記録は残る／他にメンバーがいる唯一の管理者は退出できない／最後の1人は削除の確認がないと断り、あればグループが消える／管理者2人の同時退出で管理者が残る。`tests/unit/member-shares.test.ts`: 抜けた人は「ニックネーム（退出）」の行（`colorIndex: -1`）、削除した人は1件にまとめる。失敗を確認する
-- [ ] T003 [US1] `tests/e2e/members.spec.ts`: メニューから一覧、唯一の管理者の退出の拒否、一般メンバーの退出、退出後は見られない、内訳の「（退出）」。失敗を確認する
-- [ ] T004 [US1] `lib/members.ts` に `listMembers` と `leaveGroup` を作る。グループの行を `FOR UPDATE` で固定して確認する
-- [ ] T005 [US1] `app/(dashboard)/members/` に `page.tsx`、`actions.ts`、一覧の部品を作り、`components/header-menu.tsx` に「メンバー」を足す
-- [ ] T006 [US1] `lib/member-spending.ts` で、抜けた人を1人ずつ表示する
-- [ ] T007 [US1] `lib/fetcher.ts` で、取得が403なら `/` へ移る
+- [X] T002 [US1] `tests/unit/members.test.ts`: 一覧は参加の順で役割つき／退出で所属が消え記録は残る／他にメンバーがいる唯一の管理者は退出できない／最後の1人は削除の確認がないと断り、あればグループが消える／管理者2人の同時退出で管理者が残る。`tests/unit/member-shares.test.ts`: 抜けた人は「ニックネーム（退出）」の行（`colorIndex: -1`）、削除した人は1件にまとめる。失敗を確認する
+- [X] T003 [US1] `tests/e2e/members.spec.ts`: メニューから一覧、唯一の管理者の退出の拒否、一般メンバーの退出、退出後は見られない、内訳の「（退出）」。失敗を確認する
+- [X] T004 [US1] `lib/members.ts` に `listMembers` と `leaveGroup` を作る。グループの行を `FOR UPDATE` で固定して確認する
+- [X] T005 [US1] `app/(dashboard)/members/` に `page.tsx`、`actions.ts`、一覧の部品を作り、`components/header-menu.tsx` に「メンバー」を足す
+- [X] T006 [US1] `lib/member-spending.ts` で、抜けた人を1人ずつ表示する
+- [X] T007 [US1] `lib/fetcher.ts` で、取得が403なら `/` へ移る
 
 ## Phase 4: User Story 2 - 管理者を指定する (P2)
 

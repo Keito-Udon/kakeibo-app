@@ -16,10 +16,17 @@ export async function isGroupMember(userId: string, groupId: string): Promise<bo
 // 利用者の行を固定するので、所属を増やす操作と同じトランザクションで呼ぶ
 export async function assertActiveUser(tx: Prisma.TransactionClient, userId: string) {
   const rows = await tx.$queryRaw<unknown[]>`
-    SELECT id FROM "User" WHERE id = ${userId} AND "deletedAt" IS NULL FOR SHARE`;
+    SELECT id FROM "User" WHERE id = ${userId} AND "deletedAt" IS NULL FOR NO KEY UPDATE`;
   if (rows.length === 0) {
     throw new Error(`user ${userId} is deleted`);
   }
+}
+
+// グループの行を固定する。消えていれば false
+export async function lockGroup(tx: Prisma.TransactionClient, groupId: string) {
+  const rows = await tx.$queryRaw<unknown[]>`
+    SELECT id FROM "Group" WHERE id = ${groupId} FOR UPDATE`;
+  return rows.length > 0;
 }
 
 // グループを作る。作成者は管理者になり（005 FR-012）、作ったグループが選択中になる（FR-026）
