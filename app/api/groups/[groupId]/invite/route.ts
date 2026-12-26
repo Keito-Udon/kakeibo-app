@@ -1,42 +1,63 @@
-import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 
 import { auth } from "@/lib/auth";
 import { getAppOrigin } from "@/lib/app-url";
-import { prisma } from "@/lib/db";
-import { isGroupMember } from "@/lib/groups";
-import { logger } from "@/lib/logger";
+import {
+  getActiveInvite,
+  InviteForbiddenError,
+  issueInvite,
+  revokeInvite,
+} from "@/lib/invites";
 
-export async function POST(
-  request: Request,
-  { params }: { params: Promise<{ groupId: string }> },
+type Context = { params: Promise<{ groupId: string }> };
+
+// ログインと権限の確認の失敗を、共通の応答にする
+async function handle(
+  { params }: Context,
+  run: (userId: string, groupId: string) => Promise<NextResponse>,
 ) {
   const session = await auth();
   if (!session) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
-
   const { groupId } = await params;
-  if (!(await isGroupMember(session.user.id, groupId))) {
-    return NextResponse.json({ error: "forbidden" }, { status: 403 });
+  try {
+    return await run(session.user.id, groupId);
+  } catch (error) {
+    if (error instanceof InviteForbiddenError) {
+      return NextResponse.json({ error: "forbidden" }, { status: 403 });
+    }
+    throw error;
   }
+}
 
-  // 既存の有効なトークンを失効させてから再発行する（research.md #3）
-  await prisma.inviteToken.updateMany({
-    where: { groupId, revokedAt: null },
-    data: { revokedAt: new Date() },
+const toInvite = (request: Request, token: string) => ({
+  token,
+  inviteUrl: `${getAppOrigin(request)}/invite/${token}`,
+});
+
+// 今の有効なリンク（011 FR-012）
+export function GET(request: Request, context: Context) {
+  return handle(context, async (userId, groupId) => {
+    const token = await getActiveInvite(userId, groupId);
+    return NextResponse.json({ invite: token ? toInvite(request, token) : null });
   });
+}
 
-  const token = randomUUID();
-  await prisma.inviteToken.create({
-    data: { token, groupId, createdBy: session.user.id },
+// 発行。{ reissue: true } は管理者だけで、前のリンクを無効にして作り直す
+export function POST(request: Request, context: Context) {
+  return handle(context, async (userId, groupId) => {
+    const body = await request.json().catch(() => null);
+    const { token, created } = await issueInvite(userId, groupId, {
+      reissue: body?.reissue === true,
+    });
+    return NextResponse.json(toInvite(request, token), { status: created ? 201 : 200 });
   });
+}
 
-  logger.info("invite.issue", { groupId, userId: session.user.id });
-
-  const origin = getAppOrigin(request);
-  return NextResponse.json(
-    { token, inviteUrl: `${origin}/invite/${token}` },
-    { status: 201 },
-  );
+export function DELETE(_request: Request, context: Context) {
+  return handle(context, async (userId, groupId) => {
+    await revokeInvite(userId, groupId);
+    return new NextResponse(null, { status: 204 });
+  });
 }

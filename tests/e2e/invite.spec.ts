@@ -91,3 +91,37 @@ test("使えないリンクは理由を表示し、next で外部には移れな
   await fillLogin(page, loginId);
   await page.waitForURL("/groups/new");
 });
+
+test("同じリンクを何度でも共有でき、管理者だけが発行し直しと無効化をできる", async ({ browser }) => {
+  const { owner, groupId, invitePath } = await setup(browser);
+  const member = await newPage(browser);
+  await signupAndLogin(member, uniqueLoginId("share"), "共有する人");
+  await acceptInvite(member, invitePath);
+  await member.waitForURL(`/months/${thisMonth}`);
+
+  await member.goto("/invite-link");
+  await expect(member.getByTestId("invite-url")).toContainText(invitePath);
+  await expect(member.getByTestId("invite-reissue")).toHaveCount(0);
+  await expect(member.getByTestId("invite-revoke")).toHaveCount(0);
+  const api = `/api/groups/${groupId}/invite`;
+  expect((await member.request.delete(api)).status()).toBe(403);
+  expect((await member.request.post(api, { data: { reissue: true } })).status()).toBe(403);
+
+  await owner.goto("/invite-link");
+  await owner.waitForLoadState("networkidle");
+  owner.on("dialog", (dialog) => dialog.accept());
+  await expect(owner.getByTestId("invite-url")).toContainText(invitePath);
+  await owner.getByTestId("invite-reissue").click();
+  await expect(owner.getByTestId("invite-url")).not.toContainText(invitePath);
+  const nextPath = new URL(await owner.getByTestId("invite-url").innerText()).pathname;
+
+  await owner.getByTestId("invite-revoke").click();
+  await expect(owner.getByTestId("invite-url")).toHaveCount(0);
+  await expect(owner.getByTestId("invite-generate")).toBeVisible();
+
+  for (const path of [invitePath, nextPath]) {
+    const guest = await newPage(browser);
+    await guest.goto(path);
+    await expect(guest.getByTestId("invite-error")).toContainText("無効にされた可能性があります");
+  }
+});

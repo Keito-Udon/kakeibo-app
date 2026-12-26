@@ -24,19 +24,19 @@
 
 **Independent Test**: 無効にしたリンクでは参加できず、理由が表示される。
 
-- [ ] T005 [US2] `tests/unit/invite-manage.test.ts`（発行は有効なものがあれば同じ、同時の発行でも1つ、発行し直しと無効化は管理者だけ、メンバーでない人は拒否）と `tests/e2e/invite.spec.ts` に無効化を足して失敗を確認する
-- [ ] T006 [US2] `lib/invites.ts` に `getActiveInvite`、`issueInvite`、`revokeInvite` を作り、`app/api/groups/[groupId]/invite/route.ts` を GET、POST、DELETE にする
+- [X] T005 [US2] `tests/unit/invite-manage.test.ts`（発行は有効なものがあれば同じ、同時の発行でも1つ、発行し直しと無効化は管理者だけ、メンバーでない人は拒否）と `tests/e2e/invite.spec.ts` に無効化を足して失敗を確認する
+- [X] T006 [US2] `lib/invites.ts` に `getActiveInvite`、`issueInvite`、`revokeInvite` を作り、`app/api/groups/[groupId]/invite/route.ts` を GET、POST、DELETE にする
 
 ## Phase 5: User Story 3 - 今のリンクを共有する (P3)
 
 **Independent Test**: 画面を開き直しても同じリンクが出る。
 
-- [ ] T007 [US3] `tests/e2e/invite.spec.ts` に足す: 開き直しても同じ、管理者の発行し直し、一般メンバーに無効化と発行し直しが出ない。失敗を確認する
-- [ ] T008 [US3] `components/invite-link.tsx` と `app/(dashboard)/invite-link/page.tsx` で、今のリンクの表示、発行し直し、無効化を作る
+- [X] T007 [US3] `tests/e2e/invite.spec.ts` に足す: 開き直しても同じ、管理者の発行し直し、一般メンバーに無効化と発行し直しが出ない。失敗を確認する
+- [X] T008 [US3] `components/invite-link.tsx` と `app/(dashboard)/invite-link/page.tsx` で、今のリンクの表示、発行し直し、無効化を作る
 
 ## Phase 6: Polish
 
-- [ ] T009 `README.md` の招待の説明を直し、quickstart.md の確認、lint、型チェック、全テスト、ビルドを実行する
+- [X] T009 `README.md` の招待の説明を直し、quickstart.md の確認、lint、型チェック、全テスト、ビルドを実行する
 
 ## Dependencies
 
