@@ -27,6 +27,8 @@ export const memoSchema = z
     message: `memo must be at most ${MEMO_MAX_CHARS} characters`,
   });
 
+const fundSourceSchema = z.enum(["WALLET", "PERSONAL"]);
+
 // amount must be > 0 (002 FR-022, Edge Cases: reject 0 or negative amounts)
 export const expenseInputSchema = z.object({
   amount: z.number().int().positive(),
@@ -35,10 +37,13 @@ export const expenseInputSchema = z.object({
   paidById: z.string().min(1),
   paymentMethod: z.enum(["CASH", "MOBILE"]),
   spentOn: spentOnSchema,
+  fundSource: fundSourceSchema.default("WALLET"), // 009 FR-020
 });
 
 // 編集: 送られた項目だけを追加時と同じ条件で検証する。memo を省略したら変更しない
-export const expenseUpdateSchema = expenseInputSchema.extend({ memo: memoSchema }).partial();
+export const expenseUpdateSchema = expenseInputSchema
+  .extend({ memo: memoSchema, fundSource: fundSourceSchema })
+  .partial();
 
 export type ExpenseInput = z.infer<typeof expenseInputSchema>;
 export type ExpenseUpdateInput = z.infer<typeof expenseUpdateSchema>;

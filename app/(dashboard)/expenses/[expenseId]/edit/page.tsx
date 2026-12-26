@@ -44,6 +44,7 @@ export default async function EditExpensePage({
         memo: expense.memo,
         paidById: expense.paidById,
         paymentMethod: expense.paymentMethod,
+        fundSource: expense.fundSource,
         spentOn: expense.spentOn,
       }}
     />

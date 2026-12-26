@@ -21,6 +21,7 @@ export type ExpenseFormValues = {
   memo: string;
   paidById: string;
   paymentMethod: "CASH" | "MOBILE";
+  fundSource: "WALLET" | "PERSONAL";
   spentOn: string;
 };
 
@@ -44,6 +45,7 @@ export function ExpenseForm({
   const [paidById, setPaidById] = useState(initial.paidById);
   const [paymentMethod, setPaymentMethod] = useState(initial.paymentMethod);
   const [spentOn, setSpentOn] = useState(initial.spentOn);
+  const [fundSource, setFundSource] = useState(initial.fundSource);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -51,7 +53,7 @@ export function ExpenseForm({
     e.preventDefault();
     setSubmitting(true);
     setError(null);
-    const body = { amount: Number(amount), title, memo, paidById, paymentMethod, spentOn };
+    const body = { amount: Number(amount), title, memo, paidById, paymentMethod, fundSource, spentOn };
     try {
       if (isEdit) {
         await sendJson("PATCH", `/api/groups/${groupId}/expenses/${expenseId}`, body);
@@ -159,6 +161,18 @@ export function ExpenseForm({
               </Select>
             </Field>
           </div>
+
+          {/* 009: 立て替えは、財布の残高から引かない */}
+          <Field label="お金の出どころ">
+            <Select
+              data-testid="expense-form-fund-source"
+              value={fundSource}
+              onChange={(e) => setFundSource(e.target.value as "WALLET" | "PERSONAL")}
+            >
+              <option value="WALLET">共有の財布</option>
+              <option value="PERSONAL">個人の立て替え</option>
+            </Select>
+          </Field>
 
           {error && <ErrorMessage testId="expense-form-error">{error}</ErrorMessage>}
 

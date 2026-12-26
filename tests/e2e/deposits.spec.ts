@@ -62,3 +62,34 @@ test("入金を記録すると残高が出て、支出で減り、他のメン�
   await signupAndLogin(outsider, uniqueLoginId("other"), "部外者");
   expect((await outsider.request.get(`/api/groups/${groupId}/deposits`)).status()).toBe(403);
 });
+
+test("立て替えの支出は残高を変えず、残額には含まれる", async ({ browser }) => {
+  const { admin } = await setup(browser);
+  await addDeposit(admin, 10000);
+
+  await gotoForInput(admin, `/expenses/new?date=${day}`);
+  await expect(admin.getByTestId("expense-form-fund-source")).toHaveValue("WALLET");
+  await admin.getByTestId("expense-form-amount").fill("2000");
+  await admin.getByTestId("expense-form-title").fill("自分で買った備品");
+  await admin.getByTestId("expense-form-fund-source").selectOption("PERSONAL");
+  await admin.getByTestId("expense-form-submit").click();
+  await admin.waitForURL(`/days/${day}`);
+  await expect(admin.getByTestId("day-expense-item")).toContainText("立て替え");
+
+  await admin.goto(`/months/${thisMonth}`);
+  await expect(admin.getByTestId("calendar-remaining")).toContainText("48,000円");
+  await expect(admin.getByTestId("calendar-balance")).toContainText("10,000円");
+
+  // 出どころを直すと、残高に反映される
+  await admin.goto(`/days/${day}`);
+  await admin.getByTestId("day-expense-edit").click();
+  await admin.waitForURL(/\/edit$/);
+  await admin.waitForLoadState("networkidle");
+  await expect(admin.getByTestId("expense-form-fund-source")).toHaveValue("PERSONAL");
+  await admin.getByTestId("expense-form-fund-source").selectOption("WALLET");
+  await admin.getByTestId("expense-form-submit").click();
+  await admin.waitForURL(`/days/${day}`);
+  await expect(admin.getByTestId("day-expense-item")).not.toContainText("立て替え");
+  await admin.goto(`/months/${thisMonth}`);
+  await expect(admin.getByTestId("calendar-balance")).toContainText("8,000円");
+});

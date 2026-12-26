@@ -126,6 +126,7 @@ export function DayExpenseList({ groupId, date }: { groupId: string; date: strin
                     ) : (
                       <Badge tone="cash">現金</Badge>
                     )}
+                    {expense.fundSource === "PERSONAL" && <Badge>立て替え</Badge>}
                   </div>
                 </div>
                 {expense.canModify && (

@@ -26,8 +26,8 @@
 
 **Independent Test**: 「個人の立て替え」の支出は残高を変えない。
 
-- [ ] T007 [US2] `tests/unit/expense-validation.test.ts` と `tests/e2e/deposits.spec.ts` に足す: 初期値は共有の財布、立て替えは残高を変えず残額は減る、一覧の印、編集で直すと反映。失敗を確認する
-- [ ] T008 [US2] `lib/validation/expense.ts`、支出のAPI、`components/expense-form.tsx`、編集画面、`components/day-expense-list.tsx` に `fundSource` を足す
+- [X] T007 [US2] `tests/unit/expense-validation.test.ts` と `tests/e2e/deposits.spec.ts` に足す: 初期値は共有の財布、立て替えは残高を変えず残額は減る、一覧の印、編集で直すと反映。失敗を確認する
+- [X] T008 [US2] `lib/validation/expense.ts`、支出のAPI、`components/expense-form.tsx`、編集画面、`components/day-expense-list.tsx` に `fundSource` を足す
 
 ## Phase 5: User Story 3 - 入金を直す、消す (P3)
 

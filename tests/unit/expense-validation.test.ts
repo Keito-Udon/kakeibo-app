@@ -152,3 +152,21 @@ describe("monthlyBudgetInputSchema", () => {
     expect(monthlyBudgetInputSchema.safeParse({ amount }).success).toBe(true);
   });
 });
+
+// 009 US2: お金の出どころ
+describe("fundSource", () => {
+  const base = {
+    amount: 100,
+    title: "t",
+    paidById: "u",
+    paymentMethod: "CASH",
+    spentOn: "2026-01-01",
+  };
+
+  it("defaults to the wallet when adding, and stays unchanged when omitted on update", () => {
+    expect(expenseInputSchema.parse(base).fundSource).toBe("WALLET");
+    expect(expenseInputSchema.parse({ ...base, fundSource: "PERSONAL" }).fundSource).toBe("PERSONAL");
+    expect(expenseInputSchema.safeParse({ ...base, fundSource: "OTHER" }).success).toBe(false);
+    expect("fundSource" in expenseUpdateSchema.parse({ amount: 1 })).toBe(false);
+  });
+});

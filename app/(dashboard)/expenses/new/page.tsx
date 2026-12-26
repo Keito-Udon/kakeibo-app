@@ -24,6 +24,7 @@ export default async function NewExpensePage({
         memo: "",
         paidById: userId,
         paymentMethod: "CASH",
+        fundSource: "WALLET",
         spentOn,
       }}
     />

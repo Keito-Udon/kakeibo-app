@@ -39,6 +39,7 @@ export async function POST(
       memo: parsed.data.memo,
       paidById: parsed.data.paidById,
       paymentMethod: parsed.data.paymentMethod,
+      fundSource: parsed.data.fundSource,
       spentOn: parsed.data.spentOn,
       createdById: session.user.id,
     },
