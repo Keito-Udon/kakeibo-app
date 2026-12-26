@@ -12,6 +12,16 @@ export async function isGroupMember(userId: string, groupId: string): Promise<bo
   return membership !== null;
 }
 
+// グループを作る。作成者は管理者になり（005 FR-012）、作ったグループが選択中になる（FR-026）
+export async function createGroup(userId: string, name: string): Promise<Group> {
+  const group = await prisma.group.create({
+    data: { name, members: { create: { userId, role: "ADMIN" } } },
+  });
+  await prisma.user.update({ where: { id: userId }, data: { selectedGroupId: group.id } });
+  logger.info("group.create", { groupId: group.id, userId });
+  return group;
+}
+
 // グループ切り替え（FR-027）。所属していないグループは選べない
 export async function selectGroup(userId: string, groupId: string): Promise<void> {
   if (!(await isGroupMember(userId, groupId))) {

@@ -32,9 +32,9 @@ description: "Task list for 005-postgres-group-data"
 
 **Independent Test**: 作成者は ADMIN、招待で参加した人は MEMBER。
 
-- [ ] T007 [US2] `tests/unit/group-roles.test.ts` を作り、失敗を確認する: `lib/groups.ts` の `createGroup(userId, name)` で作ると作成者が `ADMIN` で選択中グループになる。`lib/invites.ts` の `joinGroupByToken` で参加した人は `MEMBER`。管理者が自分の招待リンクを開いても `ADMIN` のまま
-- [ ] T008 [US2] `prisma/schema.prisma` に `enum GroupRole { ADMIN MEMBER }` と `GroupMember.role GroupRole @default(MEMBER)` を追加し、マイグレーションを作る
-- [ ] T009 [US2] `lib/groups.ts` に `createGroup(userId, name)` を追加し（作成者は `ADMIN`、`selectedGroupId` を更新、ログ `group.create`）、`app/api/groups/route.ts` から呼ぶ。T007 が通ることを確認する
+- [X] T007 [US2] `tests/unit/group-roles.test.ts` を作り、失敗を確認する: `lib/groups.ts` の `createGroup(userId, name)` で作ると作成者が `ADMIN` で選択中グループになる。`lib/invites.ts` の `joinGroupByToken` で参加した人は `MEMBER`。管理者が自分の招待リンクを開いても `ADMIN` のまま
+- [X] T008 [US2] `prisma/schema.prisma` に `enum GroupRole { ADMIN MEMBER }` と `GroupMember.role GroupRole @default(MEMBER)` を追加し、マイグレーションを作る
+- [X] T009 [US2] `lib/groups.ts` に `createGroup(userId, name)` を追加し（作成者は `ADMIN`、`selectedGroupId` を更新、ログ `group.create`）、`app/api/groups/route.ts` から呼ぶ。T007 が通ることを確認する
 
 ## Phase 5: User Story 3 - 後続の機能が使うデータの入れ物 (P3)
 

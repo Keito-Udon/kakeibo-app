@@ -12,6 +12,11 @@ enum PaymentMethod {
   MOBILE
 }
 
+enum GroupRole {
+  ADMIN
+  MEMBER
+}
+
 model User {
   id           String   @id @default(cuid())
   email        String   @unique
@@ -62,7 +67,8 @@ model GroupMember {
   id       String   @id @default(cuid())
   userId   String
   groupId  String
-  joinedAt DateTime @default(now())
+  role     GroupRole @default(MEMBER)
+  joinedAt DateTime  @default(now())
 
   user  User  @relation(fields: [userId], references: [id])
   group Group @relation(fields: [groupId], references: [id])
