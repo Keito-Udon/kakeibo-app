@@ -12,8 +12,8 @@
 
 **Independent Test**: 20人のグループで、支払額の欄が5件までになる。
 
-- [ ] T001 [US1] `tests/unit/member-summary.test.ts`（5件以下は全件、6件以上は5件と残りの件数・合計）と `tests/e2e/many-members.spec.ts`（20人のグループで5件と「ほか15人」、月の移動、幅375pxで欄の高さがカレンダーの高さ程度に収まる、5人以下は「ほか」がない）を書いて失敗を確認する
-- [ ] T002 [US1] `lib/member-summary.ts` を作り、`components/member-spending.tsx` と `components/month-calendar.tsx` で上位5件と「ほか」を表示する
+- [X] T001 [US1] `tests/unit/member-summary.test.ts`（5件以下は全件、6件以上は5件と残りの件数・合計）と `tests/e2e/many-members.spec.ts`（20人のグループで5件と「ほか15人」、月の移動、幅375pxで欄の高さがカレンダーの高さ程度に収まる、5人以下は「ほか」がない）を書いて失敗を確認する
+- [X] T002 [US1] `lib/member-summary.ts` を作り、`components/member-spending.tsx` と `components/month-calendar.tsx` で上位5件と「ほか」を表示する
 
 ## Phase 4: User Story 2 - 全員の支払額を確認する (P2)
 

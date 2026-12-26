@@ -129,7 +129,10 @@ export function MonthCalendar({
       {/* 表示中の月の状況: 左にメンバーごとの支払額（003 FR-004）、右に日付ごとの支出 */}
       {/* スマホでも左の列と日付マスの金額が両方読める配置（research.md #1） */}
       <div className="flex gap-1 sm:gap-3">
-        <MemberSpending memberTotals={data?.memberTotals} />
+        <MemberSpending
+          memberTotals={data?.memberTotals}
+          listHref={`/months/${yearMonth}/members`}
+        />
         <div
           data-testid="calendar-grid"
           className="min-w-0 flex-1 overflow-hidden rounded-xl border border-border bg-surface shadow-sm"
