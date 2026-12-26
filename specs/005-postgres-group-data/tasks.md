@@ -10,9 +10,9 @@ description: "Task list for 005-postgres-group-data"
 
 ## Phase 1: Setup
 
-- [ ] T001 Docker Desktop の起動を確認し、切り替え前の状態を記録する: `npm run lint`、`npm run test`、`npm run test:e2e` を SQLite のまま実行し、結果を `specs/005-postgres-group-data/quickstart.md` の末尾に追記する
-- [ ] T002 [P] `docker-compose.yml` を作る: `postgres:17`、ポートは `127.0.0.1:5432:5432`、ユーザー・パスワード・DB名は開発用の `kakeibo`、名前付きボリュームでデータを保持、healthcheck は `pg_isready`
-- [ ] T003 [P] `.env.example` の `DATABASE_URL` を `postgresql://kakeibo:kakeibo@localhost:5432/kakeibo` にし、`.env` の `DATABASE_URL` の行だけを同じ値に置き換える（他の行は表示も変更もしない）
+- [X] T001 Docker Desktop の起動を確認し、切り替え前の状態を記録する: `npm run lint`、`npm run test`、`npm run test:e2e` を SQLite のまま実行し、結果を `specs/005-postgres-group-data/quickstart.md` の末尾に追記する
+- [X] T002 [P] `docker-compose.yml` を作る: `postgres:17`、ポートは `127.0.0.1:5432:5432`、ユーザー・パスワード・DB名は開発用の `kakeibo`、名前付きボリュームでデータを保持、healthcheck は `pg_isready`
+- [X] T003 [P] `.env.example` の `DATABASE_URL` を `postgresql://kakeibo:kakeibo@127.0.0.1:5432/kakeibo` にし、`.env` の `DATABASE_URL` の行だけを同じ値に置き換える（他の行は表示も変更もしない）
 
 ## Phase 2: Foundational
 
@@ -22,9 +22,9 @@ description: "Task list for 005-postgres-group-data"
 
 **Independent Test**: 空のDBで、既存の自動テストがすべて通る。
 
-- [ ] T004 [US1] `prisma/schema.prisma` の `datasource db` の provider を `postgresql` に変える（モデルは変えない）
-- [ ] T005 [US1] `prisma/migrations/` の古い3件と `migration_lock.toml` を削除し、`docker compose up -d` の後、`npx prisma migrate diff --from-empty --to-schema-datamodel prisma/schema.prisma --script` の出力を `prisma/migrations/<日時>_init/migration.sql` に保存する。`migration_lock.toml` は `provider = "postgresql"` で作り直す
-- [ ] T006 [US1] `npx prisma migrate deploy` と `npx prisma generate` を実行し、`npm run test` と `npm run test:e2e` がすべて通ることを確認する。`prisma/dev.db` は削除しない
+- [X] T004 [US1] `prisma/schema.prisma` の `datasource db` の provider を `postgresql` に変える（モデルは変えない）
+- [X] T005 [US1] `prisma/migrations/` の古い3件と `migration_lock.toml` を削除し、`docker compose up -d` の後、`npx prisma migrate diff --from-empty --to-schema-datamodel prisma/schema.prisma --script` の出力を `prisma/migrations/<日時>_init/migration.sql` に保存する。`migration_lock.toml` は `provider = "postgresql"` で作り直す
+- [X] T006 [US1] `npx prisma migrate deploy` と `npx prisma generate` を実行し、`npm run test` と `npm run test:e2e` がすべて通ることを確認する。`prisma/dev.db` は削除しない
 
 **Checkpoint**: 現行版が PostgreSQL で今までどおり動く。
 

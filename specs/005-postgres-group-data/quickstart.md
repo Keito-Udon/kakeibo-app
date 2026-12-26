@@ -20,3 +20,14 @@
 
 ## やめるとき
 `docker compose down`（データは残る）。データも消す場合は `docker compose down -v`。
+
+## 記録（2026-12-26）
+
+| 確認 | 切り替え前（SQLite） | 切り替え後（PostgreSQL） |
+|---|---|---|
+| Lint | 成功 | 成功 |
+| ユニットテスト | 110件成功 | 110件成功 |
+| E2Eテスト | 12件成功（2.3分） | 12件成功（2.7分） |
+
+接続先は `localhost` ではなく `127.0.0.1` にする（`localhost` ではユニットテストが約6倍遅かった）。
+E2Eテストの前に、初回は `npx playwright install chromium` が必要。
