@@ -26,9 +26,9 @@
 
 **Independent Test**: APIだけでグループを作り、支出を記録して、残額と残高が合う。
 
-- [ ] T008 [US2] `tests/e2e/api-records.spec.ts`(グループの作成と選択、月の状況、予算、支出の追加・表示・編集・削除、入金、所属していないグループは `not_member`、他人の記録は `forbidden`、入力の誤りは `invalid_input`)を書いて失敗を確認する
-- [ ] T009 [US2] 今のAPIの処理を `lib/api/{groups,months,expenses,deposits}.ts` に移し、`app/api/` の該当の route はそれを呼ぶだけにする。今のテストがすべて通ることを確認して、ここでコミットする
-- [ ] T010 [US2] `app/api/v1/` に `groups`、`groups/[groupId]`(GET)、`me/selected-group`、`months`、`budget`、`days`、`expenses`、`deposits` の route を作る。支出1件の GET と月の支払額を足す
+- [X] T008 [US2] `tests/e2e/api-records.spec.ts`(グループの作成と選択、月の状況、予算、支出の追加・表示・編集・削除、入金、所属していないグループは `not_member`、他人の記録は `forbidden`、入力の誤りは `invalid_input`)を書いて失敗を確認する
+- [X] T009 [US2] 今のAPIの処理を `lib/api/{groups,months,expenses,deposits}.ts` に移し、`app/api/` の該当の route はそれを呼ぶだけにする。今のテストがすべて通ることを確認して、ここでコミットする
+- [X] T010 [US2] `app/api/v1/` に `groups`、`groups/[groupId]`(GET)、`me/selected-group`、`months`、`budget`、`days`、`expenses`、`deposits` の route を作る。支出1件の GET と月の支払額を足す
 
 ## Phase 5: User Story 3 - 管理とアカウント (P3)
 
