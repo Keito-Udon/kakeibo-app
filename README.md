@@ -1,7 +1,7 @@
 # kakeibo-app
 
 家族、ルームシェア、サークル・部活など、3人以上のグループで共有の財布と支出を記録するアプリ。
-現在はWeb版を開発中で、iOSアプリ（App Store）としての公開を目指している。
+Web版が動いていて、iOSアプリ（[`mobile/`](mobile/README.md)）を開発中。App Storeでの公開を目指している。
 
 spec-kitのワークフロー（`.specify/`）を使い、仕様駆動で開発している。
 
@@ -30,6 +30,7 @@ spec-kitのワークフロー（`.specify/`）を使い、仕様駆動で開発�
 | [012](specs/012-many-members/spec.md) | 多人数の表示 |
 | [013](specs/013-policy-and-limits/spec.md) | 利用規約とプライバシーポリシー、入力の上限 |
 | [014](specs/014-app-api-auth/spec.md) | アプリ向けのAPIと認証 |
+| [015](specs/015-ios-app-foundation/spec.md) | iOSアプリの土台とログイン |
 
 ## 主な機能
 
@@ -58,12 +59,17 @@ spec-kitのワークフロー（`.specify/`）を使い、仕様駆動で開発�
 
 ## アプリ向けのAPI
 
-iOSアプリ用に、Web版と同じ操作を `/api/v1` で提供する（アプリの画面はまだない）。
+iOSアプリ用に、Web版と同じ操作を `/api/v1` で提供する。
 ログインすると、15分使えるアクセス用の鍵と、30日使える更新用の鍵を返す。
 一覧は [`contracts/api.md`](specs/014-app-api-auth/contracts/api.md)。
 
 操作の本体は `lib/api/` にあり、Web版（`app/api/`）とアプリ版（`app/api/v1/`）の両方が呼ぶ。
 公開した後の `/api/v1` は、項目の追加だけにする。
+
+## iOSアプリ
+
+`mobile/` にExpoのアプリがある。今は、ログイン、アカウント作成、パスワードの再設定と、仮のホーム画面まで。
+iPhoneで動かす手順は [`mobile/README.md`](mobile/README.md)。
 
 ## セットアップ
 
