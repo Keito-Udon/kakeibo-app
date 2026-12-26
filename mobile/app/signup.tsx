@@ -28,7 +28,7 @@ export default function SignupScreen() {
       />
       <Field
         label="ログインID"
-        hint="半角の英数字と_で4〜20文字"
+        hint="半角の英数字と_と@で4〜20文字"
         value={loginId}
         onChangeText={setLoginId}
         textContentType="username"
@@ -40,8 +40,8 @@ export default function SignupScreen() {
         value={password}
         onChangeText={setPassword}
         secureTextEntry
-        textContentType="newPassword"
-        autoComplete="new-password"
+        // iPhoneの「強力なパスワードの自動生成」が出ると、Expo Goでは入力できないことがある
+        textContentType="oneTimeCode"
       />
       <ErrorNotice error={error} onRetry={submit} />
       <Text style={styles.consent}>

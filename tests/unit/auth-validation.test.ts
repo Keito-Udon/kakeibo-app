@@ -14,8 +14,12 @@ describe("signup input", () => {
     expect(signupSchema.parse(valid).loginId).toBe("taro_01");
   });
 
-  it.each(["abc", "a".repeat(21), "taro@example.com", "たろう"])("rejects login ID %s", (loginId) => {
-    expect(errorFor({ loginId })).toBe("ログインIDは半角の英数字と_で4〜20文字にしてください");
+  it("allows @ in the login ID", () => {
+    expect(signupSchema.parse({ ...valid, loginId: "Taro@Home" }).loginId).toBe("taro@home");
+  });
+
+  it.each(["abc", "a".repeat(21), "taro.yamada", "たろう"])("rejects login ID %s", (loginId) => {
+    expect(errorFor({ loginId })).toBe("ログインIDは半角の英数字と_と@で4〜20文字にしてください");
   });
 
   it("rejects a short or too long password", () => {

@@ -52,8 +52,8 @@ export default function ResetPasswordScreen() {
         value={password}
         onChangeText={setPassword}
         secureTextEntry
-        textContentType="newPassword"
-        autoComplete="new-password"
+        // iPhoneの「強力なパスワードの自動生成」が出ると、Expo Goでは入力できないことがある
+        textContentType="oneTimeCode"
       />
       <ErrorNotice error={error} onRetry={submit} />
       <Button title="再設定する" loading={busy} onPress={submit} />

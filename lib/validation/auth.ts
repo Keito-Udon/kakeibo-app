@@ -4,7 +4,7 @@ import { countChars } from "@/lib/text";
 
 export const DISPLAY_NAME_MAX_CHARS = 50;
 
-const LOGIN_ID_MESSAGE = "ログインIDは半角の英数字と_で4〜20文字にしてください";
+const LOGIN_ID_MESSAGE = "ログインIDは半角の英数字と_と@で4〜20文字にしてください";
 const NICKNAME_MESSAGE = `ニックネームは1〜${DISPLAY_NAME_MAX_CHARS}文字にしてください`;
 
 // 大文字と小文字は区別しないので、小文字にそろえて保存・照合する（006 FR-003）
@@ -14,7 +14,7 @@ export function normalizeLoginId(loginId: string): string {
 
 const loginIdSchema = z
   .string({ message: LOGIN_ID_MESSAGE })
-  .regex(/^[A-Za-z0-9_]{4,20}$/, { message: LOGIN_ID_MESSAGE })
+  .regex(/^[A-Za-z0-9_@]{4,20}$/, { message: LOGIN_ID_MESSAGE })
   .transform(normalizeLoginId);
 
 const passwordSchema = z

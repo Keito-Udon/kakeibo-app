@@ -71,7 +71,7 @@ export function SignupForm({ next }: { next: string }) {
                 required
               />
             </Field>
-            <Field label="ログインID" hint="半角の英数字と_で4〜20文字">
+            <Field label="ログインID" hint="半角の英数字と_と@で4〜20文字">
               <Input
                 data-testid="signup-loginid"
                 value={loginId}

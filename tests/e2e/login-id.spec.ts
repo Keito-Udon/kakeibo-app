@@ -36,7 +36,7 @@ test("登録画面にメールの欄はなく、重複と入力の誤りを日�
   await page.getByTestId("signup-loginid").fill("ab");
   await page.getByTestId("signup-submit").click();
   await expect(page.getByTestId("signup-error")).toHaveText(
-    "ログインIDは半角の英数字と_で4〜20文字にしてください",
+    "ログインIDは半角の英数字と_と@で4〜20文字にしてください",
   );
   await expect(page.getByTestId("signup-displayname")).toHaveValue("後の人");
 });
