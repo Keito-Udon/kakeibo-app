@@ -12,38 +12,52 @@ enum PaymentMethod {
   MOBILE
 }
 
+// 支出のお金の出どころ（005 FR-015）
+enum FundSource {
+  WALLET
+  PERSONAL
+}
+
 enum GroupRole {
   ADMIN
   MEMBER
 }
 
 model User {
-  id           String   @id @default(cuid())
-  email        String   @unique
-  passwordHash String
-  displayName  String
-  createdAt    DateTime @default(now())
+  id               String    @id @default(cuid())
+  email            String    @unique
+  passwordHash     String
+  displayName      String
+  createdAt        DateTime  @default(now())
   // 選択中のグループ（FR-028）。グループが削除されたらnullに戻す
-  selectedGroupId String?
+  selectedGroupId  String?
+  deletedAt        DateTime? // アカウント削除日時（005 FR-016）
+  recoveryCodeHash String? // 復旧コードの照合用の値。コードは保存しない（005 FR-018）
 
-  selectedGroup     Group?          @relation("UserSelectedGroup", fields: [selectedGroupId], references: [id], onDelete: SetNull)
-  memberships       GroupMember[]
-  createdInvites    InviteToken[]   @relation("InviteCreatedBy")
-  paidExpenses      ExpenseRecord[] @relation("ExpensePaidBy")
-  createdExpenses   ExpenseRecord[] @relation("ExpenseCreatedBy")
-  updatedExpenses   ExpenseRecord[] @relation("ExpenseUpdatedBy")
-  updatedBudgets    MonthlyBudget[]
+  selectedGroup   Group?          @relation("UserSelectedGroup", fields: [selectedGroupId], references: [id], onDelete: SetNull)
+  memberships     GroupMember[]
+  createdInvites  InviteToken[]   @relation("InviteCreatedBy")
+  paidExpenses    ExpenseRecord[] @relation("ExpensePaidBy")
+  createdExpenses ExpenseRecord[] @relation("ExpenseCreatedBy")
+  updatedExpenses ExpenseRecord[] @relation("ExpenseUpdatedBy")
+  updatedBudgets  MonthlyBudget[]
+  paidDeposits    Deposit[]       @relation("DepositPaidBy")
+  createdDeposits Deposit[]       @relation("DepositCreatedBy")
+  updatedDeposits Deposit[]       @relation("DepositUpdatedBy")
+  refreshTokens   RefreshToken[]
 }
 
 model Group {
-  id             String   @id @default(cuid())
-  name           String
-  createdAt      DateTime @default(now())
+  id        String   @id @default(cuid())
+  name      String
+  createdAt DateTime @default(now())
+  useBudget Boolean  @default(true) // 月の予算を使うか（005 FR-013）
 
   members        GroupMember[]
   invites        InviteToken[]
   expenses       ExpenseRecord[]
   monthlyBudgets MonthlyBudget[]
+  deposits       Deposit[]
   selectedBy     User[]          @relation("UserSelectedGroup")
 }
 
@@ -64,7 +78,7 @@ model MonthlyBudget {
 }
 
 model GroupMember {
-  id       String   @id @default(cuid())
+  id       String    @id @default(cuid())
   userId   String
   groupId  String
   role     GroupRole @default(MEMBER)
@@ -96,6 +110,7 @@ model ExpenseRecord {
   memo          String        @default("") // メモ（0〜200文字、改行可。"" はメモなし。004 FR-003）
   paidById      String
   paymentMethod PaymentMethod
+  fundSource    FundSource    @default(WALLET)
   spentOn       String // 支出日 "YYYY-MM-DD"（日本時間基準、FR-017）
   createdById   String
   createdAt     DateTime      @default(now())
@@ -108,4 +123,37 @@ model ExpenseRecord {
   updatedBy User? @relation("ExpenseUpdatedBy", fields: [updatedById], references: [id])
 
   @@index([groupId, spentOn])
+}
+
+// 共有の財布への入金（005 FR-014）
+model Deposit {
+  id          String   @id @default(cuid())
+  groupId     String
+  amount      Int
+  paidById    String
+  depositedOn String // "YYYY-MM-DD"（日本時間基準）
+  memo        String   @default("")
+  createdById String
+  updatedById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  group     Group @relation(fields: [groupId], references: [id])
+  paidBy    User  @relation("DepositPaidBy", fields: [paidById], references: [id])
+  createdBy User  @relation("DepositCreatedBy", fields: [createdById], references: [id])
+  updatedBy User? @relation("DepositUpdatedBy", fields: [updatedById], references: [id])
+
+  @@index([groupId, depositedOn])
+}
+
+// ログインの更新用の鍵（005 FR-018）。鍵そのものは保存しない
+model RefreshToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
