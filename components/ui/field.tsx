@@ -5,14 +5,20 @@ const controlClass =
 
 export function Field({
   label,
+  hint,
   children,
 }: {
   label: string;
+  // ラベルの横に出す入力条件
+  hint?: string;
   children: React.ReactNode;
 }) {
   return (
     <label className="flex flex-col gap-1.5 text-sm font-medium text-foreground">
-      <span>{label}</span>
+      <span>
+        {label}
+        {hint && <span className="ml-2 text-xs font-normal text-muted">{hint}</span>}
+      </span>
       {children}
     </label>
   );

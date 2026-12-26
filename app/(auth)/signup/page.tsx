@@ -56,7 +56,7 @@ export default function SignupPage() {
 
       <Card className="w-full max-w-sm">
         <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
-          <Field label="表示名">
+          <Field label="ニックネーム">
             <Input
               data-testid="signup-displayname"
               value={displayName}
@@ -75,13 +75,12 @@ export default function SignupPage() {
               required
             />
           </Field>
-          <Field label="パスワード">
+          <Field label="パスワード" hint="8文字以上">
             <Input
               data-testid="signup-password"
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="8文字以上"
               required
               minLength={8}
             />
