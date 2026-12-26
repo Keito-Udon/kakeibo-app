@@ -1,8 +1,11 @@
 import { test, expect, type Page } from "@playwright/test";
 
+import { currentYearMonthJst } from "../../lib/date";
 import {
+  addExpenseViaApi,
   createGroupWithBudget,
   gotoForInput,
+  groupIdOnCalendar,
   PASSWORD,
   signupAndLogin,
   uniqueLoginId,
@@ -57,4 +60,44 @@ test("グループに入っていなくても削除できる", async ({ page }) 
 
   await deleteFromForm(page, PASSWORD);
   await page.waitForURL("/login?deleted=1");
+});
+
+test("残るメンバーの金額と残額は変わらず、名前が退会したユーザーになる", async ({ browser }) => {
+  const thisMonth = currentYearMonthJst();
+  const spentOn = `${thisMonth}-05`;
+  const page = await (await browser.newContext()).newPage();
+  await signupAndLogin(page, uniqueLoginId("stay"), "残る人");
+  await createGroupWithBudget(page, "残る家", 10000);
+  const groupId = await groupIdOnCalendar(page);
+  const invite = await (await page.request.post(`/api/groups/${groupId}/invite`)).json();
+
+  const leaving = await (await browser.newContext()).newPage();
+  await signupAndLogin(leaving, uniqueLoginId("leave"), "去る人");
+  await leaving.goto(new URL(invite.inviteUrl).pathname);
+  await leaving.waitForURL(`/months/${thisMonth}`);
+  const expense = await addExpenseViaApi(leaving, groupId, 3000, spentOn, "去る人の買い物");
+
+  await gotoForInput(leaving, "/delete-account");
+  await deleteFromForm(leaving, PASSWORD);
+  await leaving.waitForURL("/login?deleted=1");
+
+  await page.reload();
+  await expect(page.getByTestId("calendar-remaining")).toContainText("7,000");
+  await expect(page.getByTestId("member-spending-item").first()).toContainText("退会したユーザー");
+  await expect(page.getByTestId("member-spending-item").first()).toContainText("3,000");
+
+  await page.goto(`/days/${spentOn}`);
+  await expect(page.getByTestId("day-expense-item")).toContainText("退会したユーザー");
+
+  // 支払った人を変えずに直せる
+  await gotoForInput(page, `/expenses/${expense.id}/edit`);
+  await expect(page.getByTestId("expense-form-paid-by")).toHaveValue(expense.paidById);
+  await page.getByTestId("expense-form-memo").fill("あとから追記");
+  await page.getByTestId("expense-form-submit").click();
+  await page.waitForURL(`/days/${spentOn}`);
+  await expect(page.getByTestId("day-expense-item")).toContainText("退会したユーザー");
+
+  // 新しい支出の候補には出ない
+  await page.goto("/expenses/new");
+  await expect(page.getByTestId("expense-form-paid-by").locator("option")).toHaveText(["残る人"]);
 });

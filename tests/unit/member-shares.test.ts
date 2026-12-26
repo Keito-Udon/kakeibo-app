@@ -61,3 +61,20 @@ describe("computeMemberShares", () => {
     expect(shares.map((s) => s.displayName)).toEqual(["B", "A", "C"]);
   });
 });
+
+// 007 US2: 退会した人の支払いは1件にまとめる
+describe("computeMemberShares with deleted users", () => {
+  const members = [{ userId: "a", displayName: "A" }];
+
+  it("sums payments by non-members into one row included in the total", () => {
+    const shares = computeMemberShares(members, { a: 1000, gone1: 2000, gone2: 1000 });
+    expect(shares).toEqual([
+      { userId: "deleted", displayName: "退会したユーザー", amount: 3000, percent: 75, colorIndex: -1 },
+      { userId: "a", displayName: "A", amount: 1000, percent: 25, colorIndex: 0 },
+    ]);
+  });
+
+  it("adds no row when there is no such payment", () => {
+    expect(computeMemberShares(members, { a: 1000 })).toHaveLength(1);
+  });
+});

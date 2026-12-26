@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db";
+import { DELETED_DISPLAY_NAME, DELETED_MEMBER_KEY } from "@/lib/deleted-user";
 
 export type MemberTotal = {
   userId: string;
@@ -13,7 +14,13 @@ export function computeMemberShares(
   members: { userId: string; displayName: string }[],
   totalsByUserId: Record<string, number>,
 ): MemberTotal[] {
-  const total = members.reduce((sum, m) => sum + (totalsByUserId[m.userId] ?? 0), 0);
+  // 内訳に出る合計は、退会した人の分も含めた月の支出合計（007 FR-022）
+  const total = Object.values(totalsByUserId).reduce((sum, amount) => sum + amount, 0);
+  const memberIds = new Set(members.map((m) => m.userId));
+  const departed = Object.entries(totalsByUserId)
+    .filter(([userId]) => !memberIds.has(userId))
+    .reduce((sum, [, amount]) => sum + amount, 0);
+
   const shares = members.map((m, colorIndex) => {
     const amount = totalsByUserId[m.userId] ?? 0;
     return {
@@ -24,6 +31,15 @@ export function computeMemberShares(
       colorIndex,
     };
   });
+  if (departed > 0) {
+    shares.push({
+      userId: DELETED_MEMBER_KEY,
+      displayName: DELETED_DISPLAY_NAME,
+      amount: departed,
+      percent: Math.round((departed / total) * 100),
+      colorIndex: -1, // 灰色
+    });
+  }
   // 支払額の多い順。sort は安定なので、同額なら参加順のまま
   return shares.sort((x, y) => y.amount - x.amount);
 }

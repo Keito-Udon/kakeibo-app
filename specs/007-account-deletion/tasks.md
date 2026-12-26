@@ -28,9 +28,9 @@
 
 **Independent Test**: 削除の前後で金額と残額が同じで、名前が「退会したユーザー」になる。
 
-- [ ] T009 [US2] `tests/unit/member-spending.test.ts` に、メンバーでない支払者の合計が1件にまとまる（0円なら出ない、割合の合計に含む）テストを足す。`tests/e2e/delete-account.spec.ts` に、支出の表示、内訳、残額、支払者を変えない編集、新しい支出の候補に出ないことを足す。失敗を確認する
-- [ ] T010 [US2] `lib/member-spending.ts` で、メンバーでない支払者を1件（`colorIndex: -1`）にまとめ、`components/member-spending.tsx` で灰色にする
-- [ ] T011 [US2] `app/api/groups/[groupId]/expenses/[expenseId]/route.ts` は `paidById` が元の値と同じなら受け付け、`app/(dashboard)/expenses/[expenseId]/edit/page.tsx` は元の支払者を候補に足す
+- [X] T009 [US2] `tests/unit/member-spending.test.ts` に、メンバーでない支払者の合計が1件にまとまる（0円なら出ない、割合の合計に含む）テストを足す。`tests/e2e/delete-account.spec.ts` に、支出の表示、内訳、残額、支払者を変えない編集、新しい支出の候補に出ないことを足す。失敗を確認する
+- [X] T010 [US2] `lib/member-spending.ts` で、メンバーでない支払者を1件（`colorIndex: -1`）にまとめ、`components/member-spending.tsx` で灰色にする
+- [X] T011 [US2] `app/api/groups/[groupId]/expenses/[expenseId]/route.ts` は `paidById` が元の値と同じなら受け付け、`app/(dashboard)/expenses/[expenseId]/edit/page.tsx` は元の支払者を候補に足す
 
 ## Phase 5: User Story 3 - 管理者とグループの後始末 (P3)
 

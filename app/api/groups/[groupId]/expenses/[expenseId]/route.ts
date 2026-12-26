@@ -34,8 +34,9 @@ export async function PATCH(
     return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   }
 
-  // 支払者はグループのメンバーに限る（FR-017）
-  if (parsed.data.paidById && !(await isGroupMember(parsed.data.paidById, groupId))) {
+  // 支払者はグループのメンバーに限る（FR-017）。元の支払者のままなら、退会していてもよい（007 FR-023）
+  const { paidById } = parsed.data;
+  if (paidById && paidById !== existing.paidById && !(await isGroupMember(paidById, groupId))) {
     return NextResponse.json({ error: "paidById is not a group member" }, { status: 400 });
   }
 

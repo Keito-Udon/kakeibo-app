@@ -17,11 +17,16 @@ export default async function EditExpensePage({
   // 選択中グループの支出でなければ存在しないものとして扱う（001のFR-007, FR-029）
   const expense = await prisma.expenseRecord.findFirst({
     where: { id: expenseId, groupId: group.id },
+    include: { paidBy: { select: { id: true, displayName: true } } },
   });
   if (!expense) {
     notFound();
   }
   const members = await getGroupMembers(group.id);
+  // 支払った人が退会していても、そのまま保存できるように候補に残す（007 FR-023）
+  if (!members.some((m) => m.id === expense.paidById)) {
+    members.push(expense.paidBy);
+  }
 
   return (
     <ExpenseForm
