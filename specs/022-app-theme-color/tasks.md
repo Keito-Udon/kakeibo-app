@@ -7,7 +7,7 @@
 
 ## Phase 1: 土台
 
-- [ ] T001 `tests/unit/mobile-theme.test.ts`(6色で名前が重ならない、最初は緑、白と `#f6f7f9` に対する明暗の比が4.5以上、知らない値や読み込みの失敗は緑、変更は購読者に伝わる、保存に失敗しても色は変わる)を書いて失敗を確認し、`mobile/src/theme/themes.ts` と `mobile/src/theme/store.ts` を作る
+- [X] T001 `tests/unit/mobile-theme.test.ts`(6色で名前が重ならない、最初は緑、白と `#f6f7f9` に対する明暗の比が4.5以上、知らない値や読み込みの失敗は緑、変更は購読者に伝わる、保存に失敗しても色は変わる)を書いて失敗を確認し、`mobile/src/theme/themes.ts` と `mobile/src/theme/store.ts` を作る
 
 ## Phase 2: User Story 1 - 好きな色に変える (P1) 🎯 MVP
 
