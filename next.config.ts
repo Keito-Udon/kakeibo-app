@@ -13,6 +13,8 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // 画面の操作の送信の上限（020 FR-004）。既定は1MB
+  experimental: { serverActions: { bodySizeLimit: "100kb" } },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

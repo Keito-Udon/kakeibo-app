@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { ApiError, toApiError, unauthorized } from "@/lib/api/error";
+export { readJson } from "@/lib/api/body";
 import { authenticateAccess } from "@/lib/app-session";
 import { auth } from "@/lib/auth";
 import { logger } from "@/lib/logger";
@@ -12,13 +13,6 @@ type Params = Record<string, string>;
 type Context<P> = { params: Promise<P> };
 export type Input<P> = { request: Request; params: P };
 export type UserInput<P> = Input<P> & { userId: string };
-
-export function readJson(request: Request): Promise<Record<string, unknown>> {
-  return request
-    .json()
-    .then((body) => (body && typeof body === "object" ? body : {}))
-    .catch(() => ({}));
-}
 
 function send({ status = 200, data }: Reply) {
   return data === undefined

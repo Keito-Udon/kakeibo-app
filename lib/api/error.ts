@@ -21,6 +21,7 @@ export const notMember = () => new ApiError(403, "not_member", "このグルー�
 export const forbidden = (message: string) => new ApiError(403, "forbidden", message);
 export const notFound = (message: string) => new ApiError(404, "not_found", message);
 export const rateLimited = () => new ApiError(429, "rate_limited", RATE_LIMIT_MESSAGE);
+export const tooLarge = () => new ApiError(413, "too_large", "送信する内容が大きすぎます");
 export const wrongPassword = () => new ApiError(403, "wrong_password", "パスワードが違います");
 
 // lib の各エラーを、返事の形にする。知らないエラーは null
