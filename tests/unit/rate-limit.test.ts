@@ -33,4 +33,17 @@ describe("rate limiter", () => {
     limiter.reset("a");
     for (let i = 0; i < 10; i++) expect(limiter.take("a")).toBe(true);
   });
+
+  it("gives one attempt back without going below zero", () => {
+    const { limiter } = setup();
+    limiter.refund("a"); // 記録がなければ何もしない
+    limiter.take("a");
+    limiter.refund("a");
+    limiter.refund("a");
+    for (let i = 0; i < 10; i++) expect(limiter.take("a")).toBe(true);
+    expect(limiter.take("a")).toBe(false);
+    limiter.refund("a");
+    expect(limiter.take("a")).toBe(true);
+    expect(limiter.take("a")).toBe(false);
+  });
 });

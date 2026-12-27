@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, describe, expect, it } from "vitest";
 
-import { registerUser, resetPassword } from "@/lib/accounts";
+import { registerUser, resetPassword, verifyCredentials } from "@/lib/accounts";
 import { prisma } from "@/lib/db";
 
 // 006 US2: 復旧コードでの再設定
@@ -51,5 +51,24 @@ describe("resetPassword", () => {
 
     await expect(resetPassword(loginId, "0000-0000-0000-0000", "new-password-1")).resolves.toBeNull();
     await expect(resetPassword("nobody_here", recoveryCode, "new-password-1")).resolves.toBeNull();
+  });
+});
+
+// 020 US1: 他人の失敗で、別の接続元の本人が締め出されない
+describe("verifyCredentials", () => {
+  it("limits one address without locking the owner out from another", async () => {
+    const loginId = `acc_${randomUUID().slice(0, 8)}`;
+    const { userId } = await registerUser({ loginId, password: "kakeibo-test-9x", displayName: "a" });
+    try {
+      for (let i = 0; i < 10; i++) {
+        await expect(verifyCredentials(loginId, "wrong-password", "1.1.1.1")).resolves.toBeNull();
+      }
+      await expect(verifyCredentials(loginId, "kakeibo-test-9x", "1.1.1.1")).resolves.toBe("rate_limited");
+      await expect(verifyCredentials(loginId, "kakeibo-test-9x", "2.2.2.2")).resolves.toMatchObject({
+        id: userId,
+      });
+    } finally {
+      await prisma.user.delete({ where: { id: userId } });
+    }
   });
 });

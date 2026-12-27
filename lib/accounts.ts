@@ -8,7 +8,7 @@ import {
   hashRecoveryCode,
   matchesRecoveryCode,
 } from "@/lib/recovery-code";
-import { limiters } from "@/lib/rate-limit";
+import { loginAttempts } from "@/lib/login-limit";
 import { normalizeLoginId, type SignupInput } from "@/lib/validation/auth";
 
 export class LoginIdTakenError extends Error {}
@@ -17,11 +17,11 @@ export class LoginIdTakenError extends Error {}
 const DUMMY_HASH = bcrypt.hashSync("dummy-password", 10);
 
 // ログインの確認。Web版とアプリで同じ条件と回数制限を使う（014 FR-006）。違えば null
-export async function verifyCredentials(rawLoginId: string, password: string) {
+export async function verifyCredentials(rawLoginId: string, password: string, ip: string) {
   const loginId = normalizeLoginId(rawLoginId).slice(0, 100);
 
-  // 006 FR-020。画面を通さない直接の呼び出しにも効くように、ここで数える
-  if (!limiters.login.take(loginId)) {
+  // 006 FR-020、020 FR-001。画面を通さない直接の呼び出しにも効くように、ここで数える
+  if (!loginAttempts.take(ip, loginId)) {
     logger.info("user.login.rate_limited", {});
     return "rate_limited" as const;
   }
@@ -30,7 +30,7 @@ export async function verifyCredentials(rawLoginId: string, password: string) {
   const isValid = await bcrypt.compare(password, user?.passwordHash ?? DUMMY_HASH);
   if (!user || user.deletedAt || !isValid) return null;
 
-  limiters.login.reset(loginId);
+  loginAttempts.succeed(ip, loginId);
   return user;
 }
 

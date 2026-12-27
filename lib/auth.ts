@@ -2,6 +2,7 @@ import NextAuth, { CredentialsSignin } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 
 import { prisma } from "@/lib/db";
+import { clientKey } from "@/lib/rate-limit";
 import { verifyCredentials } from "@/lib/accounts";
 
 class RateLimitedError extends CredentialsSignin {
@@ -19,13 +20,14 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         loginId: { label: "Login ID", type: "text" },
         password: { label: "Password", type: "password" },
       },
-      async authorize(credentials) {
+      async authorize(credentials, request) {
         if (!credentials?.loginId || !credentials.password) {
           return null;
         }
         const result = await verifyCredentials(
           String(credentials.loginId),
           String(credentials.password),
+          clientKey(request),
         );
         if (result === "rate_limited") throw new RateLimitedError();
         if (!result) return null;

@@ -3,6 +3,7 @@ import { ApiError, invalidInput, rateLimited, unauthorized } from "@/lib/api/err
 import { readJson, type Input, type Reply } from "@/lib/api/route";
 import { issueSession, refreshSession, revokeSession } from "@/lib/app-session";
 import { prisma } from "@/lib/db";
+import { loginAttempts, recoveryAttempts } from "@/lib/login-limit";
 import { logger } from "@/lib/logger";
 import { clientKey, limiters } from "@/lib/rate-limit";
 import { firstError, resetPasswordSchema, signupSchema } from "@/lib/validation/auth";
@@ -33,7 +34,7 @@ export async function login({ request }: Input<object>): Promise<Reply> {
   if (typeof loginId !== "string" || typeof password !== "string" || !loginId || !password) {
     throw invalidInput("ログインIDとパスワードを入力してください");
   }
-  const user = await verifyCredentials(loginId, password);
+  const user = await verifyCredentials(loginId, password, clientKey(request));
   if (user === "rate_limited") throw rateLimited();
   if (!user) {
     throw new ApiError(401, "invalid_credentials", "ログインIDまたはパスワードが違います");
@@ -62,7 +63,8 @@ export async function passwordReset({ request }: Input<object>): Promise<Reply> 
   if (!parsed.success) throw invalidInput(firstError(parsed.error));
   const { loginId, recoveryCode, password } = parsed.data;
 
-  if (!limiters.recovery.take(loginId)) {
+  const ip = clientKey(request);
+  if (!recoveryAttempts.take(ip, loginId)) {
     logger.info("user.password.reset.rate_limited", {});
     throw rateLimited();
   }
@@ -71,8 +73,8 @@ export async function passwordReset({ request }: Input<object>): Promise<Reply> 
     throw new ApiError(401, "invalid_credentials", "ログインIDまたは復旧コードが違います");
   }
   // 本人と確認できたので、失敗の回数を消してすぐログインできるようにする
-  limiters.recovery.reset(loginId);
-  limiters.login.reset(loginId);
+  recoveryAttempts.succeed(ip, loginId);
+  loginAttempts.forget(ip, loginId);
   return { data: { recoveryCode: newCode } };
 }
 

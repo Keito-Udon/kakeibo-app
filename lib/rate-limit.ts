@@ -29,6 +29,11 @@ export function createRateLimiter({
       if (entry.count === limit) entry.expiresAt = time + windowMs;
       return true;
     },
+    // 数えた1回を戻す（失敗ではなかった場合）
+    refund(key: string): void {
+      const entry = entries.get(key);
+      if (entry && entry.count > 0) entry.count -= 1;
+    },
     reset(key: string): void {
       entries.delete(key);
     },
@@ -39,12 +44,10 @@ export const RATE_LIMIT_MESSAGE = "回数の上限に達しました。時間を
 
 // 開発サーバーの再読み込みで記録が消えないように、globalThis に持つ
 const globalForLimits = globalThis as unknown as {
-  limiters?: Record<"login" | "recovery" | "confirm" | "signup", ReturnType<typeof createRateLimiter>>;
+  limiters?: Record<"confirm" | "signup", ReturnType<typeof createRateLimiter>>;
 };
 
 export const limiters = (globalForLimits.limiters ??= {
-  login: createRateLimiter({ limit: 10, windowMs: 15 * 60_000 }),
-  recovery: createRateLimiter({ limit: 10, windowMs: 15 * 60_000 }),
   // ログイン中のパスワードの確認（復旧コードの作り直し、アカウント削除で共用）
   confirm: createRateLimiter({ limit: 10, windowMs: 15 * 60_000 }),
   signup: createRateLimiter({

@@ -13,11 +13,11 @@
 
 **Independent Test**: 1つの接続元から10回失敗した後、別の接続元からは正しいパスワードでログインできる。
 
-- [ ] T002 [US1] `tests/unit/rate-limit.test.ts` に `refund`(1回分を戻す、記録がなければ何もしない、0より下にしない)のテストを足して失敗を確認し、`lib/rate-limit.ts` に実装する
-- [ ] T003 [US1] `tests/unit/login-limit.test.ts` を書いて失敗を確認する: 組は15分に10回、接続元は15分に50回、IDは1時間に100回。断る場合は先に数えた分を戻す。成功すると組は消え、接続元とIDは今の1回だけ戻る。ログインと再設定は別の記録。再設定の成功はログインの組とIDの記録も消す。接続元が `unknown` でも数える
-- [ ] T004 [US1] `lib/login-limit.ts` を作り、`lib/rate-limit.ts` の `login` と `recovery` を置き換える
-- [ ] T005 [US1] `tests/unit/accounts.test.ts` を、`verifyCredentials` が接続元を受け取る形に直して失敗を確認し(別の接続元の本人はログインできる)、`lib/accounts.ts`、`lib/auth.ts`(`authorize` の `request` から `clientKey`)、`lib/api/auth.ts`(ログインと再設定)を直す
-- [ ] T006 [US1] `tests/e2e/login-limit.spec.ts` を作る: `x-forwarded-for` を変えた窓口の呼び出しで、組の制限と別の接続元の成功を確かめ、Web版の画面のログインでも接続元が伝わることを確かめる。今の制限のe2eが通ることも確認する
+- [X] T002 [US1] `tests/unit/rate-limit.test.ts` に `refund`(1回分を戻す、記録がなければ何もしない、0より下にしない)のテストを足して失敗を確認し、`lib/rate-limit.ts` に実装する
+- [X] T003 [US1] `tests/unit/login-limit.test.ts` を書いて失敗を確認する: 組は15分に10回、接続元は15分に50回、IDは1時間に100回。断る場合は先に数えた分を戻す。成功すると組は消え、接続元とIDは今の1回だけ戻る。ログインと再設定は別の記録。再設定の成功はログインの組とIDの記録も消す。接続元が `unknown` でも数える
+- [X] T004 [US1] `lib/login-limit.ts` を作り、`lib/rate-limit.ts` の `login` と `recovery` を置き換える
+- [X] T005 [US1] `tests/unit/accounts.test.ts` を、`verifyCredentials` が接続元を受け取る形に直して失敗を確認し(別の接続元の本人はログインできる)、`lib/accounts.ts`、`lib/auth.ts`(`authorize` の `request` から `clientKey`)、`lib/api/auth.ts`(ログインと再設定)を直す
+- [X] T006 [US1] `tests/e2e/login-limit.spec.ts` を作る: `x-forwarded-for` を変えた窓口の呼び出しで、組の制限と別の接続元の成功を確かめ、Web版の画面のログインでも接続元が伝わることを確かめる。今の制限のe2eが通ることも確認する
 
 ## Phase 3: User Story 2 - 弱いパスワードを使わせない (P2)
 
