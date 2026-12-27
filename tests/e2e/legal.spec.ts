@@ -20,7 +20,7 @@ test("ログインしていなくても文書を読め、運営者と問い合�
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
     await expect(page.getByTestId("legal-operator")).toContainText("udon");
     await expect(page.getByTestId("legal-contact")).toContainText("m.keitoudon@gmail.com");
-    await expect(page.getByTestId("legal-updated")).toContainText("2026年12月26日");
+    await expect(page.getByTestId("legal-updated")).toContainText("2026年12月27日");
   }
 });
 
