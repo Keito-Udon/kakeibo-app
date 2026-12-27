@@ -42,7 +42,7 @@
 ## Phase 6: Polish
 
 - [X] T012 `README.md`、`mobile/README.md`、`docs/requirements/checklist.md` を直し、アプリの型チェックと、Web版のlint、型チェック、全テスト、ビルドを実行する。アプリの処理を実際のサーバーにつないで確認する
-- [ ] T013 quickstart.md の手順を、利用者のiPhoneで確認してもらう
+- [X] T013 quickstart.md の手順を、利用者のiPhoneで確認してもらう
 
 ## Dependencies
 
