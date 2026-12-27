@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
+import { router, useFocusEffect } from "expo-router";
+import { useCallback, useState } from "react";
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 
 import { Button } from "../components/button";
@@ -7,34 +8,23 @@ import { LegalLinks } from "../components/legal-links";
 import { Screen } from "../components/screen";
 import { colors } from "../components/theme";
 import { client, session } from "../src/app-context";
+import { type Home, loadHome } from "../src/groups/api";
 import { useSubmit } from "../src/use-submit";
 
-type Me = { displayName: string; selectedGroupId: string | null };
-type Group = { id: string; name: string };
-type Home = { displayName: string; groupName: string | null };
-
-// 仮のホーム。016でカレンダーに置き換える
+// 仮のホーム。017でカレンダーに置き換える
 export default function HomeScreen() {
   const [home, setHome] = useState<Home | null>(null);
   const { run, busy, error } = useSubmit();
 
-  const load = useCallback(async () => {
-    const [me, { groups }] = await Promise.all([
-      client.request<Me>("GET", "/me"),
-      client.request<{ groups: Group[] }>("GET", "/groups"),
-    ]);
-    // Web版と同じく、選んでいなければ参加が最も早いグループを出す
-    const group = groups.find(({ id }) => id === me.selectedGroupId) ?? groups[0];
-    setHome({ displayName: me.displayName, groupName: group?.name ?? null });
-  }, []);
+  const reload = () => void run(async () => setHome(await loadHome(client)));
 
-  const reload = () => void run(load);
-
-  // 最初の1回だけ読み込む
-  useEffect(() => {
-    void run(load);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  // 作成や参加の画面から戻った時も、読み直す
+  useFocusEffect(
+    useCallback(() => {
+      reload();
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []),
+  );
 
   return (
     <Screen title="ホーム">
@@ -42,14 +32,15 @@ export default function HomeScreen() {
         <View style={styles.card}>
           <Text style={styles.name}>{home.displayName}さん</Text>
           <Text style={styles.group}>
-            {home.groupName
-              ? `グループ: ${home.groupName}`
-              : "グループにまだ参加していません(作成はWeb版で行えます)"}
+            {home.current
+              ? `グループ: ${home.current.name}`
+              : "グループにまだ参加していません。作成するか、招待リンクで参加してください。"}
           </Text>
         </View>
       ) : null}
       {busy && !home ? <ActivityIndicator color={colors.primary} /> : null}
       <ErrorNotice error={error} onRetry={reload} />
+      {home ? <Button title="グループを作成" onPress={() => router.push("/group-new")} /> : null}
       <Button title="再読み込み" variant="secondary" loading={busy} onPress={reload} />
       <Button title="ログアウト" variant="link" onPress={() => void session.logout()} />
       <LegalLinks />

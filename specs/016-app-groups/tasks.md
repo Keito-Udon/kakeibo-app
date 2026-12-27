@@ -9,9 +9,9 @@
 
 **Independent Test**: アプリで登録した直後にグループを作り、ホームにグループ名が出る。
 
-- [ ] T001 [US1] `tests/unit/mobile-groups.test.ts` に、ホームの内容の組み立て(選択中のグループ、なければ先頭、グループなし)と作成(空欄は送らない、断る理由をそのまま返す)のテストを書いて失敗を確認する
-- [ ] T002 [US1] `mobile/src/groups/api.ts` を作る
-- [ ] T003 [US1] `mobile/app/group-new.tsx` を作り、`mobile/app/_layout.tsx` に足す。`mobile/app/index.tsx` は表示のたびに読み直し、グループがない場合は作成の入口を出す
+- [X] T001 [US1] `tests/unit/mobile-groups.test.ts` に、ホームの内容の組み立て(選択中のグループ、なければ先頭、グループなし)と作成(空欄は送らない、断る理由をそのまま返す)のテストを書いて失敗を確認する
+- [X] T002 [US1] `mobile/src/groups/api.ts` を作る
+- [X] T003 [US1] `mobile/app/group-new.tsx` を作り、`mobile/app/_layout.tsx` に足す。`mobile/app/index.tsx` は表示のたびに読み直し、グループがない場合は作成の入口を出す
 
 ## Phase 2: User Story 2 - 招待リンクを送る (P2)
 
