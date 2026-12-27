@@ -45,6 +45,7 @@ lib/
     └── common-passwords.ts          # 新規: よく使われる一覧
 app/api/auth/[...nextauth]/route.ts  # 大きさの上限
 next.config.ts                       # 返事の指定、操作の送信の上限
+components/{create-group,expense,deposit}-form.tsx  # 作成の上限の文を出す
 tests/unit/、tests/e2e/
 ```
 
