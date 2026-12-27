@@ -112,3 +112,22 @@ describe("失効", () => {
     await expect(refreshSession(tokens.refreshToken, after(MINUTE))).resolves.toBeNull();
   });
 });
+
+// 020 FR-006、research.md #7
+describe("期限切れの記録", () => {
+  it("次のログインで消え、使える記録は残る", async () => {
+    // 開発用DBの本物の記録を消さないように、過去の時刻で確かめる
+    const past = (ms: number) => new Date(Date.UTC(2000, 0, 1) + ms);
+    const old = await register();
+    await issueSession(old.userId, 0, past(0));
+    const other = await register();
+    const alive = await issueSession(other.userId, 0, past(10 * DAY));
+
+    await issueSession(old.userId, 0, past(31 * DAY));
+
+    const count = (userId: string) => prisma.appSession.count({ where: { userId } });
+    await expect(count(old.userId)).resolves.toBe(1);
+    await expect(count(other.userId)).resolves.toBe(1);
+    await expect(refreshSession(alive.refreshToken, past(31 * DAY))).resolves.not.toBeNull();
+  });
+});

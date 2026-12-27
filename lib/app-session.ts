@@ -42,6 +42,10 @@ const refreshColumns = (userId: string, pair: TokenPair) => ({
 // sessionVersion は本人確認をした時の値を渡す。同時にパスワードが再設定されたら、使えない鍵になる
 export async function issueSession(userId: string, sessionVersion: number, now = new Date()) {
   const pair = newPair(now);
+  // 期限が切れた記録は、ここで消す（020 FR-006）。更新用の鍵の行も一緒に消える
+  await prisma.appSession.deleteMany({
+    where: { refreshTokens: { every: { expiresAt: { lte: now } } } },
+  });
   await prisma.appSession.create({
     data: {
       userId,

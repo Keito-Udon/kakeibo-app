@@ -1,10 +1,12 @@
 import { requireRole } from "@/lib/api/access";
-import { forbidden, invalidInput, notFound } from "@/lib/api/error";
-import { readJson, type Reply, type UserInput } from "@/lib/api/route";
+import { forbidden, invalidInput, notFound, rateLimited } from "@/lib/api/error";
+import { readJson } from "@/lib/api/body";
+import type { Reply, UserInput } from "@/lib/api/route";
 import { prisma } from "@/lib/db";
 import { getBalance, listDeposits } from "@/lib/deposits";
 import { isGroupMember } from "@/lib/groups";
 import { logger } from "@/lib/logger";
+import { limiters } from "@/lib/rate-limit";
 import { canModifyRecord } from "@/lib/permissions";
 import {
   DEPOSIT_MAX_AMOUNT,
@@ -47,6 +49,7 @@ export async function createDeposit({
   const parsed = depositInputSchema.safeParse(await readJson(request));
   if (!parsed.success) throw invalidInput(INPUT_ERROR);
   if (!(await isGroupMember(parsed.data.paidById, groupId))) throw invalidInput(PAYER_ERROR);
+  if (!limiters.recordCreate.take(userId)) throw rateLimited();
 
   const deposit = await prisma.deposit.create({
     data: { ...parsed.data, groupId, createdById: userId },

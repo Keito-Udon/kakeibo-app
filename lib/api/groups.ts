@@ -1,14 +1,18 @@
 import { requireRole } from "@/lib/api/access";
-import { invalidInput } from "@/lib/api/error";
-import { readJson, type Reply, type UserInput } from "@/lib/api/route";
+import { invalidInput, rateLimited } from "@/lib/api/error";
+import { readJson } from "@/lib/api/body";
+import type { Reply, UserInput } from "@/lib/api/route";
 import { prisma } from "@/lib/db";
 import { createGroup, selectGroup } from "@/lib/groups";
+import { limiters } from "@/lib/rate-limit";
 import { GROUP_NAME_ERROR, groupNameSchema } from "@/lib/validation/limits";
 
 export async function createGroupOperation({ request, userId }: UserInput<object>): Promise<Reply> {
   const body = await readJson(request);
   const name = groupNameSchema.safeParse(body.name);
   if (!name.success) throw invalidInput(GROUP_NAME_ERROR);
+
+  if (!limiters.groupCreate.take(userId)) throw rateLimited();
 
   const group = await createGroup(userId, name.data, { useBudget: body.useBudget !== false });
   return { status: 201, data: { groupId: group.id } };

@@ -1,11 +1,13 @@
 import { requireRole } from "@/lib/api/access";
-import { forbidden, invalidInput, notFound } from "@/lib/api/error";
-import { readJson, type Reply, type UserInput } from "@/lib/api/route";
+import { forbidden, invalidInput, notFound, rateLimited } from "@/lib/api/error";
+import { readJson } from "@/lib/api/body";
+import type { Reply, UserInput } from "@/lib/api/route";
 import { isValidDate } from "@/lib/date";
 import { prisma } from "@/lib/db";
 import { getDayExpenses } from "@/lib/expenses";
 import { isGroupMember } from "@/lib/groups";
 import { logger } from "@/lib/logger";
+import { limiters } from "@/lib/rate-limit";
 import { canModifyRecord } from "@/lib/permissions";
 import {
   expenseInputSchema,
@@ -49,6 +51,7 @@ export async function createExpense({
   if (!parsed.success) throw invalidInput(INPUT_ERROR);
   // 支払者はグループのメンバーに限る（FR-017）
   if (!(await isGroupMember(parsed.data.paidById, groupId))) throw invalidInput(PAYER_ERROR);
+  if (!limiters.recordCreate.take(userId)) throw rateLimited();
 
   const expense = await prisma.expenseRecord.create({
     data: { ...parsed.data, groupId, createdById: userId },

@@ -39,9 +39,9 @@
 
 - [X] T011 [US4] `tests/unit/body-limit.test.ts`(100KBちょうどは通る、超えると413。長さの申告がない送信も同じ。壊れたJSONは今までどおり空)を書いて失敗を確認し、`lib/api/route.ts` の `readJson` と `lib/api/error.ts` を直す
 - [X] T012 [US4] `tests/e2e/body-limit.spec.ts`(ログインの窓口と通常の窓口に200KBを送ると413)を書いて失敗を確認し、`app/api/auth/[...nextauth]/route.ts` に長さの確認を足し、`next.config.ts` に `serverActions.bodySizeLimit: "100kb"` を指定する
-- [ ] T013 [US4] `tests/unit/creation-limit.test.ts`(11個目のグループ、支出と入金の合計201件目が429。失敗した入力は数えない。利用者ごと)を書いて失敗を確認し、`lib/rate-limit.ts`、`lib/api/{groups,expenses,deposits}.ts` に実装する
+- [X] T013 [US4] `tests/unit/creation-limit.test.ts`(11個目のグループ、支出と入金の合計201件目が429。失敗した入力は数えない。利用者ごと)を書いて失敗を確認し、`lib/rate-limit.ts`、`lib/api/{groups,expenses,deposits}.ts` に実装する
 - [ ] T014 [US4] `tests/e2e/creation-limit.spec.ts`(429の返事を差し込み、グループ・支出・入金の画面に `RATE_LIMIT_MESSAGE` が出る)を書いて失敗を確認し、`components/{create-group-form,expense-form,deposit-form}.tsx` を直す
-- [ ] T015 [US4] `tests/unit/app-session.test.ts` に、ログインの時に期限切れの記録が消え、使える記録と他の人の使える記録は残るテストを足して失敗を確認し、`lib/app-session.ts` の `issueSession` に実装する
+- [X] T015 [US4] `tests/unit/app-session.test.ts` に、ログインの時に期限切れの記録が消え、使える記録と他の人の使える記録は残るテストを足して失敗を確認し、`lib/app-session.ts` の `issueSession` に実装する
 
 ## Phase 6: 仕上げ
 
