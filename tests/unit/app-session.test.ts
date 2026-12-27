@@ -8,7 +8,7 @@ import { prisma } from "@/lib/db";
 
 // 014 FR-002〜005、data-model.md
 const userIds: string[] = [];
-const PASSWORD = "password123";
+const PASSWORD = "kakeibo-test-9x";
 const start = new Date("2026-12-26T00:00:00Z");
 const after = (ms: number) => new Date(start.getTime() + ms);
 const SECOND = 1000;

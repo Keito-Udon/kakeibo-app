@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { firstError, signupSchema } from "@/lib/validation/auth";
 
-const valid = { loginId: "Taro_01", password: "password123", displayName: "太郎" };
+const valid = { loginId: "Taro_01", password: "kakeibo-test-9x", displayName: "太郎" };
 
 function errorFor(override: Partial<typeof valid>) {
   const result = signupSchema.safeParse({ ...valid, ...override });

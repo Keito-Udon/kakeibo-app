@@ -7,7 +7,7 @@ import { prisma } from "@/lib/db";
 import { createGroup } from "@/lib/groups";
 import { InviteNotFoundError, joinGroupByToken } from "@/lib/invites";
 
-const PASSWORD = "password123";
+const PASSWORD = "kakeibo-test-9x";
 const userIds: string[] = [];
 const groupIds: string[] = [];
 

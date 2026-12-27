@@ -10,7 +10,7 @@ describe("resetPassword", () => {
 
   async function register() {
     const loginId = `acc_${randomUUID().slice(0, 8)}`;
-    const result = await registerUser({ loginId, password: "password123", displayName: "a" });
+    const result = await registerUser({ loginId, password: "kakeibo-test-9x", displayName: "a" });
     userIds.push(result.userId);
     return { loginId, ...result };
   }

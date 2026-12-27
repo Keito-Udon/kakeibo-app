@@ -7,7 +7,7 @@
 
 ## Phase 1: 準備
 
-- [ ] T001 `tests/unit/{auth-validation,accounts,account-deletion,app-session}.test.ts` と `tests/e2e/{helpers,api-auth.spec}.ts` のうち、登録や再設定を通る `password123` などを、一覧に載らない強いパスワードに置き換える(確かめる内容は変えない)。全テストが通ることを確認する
+- [X] T001 `tests/unit/{auth-validation,accounts,account-deletion,app-session}.test.ts` と `tests/e2e/{helpers,api-auth.spec}.ts` のうち、登録や再設定を通る `password123` などを、一覧に載らない強いパスワードに置き換える(確かめる内容は変えない)。全テストが通ることを確認する
 
 ## Phase 2: User Story 1 - 推測されにくく、締め出されない (P1) 🎯 MVP
 

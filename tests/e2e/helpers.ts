@@ -2,7 +2,7 @@ import { expect, type Page } from "@playwright/test";
 
 import { currentYearMonthJst } from "../../lib/date";
 
-export const PASSWORD = "password123";
+export const PASSWORD = "kakeibo-test-9x";
 
 // 実行ごとに衝突しないログインIDを作る（E2EはローカルDBを共有するため）。4〜20文字の英数字と_
 export function uniqueLoginId(prefix: string): string {
