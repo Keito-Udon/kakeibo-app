@@ -127,20 +127,11 @@ export default function CalendarScreen() {
               router.push({ pathname: "/day/[date]", params: { date, groupId: group.id } })
             }
           />
-          <View style={styles.add}>
-            <Button
-              title="支出を追加"
-              onPress={() =>
-                router.push({ pathname: "/expense", params: { groupId: group.id, date: today } })
-              }
-            />
-          </View>
-          {/* 広告の帯を置く予定の空白（021 FR-004） */}
-          <View style={styles.adSpace} />
-          {month ? (
+          {/* 左に支払額の割合、右に支出の追加（021 FR-003, FR-005） */}
+          <View style={styles.actions}>
             <View style={styles.totals}>
-              <MemberTotals totals={month.memberTotals.slice(0, TOP_MEMBERS)} />
-              {month.memberTotals.length > TOP_MEMBERS ? (
+              {month ? <MemberTotals totals={month.memberTotals.slice(0, TOP_MEMBERS)} /> : null}
+              {month && month.memberTotals.length > TOP_MEMBERS ? (
                 <Button
                   title={`全員を見る(${month.memberTotals.length}人)`}
                   variant="link"
@@ -150,7 +141,17 @@ export default function CalendarScreen() {
                 />
               ) : null}
             </View>
-          ) : null}
+            <View style={styles.add}>
+              <Button
+                title="支出を追加"
+                onPress={() =>
+                  router.push({ pathname: "/expense", params: { groupId: group.id, date: today } })
+                }
+              />
+            </View>
+          </View>
+          {/* 広告の帯を置く予定の空白（021 FR-004） */}
+          <View style={styles.adSpace} />
         </>
       ) : null}
     </Screen>
@@ -159,9 +160,10 @@ export default function CalendarScreen() {
 
 const styles = StyleSheet.create({
   bar: { flexDirection: "row", alignItems: "center", gap: 8 },
-  add: { alignSelf: "center", width: "60%" },
+  actions: { flexDirection: "row", alignItems: "flex-start", gap: 8 },
+  totals: { flex: 1, gap: 8 },
+  add: { width: 128 },
   adSpace: { height: 50 },
-  totals: { alignSelf: "center", width: "80%", maxWidth: 320, gap: 8 },
   note: { fontSize: 14, color: colors.muted, textAlign: "center" },
   summary: { alignItems: "center", gap: 4 },
   label: { fontSize: 15, color: colors.muted },
