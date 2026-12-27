@@ -6,12 +6,12 @@ import { BudgetForm } from "../components/budget-form";
 import { Button } from "../components/button";
 import { ErrorNotice } from "../components/error-notice";
 import { DailyTip } from "../components/daily-tip";
+import { HeaderMenu } from "../components/header-menu";
 import { MemberTotals } from "../components/member-totals";
 import { MenuButton } from "../components/menu-button";
 import { MonthGrid } from "../components/month-grid";
 import { MonthSwitcher } from "../components/month-switcher";
 import { Screen } from "../components/screen";
-import { SideMenu } from "../components/side-menu";
 import { colors, useAccent } from "../components/theme";
 import { client } from "../src/app-context";
 import { loadCalendar } from "../src/records/api";
@@ -31,7 +31,7 @@ export default function CalendarScreen() {
   const group = data?.group;
   const month = data?.month;
 
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [menuTop, setMenuTop] = useState<number | null>(null); // null は閉じている
 
   // グループが変わる間に前の内容が見えないように、消してから読み直す
   const clear = () => {
@@ -46,12 +46,17 @@ export default function CalendarScreen() {
       bar={
         <View style={styles.bar}>
           <DailyTip date={today} />
-          <MenuButton onPress={() => setMenuOpen(true)} />
+          <MenuButton onPress={setMenuTop} />
         </View>
       }
       overlay={
-        menuOpen ? (
-          <SideMenu groupId={group?.id} onClose={() => setMenuOpen(false)} onGroupChange={clear} />
+        menuTop !== null ? (
+          <HeaderMenu
+            top={menuTop}
+            groupId={group?.id}
+            onClose={() => setMenuTop(null)}
+            onGroupChange={clear}
+          />
         ) : null
       }
     >
