@@ -102,17 +102,17 @@ export function SideMenu({
               <>
                 <Button
                   title="入金と財布の残高"
-                  variant="secondary"
+                  variant="link"
                   onPress={() => open({ pathname: "/deposits", params: { groupId: current } })}
                 />
                 <Button
                   title="メンバー"
-                  variant="secondary"
+                  variant="link"
                   onPress={() => open({ pathname: "/members", params: { groupId: current } })}
                 />
                 <Button
                   title="招待する"
-                  variant="secondary"
+                  variant="link"
                   onPress={() => open({ pathname: "/invite", params: { groupId: current } })}
                 />
               </>
@@ -124,7 +124,7 @@ export function SideMenu({
                   <Button
                     key={group.id}
                     title={group.id === current ? `✓ ${group.name}` : group.name}
-                    variant="secondary"
+                    variant="link"
                     disabled={busy || group.id === current}
                     onPress={() => switchTo(group.id)}
                   />
@@ -133,7 +133,7 @@ export function SideMenu({
             ) : null}
             <Button
               title="グループを作成"
-              variant="secondary"
+              variant="link"
               onPress={() => {
                 onGroupChange();
                 open("/group-new");
@@ -141,7 +141,7 @@ export function SideMenu({
             />
             <Button
               title="招待リンクで参加"
-              variant="secondary"
+              variant="link"
               onPress={() => {
                 onGroupChange();
                 open("/group-join");
