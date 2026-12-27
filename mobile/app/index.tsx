@@ -1,84 +1,49 @@
-import { router, useFocusEffect } from "expo-router";
-import { useCallback, useState } from "react";
+import { router } from "expo-router";
+import { useState } from "react";
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 
+import { BudgetForm } from "../components/budget-form";
 import { Button } from "../components/button";
 import { ErrorNotice } from "../components/error-notice";
-import { LegalLinks } from "../components/legal-links";
+import { MemberTotals } from "../components/member-totals";
+import { MonthGrid } from "../components/month-grid";
+import { MonthSwitcher } from "../components/month-switcher";
 import { Screen } from "../components/screen";
 import { colors } from "../components/theme";
-import { client, session } from "../src/app-context";
-import { type Home, loadHome, selectGroup } from "../src/groups/api";
-import { useSubmit } from "../src/use-submit";
+import { client } from "../src/app-context";
+import { loadCalendar } from "../src/records/api";
+import { todayJst } from "../src/records/dates";
+import { formatYen } from "../src/records/format";
+import { useRefresh } from "../src/use-refresh";
 
-// 仮のホーム。017でカレンダーに置き換える
-export default function HomeScreen() {
-  const [home, setHome] = useState<Home | null>(null);
-  const { run, busy, error } = useSubmit();
+const TOP_MEMBERS = 5; // 012
 
-  const reload = () => void run(async () => setHome(await loadHome(client)));
-
-  // 切り替えに失敗しても、読み直して今の所属を表示する
-  const switchTo = (groupId: string) =>
-    void run(async () => {
-      try {
-        await selectGroup(client, groupId);
-      } finally {
-        setHome(await loadHome(client));
-      }
-    });
-
-  // 作成や参加の画面から戻った時も、読み直す
-  useFocusEffect(
-    useCallback(() => {
-      reload();
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []),
+export default function CalendarScreen() {
+  const today = todayJst();
+  const [yearMonth, setYearMonth] = useState(today.slice(0, 7));
+  const { data, error, reload, reset } = useRefresh(yearMonth, () =>
+    loadCalendar(client, yearMonth),
   );
+  const group = data?.group;
+  const month = data?.month;
+
+  // グループを切り替える間に前の内容が見えないように、移る前に消す
+  const openMenu = () => {
+    reset();
+    router.push("/menu");
+  };
 
   return (
-    <Screen title="ホーム">
-      {home ? (
-        <View style={styles.card}>
-          <Text style={styles.name}>{home.displayName}さん</Text>
-          <Text style={styles.group}>
-            {home.current
-              ? `グループ: ${home.current.name}`
-              : "グループにまだ参加していません。作成するか、招待リンクで参加してください。"}
-          </Text>
-        </View>
-      ) : null}
-      {busy && !home ? <ActivityIndicator color={colors.primary} /> : null}
+    <Screen title={group?.name ?? "共有家計簿"} top>
+      <Button title="メニュー" variant="link" onPress={openMenu} />
       <ErrorNotice error={error} onRetry={reload} />
-      {home?.current ? (
-        <Button
-          title="招待する"
-          onPress={() =>
-            router.push({ pathname: "/invite", params: { groupId: home.current!.id } })
-          }
-        />
-      ) : null}
-      {home && home.groups.length > 1 ? (
-        <View style={styles.switcher}>
-          <Text style={styles.heading}>グループの切り替え</Text>
-          {home.groups.map((group) => (
-            <Button
-              key={group.id}
-              title={group.id === home.current?.id ? `✓ ${group.name}` : group.name}
-              variant="secondary"
-              disabled={busy || group.id === home.current?.id}
-              onPress={() => switchTo(group.id)}
-            />
-          ))}
-        </View>
-      ) : null}
-      {home ? (
+      {!data && !error ? <ActivityIndicator color={colors.primary} /> : null}
+      {data && !group ? (
         <>
-          <Button
-            title="グループを作成"
-            variant={home.current ? "secondary" : "primary"}
-            onPress={() => router.push("/group-new")}
-          />
+          <Text style={styles.note}>
+            グループにまだ参加していません。作成するか、招待リンクで参加してください。
+          </Text>
+          <Button title="グループを作成" onPress={() => router.push("/group-new")} />
           <Button
             title="招待リンクで参加"
             variant="secondary"
@@ -86,17 +51,90 @@ export default function HomeScreen() {
           />
         </>
       ) : null}
-      <Button title="再読み込み" variant="secondary" loading={busy} onPress={reload} />
-      <Button title="ログアウト" variant="link" onPress={() => void session.logout()} />
-      <LegalLinks />
+      {group && month?.needsBudgetDecision ? (
+        <>
+          <Text style={styles.note}>最初に、今月の予算を決めてください。</Text>
+          <BudgetForm groupId={group.id} yearMonth={today.slice(0, 7)} onSaved={reload} />
+        </>
+      ) : null}
+      {group && !month?.needsBudgetDecision ? (
+        <>
+          <MonthSwitcher
+            yearMonth={yearMonth}
+            onChange={setYearMonth}
+            onPressTitle={
+              month?.budgetEditable
+                ? () =>
+                    router.push({
+                      pathname: "/budget/[yearMonth]",
+                      params: { yearMonth, groupId: group.id },
+                    })
+                : undefined
+            }
+          />
+          {month ? (
+            <View style={styles.summary}>
+              {month.useBudget ? (
+                <Text style={styles.label}>
+                  {month.remaining === null ? "予算なし" : "残額 "}
+                  {month.remaining === null ? null : (
+                    <Text style={[styles.big, month.remaining < 0 && styles.over]}>
+                      {formatYen(month.remaining)}
+                    </Text>
+                  )}
+                </Text>
+              ) : null}
+              {month.balance !== null ? (
+                <Text
+                  style={styles.label}
+                  onPress={() =>
+                    router.push({ pathname: "/deposits", params: { groupId: group.id } })
+                  }
+                >
+                  財布の残高{" "}
+                  <Text
+                    style={[!month.useBudget && styles.big, month.balance < 0 && styles.over]}
+                  >
+                    {formatYen(month.balance)}
+                  </Text>
+                </Text>
+              ) : null}
+            </View>
+          ) : null}
+          <MonthGrid
+            yearMonth={yearMonth}
+            marked={today}
+            amounts={month?.dailyTotals ?? {}}
+            onPress={(date) =>
+              router.push({ pathname: "/day/[date]", params: { date, groupId: group.id } })
+            }
+          />
+          <Button
+            title="支出を追加"
+            onPress={() =>
+              router.push({ pathname: "/expense", params: { groupId: group.id, date: today } })
+            }
+          />
+          {month ? <MemberTotals totals={month.memberTotals.slice(0, TOP_MEMBERS)} /> : null}
+          {month && month.memberTotals.length > TOP_MEMBERS ? (
+            <Button
+              title={`全員を見る(${month.memberTotals.length}人)`}
+              variant="link"
+              onPress={() =>
+                router.push({ pathname: "/members/[yearMonth]", params: { yearMonth } })
+              }
+            />
+          ) : null}
+        </>
+      ) : null}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: colors.surface, borderRadius: 10, padding: 16, gap: 8 },
-  name: { fontSize: 20, fontWeight: "bold", color: colors.text },
-  group: { fontSize: 16, color: colors.muted },
-  switcher: { gap: 8 },
-  heading: { fontSize: 14, fontWeight: "600", color: colors.text },
+  note: { fontSize: 14, color: colors.muted, textAlign: "center" },
+  summary: { alignItems: "center", gap: 4 },
+  label: { fontSize: 15, color: colors.muted },
+  big: { fontSize: 30, fontWeight: "bold", color: colors.text },
+  over: { color: colors.danger },
 });
