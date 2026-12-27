@@ -65,10 +65,10 @@ test("上限を超えるグループ名と金額は、理由を表示して断�
   await expect(page.getByText(/50,000,000円以下/)).toBeVisible();
 });
 
-test("タブの名前は共有家計簿で、ページの言語は日本語", async ({ page }) => {
+test("タブの名前はさいふの輪で、ページの言語は日本語", async ({ page }) => {
   for (const path of ["/signup", "/login", "/privacy"]) {
     await page.goto(path);
-    await expect(page).toHaveTitle("共有家計簿");
+    await expect(page).toHaveTitle("さいふの輪");
     await expect(page.locator("html")).toHaveAttribute("lang", "ja");
   }
 });

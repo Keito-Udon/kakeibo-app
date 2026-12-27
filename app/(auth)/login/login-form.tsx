@@ -25,7 +25,7 @@ export function LoginForm({ next, deleted }: { next: string; deleted: boolean })
           <PiggyBank className="size-6" aria-hidden="true" />
         </div>
         <h1 className="text-xl font-bold">ログイン</h1>
-        <p className="text-sm text-muted">共有家計簿におかえりなさい</p>
+        <p className="text-sm text-muted">さいふの輪におかえりなさい</p>
       </div>
 
       {/* アカウントを削除した直後の表示（007） */}

@@ -41,7 +41,7 @@ export default function CalendarScreen() {
 
   return (
     <Screen
-      title={group?.name ?? "共有家計簿"}
+      title={group?.name ?? "さいふの輪"}
       top
       bar={
         <View style={styles.bar}>

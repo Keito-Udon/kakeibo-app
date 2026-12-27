@@ -9,8 +9,8 @@
 
 **Independent Test**: 各画面に仮の名前が残っていない。
 
-- [ ] T001 [US1] `tests/unit/app-branding.test.ts`(`APP_NAME` と `mobile/app.json` の `name` が「さいふの輪」で一致、`slug` と `scheme` は `kakeibo` のまま)を書き、`tests/e2e/legal.spec.ts` のタブの名前を直して、失敗を確認する
-- [ ] T002 [US1] `lib/app-info.ts`(名前と規約の更新日)、`app/(auth)/login/login-form.tsx`、`mobile/app.json` の `name`、`mobile/app/index.tsx` の見出しを直す
+- [X] T001 [US1] `tests/unit/app-branding.test.ts`(`APP_NAME` と `mobile/app.json` の `name` が「さいふの輪」で一致、`slug` と `scheme` は `kakeibo` のまま)を書き、`tests/e2e/legal.spec.ts` のタブの名前を直して、失敗を確認する
+- [X] T002 [US1] `lib/app-info.ts`(名前と規約の更新日)、`app/(auth)/login/login-form.tsx`、`mobile/app.json` の `name`、`mobile/app/index.tsx` の見出しを直す
 
 ## Phase 2: User Story 2 - 自分たちのアイコン (P2)
 
