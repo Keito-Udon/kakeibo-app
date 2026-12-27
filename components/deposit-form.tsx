@@ -10,6 +10,7 @@ import { Card } from "@/components/ui/card";
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
 import { ErrorMessage } from "@/components/ui/message";
 import { HttpError, sendJson } from "@/lib/fetcher";
+import { RATE_LIMIT_MESSAGE } from "@/lib/rate-limit";
 import { revalidateGroup } from "@/lib/swr-cache";
 import { MEMO_MAX_CHARS } from "@/lib/validation/expense";
 
@@ -56,8 +57,11 @@ export function DepositForm({
       await revalidateGroup(groupId);
       router.push("/deposits");
     } catch (err) {
+      const status = err instanceof HttpError ? err.status : null;
       setError(
-        isEdit && err instanceof HttpError && err.status === 404
+        status === 429
+          ? RATE_LIMIT_MESSAGE
+          : isEdit && status === 404
           ? "この入金は既に削除されています"
           : `保存に失敗しました（金額は1円以上1億円以下の整数、メモは${MEMO_MAX_CHARS}文字以内、日付は必須です）`,
       );

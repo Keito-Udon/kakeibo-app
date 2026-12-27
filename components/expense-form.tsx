@@ -9,6 +9,7 @@ import { Card } from "@/components/ui/card";
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
 import { ErrorMessage } from "@/components/ui/message";
 import { HttpError, sendJson } from "@/lib/fetcher";
+import { RATE_LIMIT_MESSAGE } from "@/lib/rate-limit";
 import { revalidateGroup } from "@/lib/swr-cache";
 import { countChars } from "@/lib/text";
 import { MEMO_MAX_CHARS, TITLE_MAX_CHARS } from "@/lib/validation/expense";
@@ -67,6 +68,8 @@ export function ExpenseForm({
       // Edge Cases: 編集中に他のメンバーが削除した
       if (isEdit && err instanceof HttpError && err.status === 404) {
         setError("この支出は既に削除されています");
+      } else if (err instanceof HttpError && err.status === 429) {
+        setError(RATE_LIMIT_MESSAGE);
       } else {
         setError(
           `保存に失敗しました（金額は${AMOUNT_RANGE_TEXT}、タイトルは${TITLE_MAX_CHARS}文字以内で必須、メモは${MEMO_MAX_CHARS}文字以内、支出日は必須です）`,

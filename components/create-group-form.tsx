@@ -10,6 +10,7 @@ import { Card } from "@/components/ui/card";
 import { Field, Input } from "@/components/ui/field";
 import { ErrorMessage } from "@/components/ui/message";
 import { HttpError, postJson } from "@/lib/fetcher";
+import { RATE_LIMIT_MESSAGE } from "@/lib/rate-limit";
 import { GROUP_NAME_ERROR, GROUP_NAME_MAX_CHARS } from "@/lib/validation/limits";
 
 // グループ作成画面（FR-026）。作成したグループが選択中になり、振り分け（/）が初回の予算画面へ案内する
@@ -31,10 +32,14 @@ export function CreateGroupForm({ backHref }: { backHref: string | null }) {
       router.push("/");
     } catch (err) {
       // 400 は名前が上限に合わない場合（013）
+      // 429 は作成の上限（020 FR-005）
+      const status = err instanceof HttpError ? err.status : null;
       setError(
-        err instanceof HttpError && err.status === 400
+        status === 400
           ? GROUP_NAME_ERROR
-          : "グループの作成に失敗しました",
+          : status === 429
+            ? RATE_LIMIT_MESSAGE
+            : "グループの作成に失敗しました",
       );
       setSubmitting(false);
     }
