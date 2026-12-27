@@ -5,7 +5,7 @@ import { ActivityIndicator, Alert, StyleSheet, Switch, Text, View } from "react-
 import { Button } from "../components/button";
 import { ErrorNotice } from "../components/error-notice";
 import { Screen } from "../components/screen";
-import { colors } from "../components/theme";
+import { colors, useAccent } from "../components/theme";
 import {
   leaveGroup,
   loadMembers,
@@ -20,6 +20,7 @@ import { useRefresh } from "../src/use-refresh";
 import { useSubmit } from "../src/use-submit";
 
 export default function MembersScreen() {
+  const accent = useAccent();
   const { groupId } = useLocalSearchParams<{ groupId: string }>();
   const loaded = useRefresh(groupId, () => loadMembers(client, groupId));
   const { run, busy, error } = useSubmit();
@@ -90,8 +91,8 @@ export default function MembersScreen() {
       <Button title="戻る" variant="link" onPress={() => router.back()} />
       <ErrorNotice error={error} />
       <ErrorNotice error={loaded.error} onRetry={loaded.reload} />
-      {!data && !loaded.error ? <ActivityIndicator color={colors.primary} /> : null}
-      {notice ? <Text style={styles.notice}>{notice}</Text> : null}
+      {!data && !loaded.error ? <ActivityIndicator color={accent} /> : null}
+      {notice ? <Text style={[styles.notice, { color: accent }]}>{notice}</Text> : null}
       {data?.members.map((member) => (
         <View key={member.userId} style={styles.item}>
           <Text style={styles.name}>
@@ -126,7 +127,7 @@ export default function MembersScreen() {
             disabled={busy}
             onValueChange={(value) => change(() => setUseBudget(client, groupId, value))}
             accessibilityLabel="月の予算を使う"
-            trackColor={{ true: colors.primary }}
+            trackColor={{ true: accent }}
           />
           <Text style={styles.name}>月の予算を使う</Text>
         </View>
@@ -139,7 +140,7 @@ export default function MembersScreen() {
 }
 
 const styles = StyleSheet.create({
-  notice: { fontSize: 14, color: colors.primary },
+  notice: { fontSize: 14 },
   item: { backgroundColor: colors.surface, borderRadius: 10, padding: 12, gap: 4 },
   name: { fontSize: 16, color: colors.text },
   actions: { flexDirection: "row", gap: 24 },

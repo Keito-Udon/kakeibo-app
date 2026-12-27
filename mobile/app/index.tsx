@@ -12,7 +12,7 @@ import { MonthGrid } from "../components/month-grid";
 import { MonthSwitcher } from "../components/month-switcher";
 import { Screen } from "../components/screen";
 import { SideMenu } from "../components/side-menu";
-import { colors } from "../components/theme";
+import { colors, useAccent } from "../components/theme";
 import { client } from "../src/app-context";
 import { loadCalendar } from "../src/records/api";
 import { todayJst } from "../src/records/dates";
@@ -22,6 +22,7 @@ import { useRefresh } from "../src/use-refresh";
 const TOP_MEMBERS = 5; // 012
 
 export default function CalendarScreen() {
+  const accent = useAccent();
   const today = todayJst();
   const [yearMonth, setYearMonth] = useState(today.slice(0, 7));
   const { data, error, reload, reset } = useRefresh(yearMonth, () =>
@@ -55,7 +56,7 @@ export default function CalendarScreen() {
       }
     >
       <ErrorNotice error={error} onRetry={reload} />
-      {!data && !error ? <ActivityIndicator color={colors.primary} /> : null}
+      {!data && !error ? <ActivityIndicator color={accent} /> : null}
       {data && !group ? (
         <>
           <Text style={styles.note}>

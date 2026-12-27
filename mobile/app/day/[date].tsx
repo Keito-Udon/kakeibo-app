@@ -4,13 +4,14 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-nati
 import { Button } from "../../components/button";
 import { ErrorNotice } from "../../components/error-notice";
 import { Screen } from "../../components/screen";
-import { colors } from "../../components/theme";
+import { colors, useAccent } from "../../components/theme";
 import { client } from "../../src/app-context";
 import { loadDay } from "../../src/records/api";
 import { formatDate, formatYen } from "../../src/records/format";
 import { useRefresh } from "../../src/use-refresh";
 
 export default function DayScreen() {
+  const accent = useAccent();
   const { date, groupId } = useLocalSearchParams<{ date: string; groupId: string }>();
   const { data, error, reload } = useRefresh(date, () => loadDay(client, groupId, date));
 
@@ -18,7 +19,7 @@ export default function DayScreen() {
     <Screen title={formatDate(date)} subtitle={data ? `合計 ${formatYen(data.total)}` : ""} top>
       <Button title="戻る" variant="link" onPress={() => router.back()} />
       <ErrorNotice error={error} onRetry={reload} />
-      {!data && !error ? <ActivityIndicator color={colors.primary} /> : null}
+      {!data && !error ? <ActivityIndicator color={accent} /> : null}
       {data && data.expenses.length === 0 ? (
         <Text style={styles.empty}>この日の支出はありません。</Text>
       ) : null}

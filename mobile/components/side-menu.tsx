@@ -14,11 +14,12 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { client, session } from "../src/app-context";
 import { type Home, loadHome, selectGroup } from "../src/groups/api";
+import { THEMES } from "../src/theme/themes";
 import { useSubmit } from "../src/use-submit";
 import { Button } from "./button";
 import { ErrorNotice } from "./error-notice";
 import { LegalLinks } from "./legal-links";
-import { colors } from "./theme";
+import { colors, themeStore, useTheme } from "./theme";
 
 const DURATION_MS = 200;
 
@@ -32,6 +33,7 @@ export function SideMenu({
   onClose: () => void;
   onGroupChange: () => void; // 別のグループの内容になる前に、前の内容を消してもらう
 }) {
+  const accent = useTheme().color;
   const [home, setHome] = useState<Home | null>(null);
   const { run, busy, error } = useSubmit();
   const width = Math.min(useWindowDimensions().width * 0.8, 360);
@@ -96,7 +98,7 @@ export function SideMenu({
           <ScrollView contentContainerStyle={styles.content}>
             <Button title="閉じる" variant="link" onPress={close} />
             {home ? <Text style={styles.name}>{home.displayName}さん</Text> : null}
-            {busy && !home ? <ActivityIndicator color={colors.primary} /> : null}
+            {busy && !home ? <ActivityIndicator color={accent} /> : null}
             <ErrorNotice error={error} onRetry={reload} />
             {current ? (
               <>
@@ -147,6 +149,7 @@ export function SideMenu({
                 open("/group-join");
               }}
             />
+            <ThemePicker />
             <Button title="復旧コードの作り直し" variant="link" onPress={() => open("/recovery-code-new")} />
             <Button title="アカウントの削除" variant="link" onPress={() => open("/delete-account")} />
             <Button title="ログアウト" variant="link" onPress={() => void session.logout()} />
@@ -158,7 +161,43 @@ export function SideMenu({
   );
 }
 
+// 色を選ぶとすぐに変わる。メニューは開いたままにする（022 US1）
+function ThemePicker() {
+  const current = useTheme();
+  return (
+    <View style={styles.switcher}>
+      <Text style={styles.heading}>テーマ色</Text>
+      <View style={styles.themes}>
+        {THEMES.map((theme) => {
+          const selected = theme.id === current.id;
+          return (
+            <Pressable
+              key={theme.id}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: selected }}
+              accessibilityLabel={theme.label}
+              style={styles.theme}
+              onPress={() => void themeStore.select(theme.id)}
+            >
+              <View style={[styles.swatch, { backgroundColor: theme.color }]}>
+                {/* 色だけに頼らず、印でも分かるようにする */}
+                {selected ? <Text style={styles.check}>✓</Text> : null}
+              </View>
+              <Text style={styles.themeName}>{theme.label}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  themes: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between" },
+  theme: { minWidth: 44, minHeight: 56, alignItems: "center", gap: 4 },
+  swatch: { width: 32, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center" },
+  check: { color: colors.onPrimary, fontSize: 18, fontWeight: "bold" },
+  themeName: { fontSize: 10, color: colors.text },
   fill: { flex: 1 },
   shade: { backgroundColor: "rgba(0, 0, 0, 0.4)" },
   panel: { position: "absolute", top: 0, bottom: 0, right: 0, backgroundColor: colors.background },

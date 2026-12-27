@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { monthGrid } from "../src/records/dates";
 import { formatDayAmount, WEEKDAYS } from "../src/records/format";
-import { colors } from "./theme";
+import { colors, useAccent } from "./theme";
 
 // 月のマス目。カレンダーと、日付選びの両方で使う
 export function MonthGrid({
@@ -16,6 +16,7 @@ export function MonthGrid({
   amounts?: Record<string, number>;
   onPress: (date: string) => void;
 }) {
+  const accent = useAccent();
   return (
     <View style={styles.grid}>
       <View style={styles.week}>
@@ -38,7 +39,12 @@ export function MonthGrid({
                 style={[styles.cell, amounts ? styles.tall : null]}
                 onPress={() => onPress(date)}
               >
-                <Text style={[styles.day, date === marked && styles.marked]}>
+                <Text
+                  style={[
+                    styles.day,
+                    date === marked && [styles.marked, { backgroundColor: accent }],
+                  ]}
+                >
                   {Number(date.slice(8))}
                 </Text>
                 {amounts?.[date] !== undefined ? (
@@ -71,6 +77,6 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: colors.text,
   },
-  marked: { backgroundColor: colors.primary, color: colors.onPrimary, fontWeight: "bold" },
+  marked: { color: colors.onPrimary, fontWeight: "bold" },
   amount: { fontSize: 11, color: colors.text },
 });

@@ -4,13 +4,14 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-nati
 import { Button } from "../components/button";
 import { ErrorNotice } from "../components/error-notice";
 import { Screen } from "../components/screen";
-import { colors } from "../components/theme";
+import { colors, useAccent } from "../components/theme";
 import { client } from "../src/app-context";
 import { loadDeposits } from "../src/records/api";
 import { formatDate, formatYen } from "../src/records/format";
 import { useRefresh } from "../src/use-refresh";
 
 export default function DepositsScreen() {
+  const accent = useAccent();
   const { groupId } = useLocalSearchParams<{ groupId: string }>();
   const { data, error, reload } = useRefresh(groupId, () => loadDeposits(client, groupId));
 
@@ -22,7 +23,7 @@ export default function DepositsScreen() {
     >
       <Button title="戻る" variant="link" onPress={() => router.back()} />
       <ErrorNotice error={error} onRetry={reload} />
-      {!data && !error ? <ActivityIndicator color={colors.primary} /> : null}
+      {!data && !error ? <ActivityIndicator color={accent} /> : null}
       <Button
         title="入金を記録"
         onPress={() => router.push({ pathname: "/deposit", params: { groupId } })}

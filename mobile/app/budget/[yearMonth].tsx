@@ -6,12 +6,13 @@ import { BudgetForm } from "../../components/budget-form";
 import { Button } from "../../components/button";
 import { ErrorNotice } from "../../components/error-notice";
 import { Screen } from "../../components/screen";
-import { colors } from "../../components/theme";
+import { colors, useAccent } from "../../components/theme";
 import { client } from "../../src/app-context";
 import type { Month } from "../../src/records/api";
 import { useSubmit } from "../../src/use-submit";
 
 export default function BudgetScreen() {
+  const accent = useAccent();
   const { yearMonth, groupId } = useLocalSearchParams<{ yearMonth: string; groupId: string }>();
   const [month, setMonth] = useState<Month | null>(null);
   const { run, error } = useSubmit();
@@ -30,7 +31,7 @@ export default function BudgetScreen() {
   return (
     <Screen title="予算">
       <ErrorNotice error={error} onRetry={load} />
-      {!month && !error ? <ActivityIndicator color={colors.primary} /> : null}
+      {!month && !error ? <ActivityIndicator color={accent} /> : null}
       {month && month.budgetEditable ? (
         <BudgetForm
           groupId={groupId}

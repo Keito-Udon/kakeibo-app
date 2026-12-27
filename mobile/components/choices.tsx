@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import { colors } from "./theme";
+import { colors, useAccent } from "./theme";
 
 // 少ない選択肢から1つ選ぶ
 export function Choices<T extends string>({
@@ -14,6 +14,7 @@ export function Choices<T extends string>({
   value: T;
   onChange: (value: T) => void;
 }) {
+  const accent = useAccent();
   return (
     <View style={styles.field}>
       <Text style={styles.label}>{label}</Text>
@@ -25,7 +26,7 @@ export function Choices<T extends string>({
               key={option.value}
               accessibilityRole="radio"
               accessibilityState={{ checked: selected }}
-              style={[styles.chip, selected && styles.selected]}
+              style={[styles.chip, selected && { backgroundColor: accent, borderColor: accent }]}
               onPress={() => onChange(option.value)}
             >
               <Text style={[styles.text, selected && styles.selectedText]}>{option.label}</Text>
@@ -50,7 +51,6 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     backgroundColor: colors.surface,
   },
-  selected: { backgroundColor: colors.primary, borderColor: colors.primary },
   text: { fontSize: 15, color: colors.text },
   selectedText: { color: colors.onPrimary, fontWeight: "600" },
 });

@@ -3,12 +3,13 @@ import { useEffect } from "react";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
-import { colors } from "../components/theme";
+import { colors, useAccent } from "../components/theme";
 import { session, useSessionState } from "../src/app-context";
 
 const HOME = { signedOut: "login", recoveryCode: "recovery-code", signedIn: "index" } as const;
 
 export default function RootLayout() {
+  const accent = useAccent();
   const { status } = useSessionState();
 
   useEffect(() => {
@@ -18,7 +19,7 @@ export default function RootLayout() {
   if (status === "loading") {
     return (
       <View style={styles.loading}>
-        <ActivityIndicator color={colors.primary} />
+        <ActivityIndicator color={accent} />
       </View>
     );
   }

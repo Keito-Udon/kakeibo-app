@@ -1,6 +1,6 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text } from "react-native";
 
-import { colors } from "./theme";
+import { colors, useAccent } from "./theme";
 
 export function Button({
   title,
@@ -15,6 +15,7 @@ export function Button({
   disabled?: boolean;
   variant?: "primary" | "secondary" | "link";
 }) {
+  const accent = useAccent();
   const inactive = loading || disabled;
   return (
     <Pressable
@@ -22,12 +23,19 @@ export function Button({
       accessibilityState={{ disabled: inactive, busy: loading }}
       disabled={inactive}
       onPress={onPress}
-      style={({ pressed }) => [styles.base, styles[variant], (pressed || inactive) && styles.faded]}
+      style={({ pressed }) => [
+        styles.base,
+        styles[variant],
+        variant === "primary" && { backgroundColor: accent },
+        (pressed || inactive) && styles.faded,
+      ]}
     >
       {loading ? (
-        <ActivityIndicator color={variant === "primary" ? colors.onPrimary : colors.primary} />
+        <ActivityIndicator color={variant === "primary" ? colors.onPrimary : accent} />
       ) : (
-        <Text style={[styles.text, variant === "primary" ? styles.onPrimary : styles.onPlain]}>
+        <Text
+          style={[styles.text, variant === "primary" ? styles.onPrimary : { color: accent }]}
+        >
           {title}
         </Text>
       )}
@@ -37,11 +45,10 @@ export function Button({
 
 const styles = StyleSheet.create({
   base: { minHeight: 48, borderRadius: 10, alignItems: "center", justifyContent: "center" },
-  primary: { backgroundColor: colors.primary },
+  primary: {},
   secondary: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
   link: { minHeight: 44 },
   faded: { opacity: 0.6 },
   text: { fontSize: 16, fontWeight: "600" },
   onPrimary: { color: colors.onPrimary },
-  onPlain: { color: colors.primary },
 });

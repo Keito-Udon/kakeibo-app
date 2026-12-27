@@ -8,7 +8,7 @@ import { DateField } from "../components/date-field";
 import { ErrorNotice } from "../components/error-notice";
 import { Field } from "../components/field";
 import { Screen } from "../components/screen";
-import { colors } from "../components/theme";
+import { colors, useAccent } from "../components/theme";
 import { client } from "../src/app-context";
 import {
   deleteExpense,
@@ -27,6 +27,7 @@ import { useSubmit } from "../src/use-submit";
 type Loaded = { members: Member[]; expense: Expense | null };
 
 export default function ExpenseScreen() {
+  const accent = useAccent();
   const { groupId, id, date } = useLocalSearchParams<{
     groupId: string;
     id?: string;
@@ -94,7 +95,7 @@ export default function ExpenseScreen() {
     <Screen title={id ? (readOnly ? "支出" : "支出を編集") : "支出を追加"} top>
       <Button title="戻る" variant="link" onPress={() => router.back()} />
       <ErrorNotice error={loading.error} onRetry={load} />
-      {!loaded && !loading.error ? <ActivityIndicator color={colors.primary} /> : null}
+      {!loaded && !loading.error ? <ActivityIndicator color={accent} /> : null}
       {loaded && readOnly ? (
         <>
           <Text style={styles.note}>この支出を変えられるのは、記録した人と管理者だけです。</Text>

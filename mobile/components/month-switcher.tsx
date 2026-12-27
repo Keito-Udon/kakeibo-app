@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { addMonths } from "../src/records/dates";
 import { formatYearMonth } from "../src/records/format";
-import { colors } from "./theme";
+import { colors, useAccent } from "./theme";
 
 export function MonthSwitcher({
   yearMonth,
@@ -13,6 +13,7 @@ export function MonthSwitcher({
   onChange: (yearMonth: string) => void;
   onPressTitle?: () => void;
 }) {
+  const accent = useAccent();
   const arrow = (label: string, text: string, months: number) => (
     <Pressable
       accessibilityRole="button"
@@ -20,7 +21,7 @@ export function MonthSwitcher({
       style={styles.arrow}
       onPress={() => onChange(addMonths(yearMonth, months))}
     >
-      <Text style={styles.arrowText}>{text}</Text>
+      <Text style={[styles.arrowText, { color: accent }]}>{text}</Text>
     </Pressable>
   );
   return (
@@ -43,7 +44,7 @@ export function MonthSwitcher({
 const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   arrow: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
-  arrowText: { fontSize: 30, color: colors.primary },
+  arrowText: { fontSize: 30 },
   title: { fontSize: 20, fontWeight: "bold", color: colors.text },
   link: { textDecorationLine: "underline" },
 });

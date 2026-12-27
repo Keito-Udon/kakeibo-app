@@ -6,7 +6,7 @@ import { ActivityIndicator, Alert, Share, StyleSheet, Text } from "react-native"
 import { Button } from "../components/button";
 import { ErrorNotice } from "../components/error-notice";
 import { Screen } from "../components/screen";
-import { colors } from "../components/theme";
+import { colors, useAccent } from "../components/theme";
 import { client } from "../src/app-context";
 import {
   getInvite,
@@ -21,6 +21,7 @@ import { useSubmit } from "../src/use-submit";
 type Loaded = { group: Group | null; invite: Invite | null };
 
 export default function InviteScreen() {
+  const accent = useAccent();
   const { groupId } = useLocalSearchParams<{ groupId: string }>();
   const [data, setData] = useState<Loaded | null>(null);
   const [copiedUrl, setCopiedUrl] = useState<string | null>(null);
@@ -61,7 +62,7 @@ export default function InviteScreen() {
 
   return (
     <Screen title={group ? `「${group.name}」に招待` : "招待"}>
-      {busy && !data ? <ActivityIndicator color={colors.primary} /> : null}
+      {busy && !data ? <ActivityIndicator color={accent} /> : null}
       {data && !group ? (
         <Text style={styles.note}>このグループのメンバーではありません。</Text>
       ) : null}

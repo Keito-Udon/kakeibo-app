@@ -2,10 +2,11 @@ import { StyleSheet, Text, View } from "react-native";
 
 import type { Month } from "../src/records/api";
 import { formatYen } from "../src/records/format";
-import { colors } from "./theme";
+import { colors, useAccent } from "./theme";
 
 // 支払者ごとの支払額
 export function MemberTotals({ totals }: { totals: Month["memberTotals"] }) {
+  const accent = useAccent();
   return (
     <View style={styles.list}>
       {totals.map((member) => (
@@ -18,7 +19,7 @@ export function MemberTotals({ totals }: { totals: Month["memberTotals"] }) {
             </Text>
           </View>
           <View style={styles.track}>
-            <View style={[styles.bar, { width: `${member.percent ?? 0}%` }]} />
+            <View style={[styles.bar, { width: `${member.percent ?? 0}%`, backgroundColor: accent }]} />
           </View>
         </View>
       ))}
@@ -33,5 +34,5 @@ const styles = StyleSheet.create({
   name: { flexShrink: 1, fontSize: 15, color: colors.text },
   amount: { fontSize: 15, fontWeight: "bold", color: colors.text },
   track: { height: 6, borderRadius: 3, backgroundColor: colors.background, overflow: "hidden" },
-  bar: { height: 6, backgroundColor: colors.primary },
+  bar: { height: 6 },
 });

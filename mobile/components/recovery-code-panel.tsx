@@ -3,7 +3,7 @@ import { useState } from "react";
 import { StyleSheet, Switch, Text, View } from "react-native";
 
 import { Button } from "./button";
-import { colors } from "./theme";
+import { colors, useAccent } from "./theme";
 
 // 復旧コードは、この画面でしか表示できない。控えたことを確認してから進む（015 FR-006）
 export function RecoveryCodePanel({
@@ -15,6 +15,7 @@ export function RecoveryCodePanel({
   confirmTitle: string;
   onConfirm: () => void;
 }) {
+  const accent = useAccent();
   const [copied, setCopied] = useState(false);
   const [saved, setSaved] = useState(false);
 
@@ -36,7 +37,7 @@ export function RecoveryCodePanel({
           value={saved}
           onValueChange={setSaved}
           accessibilityLabel="コードを控えました"
-          trackColor={{ true: colors.primary }}
+          trackColor={{ true: accent }}
         />
         <Text style={styles.confirmText}>コードを控えました</Text>
       </View>

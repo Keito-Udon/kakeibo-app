@@ -6,12 +6,13 @@ import { Button } from "../components/button";
 import { ErrorNotice } from "../components/error-notice";
 import { Field } from "../components/field";
 import { Screen } from "../components/screen";
-import { colors } from "../components/theme";
+import { colors, useAccent } from "../components/theme";
 import { loadDeletionPreview } from "../src/account/api";
 import { client, session } from "../src/app-context";
 import { useSubmit } from "../src/use-submit";
 
 export default function DeleteAccountScreen() {
+  const accent = useAccent();
   const [groups, setGroups] = useState<{ id: string; name: string }[] | null>(null);
   const [password, setPassword] = useState("");
   const loading = useSubmit();
@@ -43,7 +44,7 @@ export default function DeleteAccountScreen() {
         削除すると元に戻せません。
       </Text>
       <ErrorNotice error={loading.error} onRetry={load} />
-      {!groups && !loading.error ? <ActivityIndicator color={colors.primary} /> : null}
+      {!groups && !loading.error ? <ActivityIndicator color={accent} /> : null}
       {groups && groups.length > 0 ? (
         <Text style={styles.warning}>
           次のグループは他にメンバーがいないため、記録ごと消えます:

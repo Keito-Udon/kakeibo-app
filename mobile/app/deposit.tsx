@@ -8,7 +8,7 @@ import { DateField } from "../components/date-field";
 import { ErrorNotice } from "../components/error-notice";
 import { Field } from "../components/field";
 import { Screen } from "../components/screen";
-import { colors } from "../components/theme";
+import { useAccent } from "../components/theme";
 import { client } from "../src/app-context";
 import { InputError } from "../src/auth/session";
 import {
@@ -27,6 +27,7 @@ import { useSubmit } from "../src/use-submit";
 type Loaded = { members: Member[]; deposit: Deposit | null };
 
 export default function DepositScreen() {
+  const accent = useAccent();
   const { groupId, id } = useLocalSearchParams<{ groupId: string; id?: string }>();
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [draft, setDraft] = useState<DepositDraft>({
@@ -86,7 +87,7 @@ export default function DepositScreen() {
     <Screen title={id ? "入金を編集" : "入金を記録"} top>
       <Button title="戻る" variant="link" onPress={() => router.back()} />
       <ErrorNotice error={loading.error} onRetry={load} />
-      {!loaded && !loading.error ? <ActivityIndicator color={colors.primary} /> : null}
+      {!loaded && !loading.error ? <ActivityIndicator color={accent} /> : null}
       {loaded ? (
         <>
           <Field

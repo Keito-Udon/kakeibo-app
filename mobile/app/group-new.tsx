@@ -6,12 +6,13 @@ import { Button } from "../components/button";
 import { ErrorNotice } from "../components/error-notice";
 import { Field } from "../components/field";
 import { Screen } from "../components/screen";
-import { colors } from "../components/theme";
+import { colors, useAccent } from "../components/theme";
 import { client } from "../src/app-context";
 import { createGroup } from "../src/groups/api";
 import { useSubmit } from "../src/use-submit";
 
 export default function GroupNewScreen() {
+  const accent = useAccent();
   const [name, setName] = useState("");
   const [useBudget, setUseBudget] = useState(true);
   const { run, busy, error } = useSubmit();
@@ -35,7 +36,7 @@ export default function GroupNewScreen() {
           value={useBudget}
           onValueChange={setUseBudget}
           accessibilityLabel="月の予算を使う"
-          trackColor={{ true: colors.primary }}
+          trackColor={{ true: accent }}
         />
         <Text style={styles.label}>月の予算を使う</Text>
       </View>

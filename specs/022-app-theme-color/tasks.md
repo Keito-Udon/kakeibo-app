@@ -13,18 +13,18 @@
 
 **Independent Test**: メニューで青を選ぶと、どの画面にも緑が残らない。
 
-- [ ] T002 [US1] `mobile/components/theme.ts` から `primary` を外して `useAccent()` を足し、`mobile/components/` と `mobile/app/` の緑を使う場所をすべて直す(型チェックで残りがないことを確認する)
-- [ ] T003 [US1] `mobile/components/side-menu.tsx` に「テーマ色」(6色の丸と名前、今の色に「✓」、44以上、選択中を読み上げる)を足す
+- [X] T002 [US1] `mobile/components/theme.ts` から `primary` を外して `useAccent()` を足し、`mobile/components/` と `mobile/app/` の緑を使う場所をすべて直す(型チェックで残りがないことを確認する)
+- [X] T003 [US1] `mobile/components/side-menu.tsx` に「テーマ色」(6色の丸と名前、今の色に「✓」、44以上、選択中を読み上げる)を足す
 
 ## Phase 3: User Story 2 - 選んだ色が残る (P2)
 
 **Independent Test**: アプリを開き直しても、同じ色になる。
 
-- [ ] T004 [US2] `mobile/components/theme.ts` で、`expo-file-system` の書類の場所に色の名前を保存し、起動の時に同期で読む
+- [X] T004 [US2] `mobile/components/theme.ts` で、`expo-file-system` の書類の場所に色の名前を保存し、起動の時に同期で読む
 
 ## Phase 4: 仕上げ
 
-- [ ] T005 `README.md` と `mobile/README.md` を直し、アプリの型チェック、expo-doctor、アプリの組み立て、Web版のlint、型チェック、全テストを実行する
+- [X] T005 `README.md` と `mobile/README.md` を直し、アプリの型チェック、expo-doctor、アプリの組み立て、Web版のlint、型チェック、全テストを実行する
 - [ ] T006 quickstart.md の手順を、利用者のiPhoneで確認してもらう
 
 ## Dependencies

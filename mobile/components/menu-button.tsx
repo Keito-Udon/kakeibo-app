@@ -1,9 +1,10 @@
 import { Pressable, StyleSheet, View } from "react-native";
 
-import { colors } from "./theme";
+import { colors, useAccent } from "./theme";
 
 // 三本線のボタン（021 FR-001）。押せると分かるように枠を付け、44×44を確保する
 export function MenuButton({ onPress }: { onPress: () => void }) {
+  const accent = useAccent();
   return (
     <Pressable
       accessibilityRole="button"
@@ -11,9 +12,9 @@ export function MenuButton({ onPress }: { onPress: () => void }) {
       onPress={onPress}
       style={({ pressed }) => [styles.button, pressed && styles.pressed]}
     >
-      <View style={styles.line} />
-      <View style={styles.line} />
-      <View style={styles.line} />
+      <View style={[styles.line, { backgroundColor: accent }]} />
+      <View style={[styles.line, { backgroundColor: accent }]} />
+      <View style={[styles.line, { backgroundColor: accent }]} />
     </Pressable>
   );
 }
@@ -31,5 +32,5 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   pressed: { opacity: 0.6 },
-  line: { width: 22, height: 3, borderRadius: 2, backgroundColor: colors.primary },
+  line: { width: 22, height: 3, borderRadius: 2 },
 });
