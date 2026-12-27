@@ -23,7 +23,7 @@
 ## Phase 3: 仕上げ
 
 - [X] T006 `README.md`、`mobile/README.md`、`docs/requirements/checklist.md` を直し、lint、型チェック、全テスト、ビルド、expo-doctor、アプリの組み立てを実行する
-- [ ] T007 quickstart.md の手順を、利用者に確認してもらう
+- [X] T007 quickstart.md の手順を、利用者に確認してもらう
 
 ## Dependencies
 
