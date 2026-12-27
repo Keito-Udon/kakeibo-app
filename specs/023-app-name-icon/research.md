@@ -9,7 +9,7 @@
 
 ## 2. アイコンの画像
 
-**Decision**: 元データ(`assets/icon-source.js`)から PNG を作り、アプリのアイコンは1024×1024で透明なし。
+**Decision**: 元データ(`assets/icon-source.mjs`)から PNG を作り、アプリのアイコンは1024×1024で透明なし。
 起動の画面は、緑の背景の中央に同じ絵を出す。Web版は `app/icon.png` と `app/apple-icon.png` を置く。
 
 **Rationale**: App Storeのアイコンは透明を持てない。角の丸めはiOSが行う。

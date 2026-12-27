@@ -38,7 +38,7 @@ public/*.svg                     # 使っていない見本の絵は削除
 mobile/app.json                  # name、起動の画面
 mobile/app/index.tsx             # グループがない時の見出し
 mobile/assets/{icon,splash-icon}.png
-specs/023-app-name-icon/assets/icon-source.js  # アイコンの元データ
+specs/023-app-name-icon/assets/icon-source.mjs  # アイコンの元データ
 tests/unit/app-branding.test.ts  # 新規
 tests/e2e/legal.spec.ts          # タブの名前
 ```

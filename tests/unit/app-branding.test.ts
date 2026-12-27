@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import { APP_NAME } from "@/lib/app-info";
@@ -15,5 +15,30 @@ describe("名前", () => {
   it("内部で使う名前は変えない（FR-004）", () => {
     expect(expo.slug).toBe("kakeibo");
     expect(expo.scheme).toBe("kakeibo");
+  });
+});
+
+// PNG の見出しから大きさと色の形式を読む。2 は透明を持たないカラー
+const png = (path: string) => {
+  const data = readFileSync(path);
+  return { width: data.readUInt32BE(16), height: data.readUInt32BE(20), colorType: data[25] };
+};
+
+describe("アイコン（FR-003）", () => {
+  it("アプリのアイコンは1024×1024で、透明がない", () => {
+    expect(png("mobile/assets/icon.png")).toEqual({ width: 1024, height: 1024, colorType: 2 });
+  });
+
+  it("起動の画面を指定している", () => {
+    const [, splash] = expo.plugins.find((p: unknown) => Array.isArray(p) && p[0] === "expo-splash-screen") ?? [];
+    expect(splash).toMatchObject({ image: "./assets/splash-icon.png", backgroundColor: "#0f766e" });
+  });
+
+  it("Web版はA案のアイコンで、初期の見本は残っていない", () => {
+    expect(png("app/icon.png")).toEqual({ width: 192, height: 192, colorType: 2 });
+    expect(png("app/apple-icon.png")).toEqual({ width: 180, height: 180, colorType: 2 });
+    for (const sample of ["app/favicon.ico", "public/next.svg", "public/vercel.svg"]) {
+      expect(existsSync(sample), sample).toBe(false);
+    }
   });
 });
