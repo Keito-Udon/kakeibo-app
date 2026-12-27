@@ -1,14 +1,16 @@
 "use client";
 
-import { PiggyBank } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useActionState, useState } from "react";
 
+import icon from "@/app/icon.png";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Field, Input } from "@/components/ui/field";
 import { ErrorMessage } from "@/components/ui/message";
 
+import { APP_NAME } from "@/lib/app-info";
 import { withNext } from "@/lib/safe-next";
 
 import { loginAction } from "./actions";
@@ -21,11 +23,11 @@ export function LoginForm({ next, deleted }: { next: string; deleted: boolean })
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center gap-6 px-4 py-12">
       <div className="flex flex-col items-center gap-2 text-center">
-        <div className="flex size-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
-          <PiggyBank className="size-6" aria-hidden="true" />
-        </div>
+        {/* マークと名前（023 FR-005） */}
+        <Image src={icon} alt="" width={72} height={72} className="rounded-2xl" priority />
+        <p className="text-2xl font-bold">{APP_NAME}</p>
         <h1 className="text-xl font-bold">ログイン</h1>
-        <p className="text-sm text-muted">さいふの輪におかえりなさい</p>
+        <p className="text-sm text-muted">おかえりなさい</p>
       </div>
 
       {/* アカウントを削除した直後の表示（007） */}
