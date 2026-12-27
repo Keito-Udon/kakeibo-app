@@ -23,8 +23,8 @@
 
 **Independent Test**: `12345678` で登録できない。
 
-- [ ] T007 [US2] `tests/unit/auth-validation.test.ts` に、一覧のもの(大文字小文字を区別しない)、同じ文字の繰り返し、ログインIDと同じものを登録と再設定で断る、強いものは通る、ログインは変わらない、のテストを足して失敗を確認する
-- [ ] T008 [US2] `lib/validation/common-passwords.ts`(8文字以上の数十件)を作り、`lib/validation/auth.ts` の `signupSchema` と `resetPasswordSchema` に確認を足す。文は「推測されやすいパスワードです。別のものにしてください」
+- [X] T007 [US2] `tests/unit/auth-validation.test.ts` に、一覧のもの(大文字小文字を区別しない)、同じ文字の繰り返し、ログインIDと同じものを登録と再設定で断る、強いものは通る、ログインは変わらない、のテストを足して失敗を確認する
+- [X] T008 [US2] `lib/validation/common-passwords.ts`(8文字以上の数十件)を作り、`lib/validation/auth.ts` の `signupSchema` と `resetPasswordSchema` に確認を足す。文は「推測されやすいパスワードです。別のものにしてください」
 
 ## Phase 4: User Story 3 - 画面を悪用されない (P2)
 

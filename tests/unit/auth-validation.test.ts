@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { firstError, signupSchema } from "@/lib/validation/auth";
+import { firstError, resetPasswordSchema, signupSchema } from "@/lib/validation/auth";
 
 const valid = { loginId: "Taro_01", password: "kakeibo-test-9x", displayName: "太郎" };
 
@@ -32,5 +32,29 @@ describe("signup input", () => {
     expect(errorFor({ displayName: "   " })).toBe(message);
     expect(errorFor({ displayName: "あ".repeat(51) })).toBe(message);
     expect(errorFor({ displayName: "😀".repeat(50) })).toBeNull();
+  });
+});
+
+// 020 FR-002、research.md #3
+describe("weak passwords", () => {
+  const message = "推測されやすいパスワードです。別のものにしてください";
+
+  it.each(["password123", "PassWord123", "12345678", "qwertyuiop", "aaaaaaaa", "ああああああああ"])(
+    "rejects %s at signup and reset",
+    (password) => {
+      expect(errorFor({ password })).toBe(message);
+      const reset = resetPasswordSchema.safeParse({ loginId: "taro_01", recoveryCode: "x", password });
+      expect(reset.success ? null : firstError(reset.error)).toBe(message);
+    },
+  );
+
+  it("rejects a password equal to the login ID, ignoring case", () => {
+    expect(errorFor({ loginId: "Hanako_2026", password: "hanako_2026" })).toBe(message);
+    const reset = resetPasswordSchema.safeParse({
+      loginId: "Hanako_2026",
+      recoveryCode: "x",
+      password: "HANAKO_2026",
+    });
+    expect(reset.success).toBe(false);
   });
 });
