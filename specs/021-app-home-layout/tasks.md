@@ -29,7 +29,7 @@
 ## Phase 4: 仕上げ
 
 - [X] T007 `mobile/README.md`、`README.md` を直し、アプリの型チェック、expo-doctor、Web版のlint、型チェック、全テストを実行する
-- [ ] T008 quickstart.md の手順を、利用者のiPhoneで確認してもらう
+- [X] T008 quickstart.md の手順を、利用者のiPhoneで確認してもらう
 
 ## Dependencies
 
