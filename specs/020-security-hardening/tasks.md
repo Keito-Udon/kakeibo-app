@@ -45,8 +45,8 @@
 
 ## Phase 6: 仕上げ
 
-- [ ] T016 `docs/security-review.md`(S-02〜S-07の結果、本番の中継サーバーにも100KBの上限を付ける、IPv6の扱い)、`README.md`、`docs/deployment.md`、`docs/requirements/checklist.md` を直す
-- [ ] T017 lint、型チェック、全テスト、ビルドを実行し、quickstart.md の手での確認を実際のサーバーで行う(試し用の利用者は後で消す)
+- [X] T016 `docs/security-review.md`(S-02〜S-07の結果、本番の中継サーバーにも100KBの上限を付ける、IPv6の扱い)、`README.md`、`docs/deployment.md`、`docs/requirements/checklist.md` を直す
+- [X] T017 lint、型チェック、全テスト、ビルドを実行し、quickstart.md の手での確認を実際のサーバーで行う(試し用の利用者は後で消す)
 - [ ] T018 利用者に、Web版とiPhoneでログインと記録を確認してもらう
 
 ## Dependencies
