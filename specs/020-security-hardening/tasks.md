@@ -30,8 +30,8 @@
 
 **Independent Test**: 返事に指定が付き、他のページに埋め込めない。
 
-- [ ] T009 [US3] `tests/e2e/security-headers.spec.ts` を作って失敗を確認する: 画面と窓口の返事に `X-Frame-Options: DENY`、`Content-Security-Policy: frame-ancestors 'none'`、`X-Content-Type-Options: nosniff`、`Referrer-Policy: same-origin` が付く
-- [ ] T010 [US3] `next.config.ts` の `headers()` に指定する(HSTS `max-age=63072000` は本番のみ)
+- [X] T009 [US3] `tests/e2e/security-headers.spec.ts` を作って失敗を確認する: 画面と窓口の返事に `X-Frame-Options: DENY`、`Content-Security-Policy: frame-ancestors 'none'`、`X-Content-Type-Options: nosniff`、`Referrer-Policy: same-origin` が付く
+- [X] T010 [US3] `next.config.ts` の `headers()` に指定する(HSTS `max-age=63072000` は本番のみ)
 
 ## Phase 5: User Story 4 - 大量の送信で止まらない (P3)
 
