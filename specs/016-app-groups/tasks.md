@@ -36,7 +36,7 @@
 
 ## Phase 5: Polish
 
-- [ ] T010 `README.md`、`mobile/README.md`、`docs/requirements/checklist.md` を直し、アプリの型チェックと、Web版のlint、型チェック、全テスト、ビルドを実行する
+- [X] T010 `README.md`、`mobile/README.md`、`docs/requirements/checklist.md` を直し、アプリの型チェックと、Web版のlint、型チェック、全テスト、ビルドを実行する
 - [ ] T011 quickstart.md の手順を、利用者のiPhoneで確認してもらう
 
 ## Dependencies

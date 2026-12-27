@@ -1,7 +1,8 @@
 # kakeibo iOSアプリ
 
 Expo（SDK 58）で作るiPhone向けのアプリ。サーバーはルートのWeb版（`/api/v1`）を使う。
-今あるのは、ログイン、アカウント作成、パスワードの再設定と、仮のホーム画面。
+今あるのは、ログイン、アカウント作成、パスワードの再設定、グループの作成・招待・参加・切り替え。
+招待リンクは、アプリに貼り付けて参加する。ホーム画面は仮のもの。
 
 ## iPhoneで動かす
 
@@ -33,7 +34,7 @@ npx expo start
 |---|---|
 | `app/` | 画面（expo-router） |
 | `components/` | 画面の部品 |
-| `src/api/`、`src/auth/session.ts` | 通信とログインの状態。React Nativeを読み込まず、ルートのVitestでテストする |
+| `src/api/`、`src/auth/session.ts`、`src/groups/` | 通信、ログインの状態、グループの操作。React Nativeを読み込まず、ルートのVitestでテストする |
 
 ```bash
 npm run typecheck          # mobile/ で

@@ -31,6 +31,7 @@ spec-kitのワークフロー（`.specify/`）を使い、仕様駆動で開発�
 | [013](specs/013-policy-and-limits/spec.md) | 利用規約とプライバシーポリシー、入力の上限 |
 | [014](specs/014-app-api-auth/spec.md) | アプリ向けのAPIと認証 |
 | [015](specs/015-ios-app-foundation/spec.md) | iOSアプリの土台とログイン |
+| [016](specs/016-app-groups/spec.md) | アプリでのグループ作成と招待 |
 
 ## 主な機能
 
@@ -68,7 +69,8 @@ iOSアプリ用に、Web版と同じ操作を `/api/v1` で提供する。
 
 ## iOSアプリ
 
-`mobile/` にExpoのアプリがある。今は、ログイン、アカウント作成、パスワードの再設定と、仮のホーム画面まで。
+`mobile/` にExpoのアプリがある。今は、ログイン、アカウント作成、パスワードの再設定、グループの作成・招待・参加・切り替えまで。
+支出などの記録の画面は、これから作る。
 iPhoneで動かす手順は [`mobile/README.md`](mobile/README.md)。
 
 ## セットアップ
