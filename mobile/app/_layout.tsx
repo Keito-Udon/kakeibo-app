@@ -47,7 +47,10 @@ export default function RootLayout() {
           <Stack.Screen name="budget/[yearMonth]" />
           <Stack.Screen name="deposits" />
           <Stack.Screen name="deposit" />
-          <Stack.Screen name="members/[yearMonth]" />
+          <Stack.Screen name="spending/[yearMonth]" />
+          <Stack.Screen name="members" />
+          <Stack.Screen name="recovery-code-new" />
+          <Stack.Screen name="delete-account" />
         </Stack.Protected>
       </Stack>
     </SafeAreaProvider>

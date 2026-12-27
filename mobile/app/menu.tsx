@@ -53,6 +53,11 @@ export default function MenuScreen() {
             onPress={() => router.push({ pathname: "/deposits", params: { groupId } })}
           />
           <Button
+            title="メンバー"
+            variant="secondary"
+            onPress={() => router.push({ pathname: "/members", params: { groupId } })}
+          />
+          <Button
             title="招待する"
             variant="secondary"
             onPress={() => router.push({ pathname: "/invite", params: { groupId } })}
@@ -87,6 +92,16 @@ export default function MenuScreen() {
           />
         </>
       ) : null}
+      <Button
+        title="復旧コードの作り直し"
+        variant="link"
+        onPress={() => router.push("/recovery-code-new")}
+      />
+      <Button
+        title="アカウントの削除"
+        variant="link"
+        onPress={() => router.push("/delete-account")}
+      />
       <Button title="ログアウト" variant="link" onPress={() => void session.logout()} />
       <LegalLinks />
     </Screen>

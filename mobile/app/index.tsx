@@ -121,7 +121,7 @@ export default function CalendarScreen() {
               title={`全員を見る(${month.memberTotals.length}人)`}
               variant="link"
               onPress={() =>
-                router.push({ pathname: "/members/[yearMonth]", params: { yearMonth } })
+                router.push({ pathname: "/spending/[yearMonth]", params: { yearMonth } })
               }
             />
           ) : null}

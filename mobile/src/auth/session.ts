@@ -93,6 +93,14 @@ export function createSession({ client, marker }: { client: Client; marker: Inst
       return recoveryCode;
     },
 
+    // サーバーがすべての端末のログインを無効にするので、端末の鍵を消すだけでよい（018 research.md #1）
+    async deleteAccount(password: string) {
+      if (!password) throw new InputError("パスワードを入力してください");
+      await client.request("DELETE", "/me", { password });
+      await client.endSession();
+      set({ status: "signedOut", reason: "アカウントを削除しました" });
+    },
+
     async logout() {
       const refreshToken = await client.endSession();
       set({ status: "signedOut" });
