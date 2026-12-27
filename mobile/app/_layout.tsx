@@ -39,6 +39,8 @@ export default function RootLayout() {
         <Stack.Protected guard={status === "signedIn"} redirectTo={home}>
           <Stack.Screen name="index" />
           <Stack.Screen name="group-new" />
+          <Stack.Screen name="group-join" />
+          <Stack.Screen name="invite" />
         </Stack.Protected>
       </Stack>
     </SafeAreaProvider>

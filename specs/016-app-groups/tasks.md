@@ -17,22 +17,22 @@
 
 **Independent Test**: 発行したリンクを共有し、開き直しても同じリンクが出る。
 
-- [ ] T004 [US2] `tests/unit/mobile-groups.test.ts` に招待の確認、発行、発行し直し、無効化のテストを足して失敗を確認し、`mobile/src/groups/api.ts` に実装する
-- [ ] T005 [US2] `mobile/app/invite.tsx`(表示、共有、コピー、管理者だけの発行し直しと無効化、実行前の確認)を作り、ホームから開けるようにする
+- [X] T004 [US2] `tests/unit/mobile-groups.test.ts` に招待の確認、発行、発行し直し、無効化のテストを足して失敗を確認し、`mobile/src/groups/api.ts` に実装する
+- [X] T005 [US2] `mobile/app/invite.tsx`(表示、共有、コピー、管理者だけの発行し直しと無効化、実行前の確認)を作り、ホームから開けるようにする
 
 ## Phase 3: User Story 3 - 貼り付けて参加する (P2)
 
 **Independent Test**: 別のアカウントで、受け取ったリンクを貼り付けて参加する。
 
-- [ ] T006 [US3] `tests/unit/mobile-invite-link.test.ts`(URL全体、前後に説明の文や空白、値だけ、リンクでない文字)を書いて失敗を確認し、`mobile/src/groups/invite-link.ts` を作る
-- [ ] T007 [US3] `tests/unit/mobile-groups.test.ts` に参加の前の確認と参加のテストを足して失敗を確認し、実装する
-- [ ] T008 [US3] `mobile/app/group-join.tsx` を作り、ホームから開けるようにする
+- [X] T006 [US3] `tests/unit/mobile-invite-link.test.ts`(URL全体、前後に説明の文や空白、値だけ、リンクでない文字)を書いて失敗を確認し、`mobile/src/groups/invite-link.ts` を作る
+- [X] T007 [US3] `tests/unit/mobile-groups.test.ts` に参加の前の確認と参加のテストを足して失敗を確認し、実装する
+- [X] T008 [US3] `mobile/app/group-join.tsx` を作り、ホームから開けるようにする
 
 ## Phase 4: User Story 4 - 切り替える (P3)
 
 **Independent Test**: 切り替えてから開き直しても、同じグループが出る。
 
-- [ ] T009 [US4] `tests/unit/mobile-groups.test.ts` に切り替え(所属していない場合は読み直す)のテストを足して失敗を確認し、実装して、`mobile/app/index.tsx` に切り替えを足す
+- [X] T009 [US4] `tests/unit/mobile-groups.test.ts` に切り替え(所属していない場合は読み直す)のテストを足して失敗を確認し、実装して、`mobile/app/index.tsx` に切り替えを足す
 
 ## Phase 5: Polish
 
