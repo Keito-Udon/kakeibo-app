@@ -5,10 +5,13 @@ import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 import { BudgetForm } from "../components/budget-form";
 import { Button } from "../components/button";
 import { ErrorNotice } from "../components/error-notice";
+import { DailyTip } from "../components/daily-tip";
 import { MemberTotals } from "../components/member-totals";
+import { MenuButton } from "../components/menu-button";
 import { MonthGrid } from "../components/month-grid";
 import { MonthSwitcher } from "../components/month-switcher";
 import { Screen } from "../components/screen";
+import { SideMenu } from "../components/side-menu";
 import { colors } from "../components/theme";
 import { client } from "../src/app-context";
 import { loadCalendar } from "../src/records/api";
@@ -27,15 +30,30 @@ export default function CalendarScreen() {
   const group = data?.group;
   const month = data?.month;
 
-  // グループを切り替える間に前の内容が見えないように、移る前に消す
-  const openMenu = () => {
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  // グループが変わる間に前の内容が見えないように、消してから読み直す
+  const clear = () => {
     reset();
-    router.push("/menu");
+    reload();
   };
 
   return (
-    <Screen title={group?.name ?? "共有家計簿"} top>
-      <Button title="メニュー" variant="link" onPress={openMenu} />
+    <Screen
+      title={group?.name ?? "共有家計簿"}
+      top
+      bar={
+        <View style={styles.bar}>
+          <DailyTip date={today} />
+          <MenuButton onPress={() => setMenuOpen(true)} />
+        </View>
+      }
+      overlay={
+        menuOpen ? (
+          <SideMenu groupId={group?.id} onClose={() => setMenuOpen(false)} onGroupChange={clear} />
+        ) : null
+      }
+    >
       <ErrorNotice error={error} onRetry={reload} />
       {!data && !error ? <ActivityIndicator color={colors.primary} /> : null}
       {data && !group ? (
@@ -109,21 +127,29 @@ export default function CalendarScreen() {
               router.push({ pathname: "/day/[date]", params: { date, groupId: group.id } })
             }
           />
-          <Button
-            title="支出を追加"
-            onPress={() =>
-              router.push({ pathname: "/expense", params: { groupId: group.id, date: today } })
-            }
-          />
-          {month ? <MemberTotals totals={month.memberTotals.slice(0, TOP_MEMBERS)} /> : null}
-          {month && month.memberTotals.length > TOP_MEMBERS ? (
+          <View style={styles.add}>
             <Button
-              title={`全員を見る(${month.memberTotals.length}人)`}
-              variant="link"
+              title="支出を追加"
               onPress={() =>
-                router.push({ pathname: "/spending/[yearMonth]", params: { yearMonth } })
+                router.push({ pathname: "/expense", params: { groupId: group.id, date: today } })
               }
             />
+          </View>
+          {/* 広告の帯を置く予定の空白（021 FR-004） */}
+          <View style={styles.adSpace} />
+          {month ? (
+            <View style={styles.totals}>
+              <MemberTotals totals={month.memberTotals.slice(0, TOP_MEMBERS)} />
+              {month.memberTotals.length > TOP_MEMBERS ? (
+                <Button
+                  title={`全員を見る(${month.memberTotals.length}人)`}
+                  variant="link"
+                  onPress={() =>
+                    router.push({ pathname: "/spending/[yearMonth]", params: { yearMonth } })
+                  }
+                />
+              ) : null}
+            </View>
           ) : null}
         </>
       ) : null}
@@ -132,6 +158,10 @@ export default function CalendarScreen() {
 }
 
 const styles = StyleSheet.create({
+  bar: { flexDirection: "row", alignItems: "center", gap: 8 },
+  add: { alignSelf: "center", width: "60%" },
+  adSpace: { height: 50 },
+  totals: { alignSelf: "center", width: "80%", maxWidth: 320, gap: 8 },
   note: { fontSize: 14, color: colors.muted, textAlign: "center" },
   summary: { alignItems: "center", gap: 4 },
   label: { fontSize: 15, color: colors.muted },

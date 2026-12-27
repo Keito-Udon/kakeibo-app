@@ -35,6 +35,7 @@ spec-kitのワークフロー（`.specify/`）を使い、仕様駆動で開発�
 | [017](specs/017-app-records/spec.md) | アプリでの毎日の記録 |
 | [018](specs/018-app-management/spec.md) | アプリでのメンバー管理とアカウント削除 |
 | [020](specs/020-security-hardening/spec.md) | セキュリティの強化 |
+| [021](specs/021-app-home-layout/spec.md) | アプリのカレンダー画面とメニューの見直し |
 
 ## 主な機能
 
@@ -74,6 +75,7 @@ iOSアプリ用に、Web版と同じ操作を `/api/v1` で提供する。
 ## iOSアプリ
 
 `mobile/` にExpoのアプリがある。Web版と同じ操作(ログイン、グループと招待、カレンダー、支出、入金、予算、メンバー管理、アカウント削除)ができる。
+カレンダーでは、右上の三本線からメニューを開け、左上に本日の豆知識を表示する。
 App Storeでの公開の準備(名前とアイコン、本番サーバー、開発者登録)は、これから行う。
 iPhoneで動かす手順は [`mobile/README.md`](mobile/README.md)。
 

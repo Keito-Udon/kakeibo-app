@@ -20,7 +20,7 @@ export default function RecoveryCodeNewScreen() {
   if (code) {
     return (
       <Screen title="新しい復旧コード" subtitle="前のコードは使えなくなりました">
-        <RecoveryCodePanel code={code} confirmTitle="メニューに戻る" onConfirm={() => router.back()} />
+        <RecoveryCodePanel code={code} confirmTitle="カレンダーに戻る" onConfirm={() => router.back()} />
       </Screen>
     );
   }

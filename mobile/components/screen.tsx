@@ -10,26 +10,34 @@ export function Screen({
   subtitle,
   children,
   top = false,
+  bar,
+  overlay,
 }: {
   title: string;
   subtitle?: string;
   children: ReactNode;
   top?: boolean; // 一覧やカレンダーは、上に詰めて横幅を広く使う
+  bar?: ReactNode; // 見出しより上の行
+  overlay?: ReactNode; // 画面全体に重ねるもの（メニュー）
 }) {
   return (
-    <SafeAreaView style={styles.fill}>
-      <KeyboardAvoidingView style={styles.fill} behavior="padding">
-        <ScrollView contentContainerStyle={[styles.content, top && styles.top]} keyboardShouldPersistTaps="handled">
-          <View style={styles.header}>
-            <Text style={styles.title} accessibilityRole="header">
-              {title}
-            </Text>
-            {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
-          </View>
-          {children}
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
+    <View style={styles.fill}>
+      <SafeAreaView style={styles.fill}>
+        <KeyboardAvoidingView style={styles.fill} behavior="padding">
+          <ScrollView contentContainerStyle={[styles.content, top && styles.top]} keyboardShouldPersistTaps="handled">
+            {bar}
+            <View style={styles.header}>
+              <Text style={styles.title} accessibilityRole="header">
+                {title}
+              </Text>
+              {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
+            </View>
+            {children}
+          </ScrollView>
+        </KeyboardAvoidingView>
+      </SafeAreaView>
+      {overlay}
+    </View>
   );
 }
 

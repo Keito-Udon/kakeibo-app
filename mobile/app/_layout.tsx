@@ -41,7 +41,6 @@ export default function RootLayout() {
           <Stack.Screen name="group-new" />
           <Stack.Screen name="group-join" />
           <Stack.Screen name="invite" />
-          <Stack.Screen name="menu" />
           <Stack.Screen name="day/[date]" />
           <Stack.Screen name="expense" />
           <Stack.Screen name="budget/[yearMonth]" />
