@@ -24,7 +24,7 @@
 **Independent Test**: 同じ日は同じ文、翌日は別の文。
 
 - [X] T005 [US3] `tests/unit/mobile-tips.test.ts`(30件で重複がない、同じ日は同じ、翌日は次の文、30日で一巡、月と年をまたいでも続く)を書いて失敗を確認し、`mobile/src/tips.ts` を作る
-- [X] T006 [US3] `mobile/components/daily-tip.tsx`(「本日の豆知識」、2行まで、押すと全文)を作り、`mobile/app/index.tsx` の上の行の左に置く
+- [X] T006 [US3] `mobile/components/daily-tip.tsx`(「本日の豆知識」、全文を表示、押しても何も起きない)を作り、`mobile/app/index.tsx` の上の行の左に置く
 
 ## Phase 4: 仕上げ
 

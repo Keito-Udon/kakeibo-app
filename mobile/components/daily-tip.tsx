@@ -1,25 +1,15 @@
-import { Alert, Pressable, StyleSheet, Text } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
 import { tipFor } from "../src/tips";
 import { colors } from "./theme";
 
-const TITLE = "本日の豆知識";
-
-// 2行まで出して、押すと全文を読める（021 US3）
+// 押しても何も起きない表示。いつも全文を出す（021 US3）
 export function DailyTip({ date }: { date: string }) {
-  const tip = tipFor(date);
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${TITLE}。${tip}`}
-      style={styles.box}
-      onPress={() => Alert.alert(TITLE, tip)}
-    >
-      <Text style={styles.title}>{TITLE}</Text>
-      <Text style={styles.tip} numberOfLines={2}>
-        {tip}
-      </Text>
-    </Pressable>
+    <View style={styles.box} accessible>
+      <Text style={styles.title}>本日の豆知識</Text>
+      <Text style={styles.tip}>{tipFor(date)}</Text>
+    </View>
   );
 }
 
