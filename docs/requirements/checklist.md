@@ -59,7 +59,7 @@
 機能ごとに `/speckit-specify` → `/speckit-plan` → `/speckit-tasks` → `/speckit-implement` → `/speckit-converge` の順で進める。
 
 - [ ] 開発用と本番用の環境を分ける
-- [ ] pushのたびに、LintとテストとビルドがCIで動くようにする
+- [x] pushのたびに、LintとテストとビルドがCIで動くようにする(2026-12-28、[028](../../specs/028-ci-checks/spec.md))
 - [x] ★ アカウント削除（007。アプリは018）
 - [x] パスワードの再設定（006。復旧コード方式のため、メール送信は不要）
 - [x] ログインと登録の回数制限（006）
