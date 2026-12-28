@@ -31,8 +31,8 @@
 
 - [X] T011 `README.md` の機能の説明と仕様の表を直し、`specs/030-network-check/results.md` に画面ごとの結果を書く
 - [X] T012 quickstart.md の自動の確認を通す(利用者のサーバーは止めず、E2Eは別のポートで行う)
-- [ ] T013 quickstart.md のiPhoneでの確認(利用者が行う)
-- [ ] T014 `docs/requirements/checklist.md` の通信の確認の項目に印を付ける
+- [X] T013 quickstart.md のiPhoneでの確認(利用者が行う)
+- [X] T014 `docs/requirements/checklist.md` の通信の確認の項目に印を付ける
 
 ## Dependencies
 
