@@ -53,20 +53,16 @@ describe("deleteAccount", () => {
     const other = await register();
     const groupId = await group([{ userId, role: "ADMIN" }, { userId: other.userId, role: "ADMIN" }]);
     await prisma.user.update({ where: { id: userId }, data: { selectedGroupId: groupId } });
-    const appSession = await prisma.appSession.create({
+    // 鍵のない記録は、他のテストのログインで片付けられるので、1回で作る（028）
+    await prisma.appSession.create({
       data: {
         userId,
         sessionVersion: 0,
         accessTokenHash: randomUUID(),
         accessExpiresAt: new Date(Date.now() + 60_000),
-      },
-    });
-    await prisma.refreshToken.create({
-      data: {
-        userId,
-        sessionId: appSession.id,
-        tokenHash: randomUUID(),
-        expiresAt: new Date(Date.now() + 60_000),
+        refreshTokens: {
+          create: { userId, tokenHash: randomUUID(), expiresAt: new Date(Date.now() + 60_000) },
+        },
       },
     });
     const before = await find(userId);
