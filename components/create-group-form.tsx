@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Field, Input } from "@/components/ui/field";
 import { ErrorMessage } from "@/components/ui/message";
+import { CONTACT_EMAIL, CONTACT_MAILTO } from "@/lib/app-info";
 import { HttpError, postJson } from "@/lib/fetcher";
 import { RATE_LIMIT_MESSAGE } from "@/lib/rate-limit";
 import { GROUP_NAME_ERROR, GROUP_NAME_MAX_CHARS } from "@/lib/validation/limits";
@@ -108,6 +109,16 @@ export function CreateGroupForm({ backHref }: { backHref: string | null }) {
         >
           アカウント削除
         </Link>
+      )}
+      {!hasGroup && (
+        <a
+          data-testid="groups-new-contact"
+          href={CONTACT_MAILTO}
+          className="text-center text-sm text-muted hover:underline"
+        >
+          問い合わせ・通報
+          <span className="block text-xs">{CONTACT_EMAIL}</span>
+        </a>
       )}
     </main>
   );

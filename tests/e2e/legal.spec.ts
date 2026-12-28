@@ -95,3 +95,21 @@ test("ポリシーで、情報の扱いと請求の方法が分かる", async ({
     await expect(page.getByRole("main")).toContainText(text);
   }
 });
+
+// 025 FR-006
+test("メニューから運営者あてのメールを作れる", async ({ page }) => {
+  const mailto = `mailto:m.keitoudon@gmail.com?subject=${encodeURIComponent("さいふの輪 問い合わせ・通報")}`;
+  await signupAndLogin(page, uniqueLoginId("contact"), "はなこ");
+
+  // グループがない利用者
+  const noGroup = page.getByTestId("groups-new-contact");
+  await expect(noGroup).toHaveAttribute("href", mailto);
+  await expect(noGroup).toContainText("m.keitoudon@gmail.com");
+
+  await createGroupWithBudget(page, "通報テスト", 20000);
+  await page.getByTestId("header-menu-button").click();
+  const item = page.getByTestId("header-menu-contact");
+  await expect(item).toHaveAttribute("href", mailto);
+  await expect(item).toContainText("問い合わせ・通報");
+  await expect(item).toContainText("m.keitoudon@gmail.com");
+});

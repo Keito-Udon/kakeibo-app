@@ -7,6 +7,7 @@ import {
   LogIn,
   LogOut,
   type LucideIcon,
+  Mail,
   Palette,
   ShieldCheck,
   UserCog,
@@ -14,10 +15,11 @@ import {
   Users,
   Wallet,
 } from "lucide-react-native";
-import { Linking, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { Alert, Linking, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { apiUrl, session } from "../src/app-context";
+import { CONTACT_EMAIL, CONTACT_MAILTO } from "../src/contact";
 import { type MenuItem, menuItems } from "../src/menu";
 import { THEMES } from "../src/theme/themes";
 import { colors, themeStore, useTheme } from "./theme";
@@ -32,6 +34,7 @@ const ICONS: Record<MenuItem["id"], LucideIcon> = {
   theme: Palette,
   recovery: KeyRound,
   "delete-account": UserX,
+  contact: Mail,
   terms: FileText,
   privacy: ShieldCheck,
   logout: LogOut,
@@ -66,6 +69,14 @@ export function HeaderMenu({
     void Linking.openURL(`${apiUrl}${path}`);
   };
 
+  // メールを作れない端末では、宛先を表示する
+  const contact = () => {
+    onClose();
+    Linking.openURL(CONTACT_MAILTO).catch(() =>
+      Alert.alert("問い合わせ・通報", `メールを開けませんでした。次の宛先に送ってください。\n${CONTACT_EMAIL}`),
+    );
+  };
+
   const actions: Record<Exclude<MenuItem["id"], "theme">, () => void> = {
     deposits: () => open({ pathname: "/deposits", params: { groupId } }),
     members: () => open({ pathname: "/members", params: { groupId } }),
@@ -75,6 +86,7 @@ export function HeaderMenu({
     switch: () => changeGroup("/groups"),
     recovery: () => open("/recovery-code-new"),
     "delete-account": () => open("/delete-account"),
+    contact,
     terms: () => openPage("/terms"),
     privacy: () => openPage("/privacy"),
     logout: () => void session.logout(),

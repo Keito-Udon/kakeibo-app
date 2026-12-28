@@ -10,6 +10,7 @@ export type MenuItem = {
     | "theme"
     | "recovery"
     | "delete-account"
+    | "contact"
     | "terms"
     | "privacy"
     | "logout";
@@ -27,6 +28,7 @@ export const MENU_ITEMS: readonly MenuItem[] = [
   { id: "theme", label: "テーマ色" },
   { id: "recovery", label: "復旧コード" },
   { id: "delete-account", label: "アカウントの削除" },
+  { id: "contact", label: "問い合わせ・通報" },
   { id: "terms", label: "利用規約" },
   { id: "privacy", label: "プライバシーポリシー" },
   { id: "logout", label: "ログアウト" },

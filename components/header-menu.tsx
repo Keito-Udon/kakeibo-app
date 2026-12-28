@@ -1,10 +1,11 @@
 "use client";
 
-import { ArrowLeftRight, FileText, KeyRound, Link2, LogOut, Wallet, MoreHorizontal, ShieldCheck, UserCog, UserX, Users } from "lucide-react";
+import { ArrowLeftRight, FileText, KeyRound, Link2, LogOut, Mail, Wallet, MoreHorizontal, ShieldCheck, UserCog, UserX, Users } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 import { logout } from "@/app/(dashboard)/actions";
+import { CONTACT_EMAIL, CONTACT_MAILTO } from "@/lib/app-info";
 
 const itemClass =
   "flex w-full items-center gap-2 px-4 py-3 text-left text-sm text-foreground hover:bg-background";
@@ -66,6 +67,14 @@ export function HeaderMenu() {
             <UserX className="size-4 text-muted" aria-hidden="true" />
             アカウント削除
           </Link>
+          <a data-testid="header-menu-contact" href={CONTACT_MAILTO} className={itemClass}>
+            <Mail className="size-4 shrink-0 text-muted" aria-hidden="true" />
+            <span className="flex min-w-0 flex-col">
+              問い合わせ・通報
+              {/* メールを作れない端末でも、宛先が分かるようにする */}
+              <span className="break-all text-xs text-muted">{CONTACT_EMAIL}</span>
+            </span>
+          </a>
           <Link data-testid="header-menu-terms" href="/terms" className={itemClass}>
             <FileText className="size-4 text-muted" aria-hidden="true" />
             利用規約

@@ -1,7 +1,8 @@
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-import { APP_NAME } from "@/lib/app-info";
+import { APP_NAME, CONTACT_EMAIL, CONTACT_MAILTO } from "@/lib/app-info";
+import * as appContact from "@/mobile/src/contact";
 
 // 023 FR-001、research.md #1
 const { expo } = JSON.parse(readFileSync("mobile/app.json", "utf8"));
@@ -40,5 +41,16 @@ describe("アイコン（FR-003）", () => {
     for (const sample of ["app/favicon.ico", "public/next.svg", "public/vercel.svg"]) {
       expect(existsSync(sample), sample).toBe(false);
     }
+  });
+});
+
+// 025 FR-006
+describe("問い合わせ・通報のメール", () => {
+  it("Web版とアプリで宛先と件名が同じで、本文は空", () => {
+    expect(appContact.CONTACT_EMAIL).toBe(CONTACT_EMAIL);
+    expect(appContact.CONTACT_MAILTO).toBe(CONTACT_MAILTO);
+    expect(CONTACT_MAILTO).toBe(
+      `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("さいふの輪 問い合わせ・通報")}`,
+    );
   });
 });

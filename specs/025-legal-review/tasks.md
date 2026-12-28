@@ -15,10 +15,10 @@
 
 **確認**: アプリとWeb版のメニューから、宛先と件名の入ったメールを作れる
 
-- [ ] T003 [US2] テストを直す: `tests/unit/app-menu.test.ts` の項目に「問い合わせ・通報」(「アカウントの削除」の次)、`tests/unit/app-branding.test.ts` にアプリとWeb版の宛先と件名が同じ確認、`tests/e2e/legal.spec.ts` にWeb版のメニュー(グループがある場合とない場合)の項目とアドレスの表示
-- [ ] T004 [US2] `lib/app-info.ts` に件名「さいふの輪 問い合わせ・通報」と `mailto:` のリンク(本文は空、利用者の情報は入れない)を足し、`mobile/src/contact.ts` を作る
-- [ ] T005 [US2] `components/header-menu.tsx` と `components/create-group-form.tsx` に「問い合わせ・通報」を足し、項目の下にアドレスを出す
-- [ ] T006 [US2] `mobile/src/menu.ts` と `mobile/components/header-menu.tsx` に項目を足し、メールを開けない場合はアドレスを表示する
+- [X] T003 [US2] テストを直す: `tests/unit/app-menu.test.ts` の項目に「問い合わせ・通報」(「アカウントの削除」の次)、`tests/unit/app-branding.test.ts` にアプリとWeb版の宛先と件名が同じ確認、`tests/e2e/legal.spec.ts` にWeb版のメニュー(グループがある場合とない場合)の項目とアドレスの表示
+- [X] T004 [US2] `lib/app-info.ts` に件名「さいふの輪 問い合わせ・通報」と `mailto:` のリンク(本文は空、利用者の情報は入れない)を足し、`mobile/src/contact.ts` を作る
+- [X] T005 [US2] `components/header-menu.tsx` と `components/create-group-form.tsx` に「問い合わせ・通報」を足し、項目の下にアドレスを出す
+- [X] T006 [US2] `mobile/src/menu.ts` と `mobile/components/header-menu.tsx` に項目を足し、メールを開けない場合はアドレスを表示する
 
 ## Phase 3: User Story 3 - 規約が実際の動きと合う (P3)
 
