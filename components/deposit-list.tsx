@@ -7,9 +7,10 @@ import useSWR from "swr";
 
 import { Card } from "@/components/ui/card";
 import { ErrorMessage } from "@/components/ui/message";
-import { fetcher } from "@/lib/fetcher";
+import { fetcher, fetchWithTimeout } from "@/lib/fetcher";
 import { formatYen } from "@/lib/format";
 import { revalidateGroup } from "@/lib/swr-cache";
+import { StaleNotice } from "@/components/stale-notice";
 
 // 他メンバーの変更を数秒以内に反映する（009 FR-012）
 const POLL_INTERVAL_MS = 3000;
@@ -32,7 +33,7 @@ function formatDate(date: string) {
 }
 
 export function DepositList({ groupId, backHref }: { groupId: string; backHref: string }) {
-  const { data, mutate } = useSWR<DepositListResponse>(`/api/groups/${groupId}/deposits`, fetcher, {
+  const { data, error: loadError, mutate } = useSWR<DepositListResponse>(`/api/groups/${groupId}/deposits`, fetcher, {
     refreshInterval: POLL_INTERVAL_MS,
   });
   const balance = data?.balance ?? null;
@@ -42,7 +43,7 @@ export function DepositList({ groupId, backHref }: { groupId: string; backHref: 
     if (!confirm("この入金を削除しますか？")) return;
     setError(null);
     try {
-      const res = await fetch(`/api/groups/${groupId}/deposits/${depositId}`, { method: "DELETE" });
+      const res = await fetchWithTimeout(`/api/groups/${groupId}/deposits/${depositId}`, { method: "DELETE" });
       if (res.status === 404) {
         setError("この入金は既に削除されています");
       } else if (!res.ok) {
@@ -88,6 +89,7 @@ export function DepositList({ groupId, backHref }: { groupId: string; backHref: 
         </Link>
       </header>
 
+      <StaleNotice error={loadError} hasData={data !== undefined} onRetry={() => void mutate()} />
       {error && <ErrorMessage testId="deposit-error">{error}</ErrorMessage>}
 
       {data !== undefined && data.deposits.length === 0 ? (

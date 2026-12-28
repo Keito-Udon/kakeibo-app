@@ -10,9 +10,10 @@ import { Card } from "@/components/ui/card";
 import { ErrorMessage } from "@/components/ui/message";
 import { yearMonthOf } from "@/lib/date";
 import type { DayExpenses } from "@/lib/expenses";
-import { fetcher } from "@/lib/fetcher";
+import { fetcher, fetchWithTimeout } from "@/lib/fetcher";
 import { formatYen } from "@/lib/format";
 import { revalidateGroup } from "@/lib/swr-cache";
+import { StaleNotice } from "@/components/stale-notice";
 
 // 他メンバーの変更を数秒以内に反映する（FR-021, research.md #8）
 const POLL_INTERVAL_MS = 3000;
@@ -33,7 +34,7 @@ function formatDate(date: string) {
 
 // 日別詳細画面（contracts/screens.md「日別詳細」）
 export function DayExpenseList({ groupId, date }: { groupId: string; date: string }) {
-  const { data, mutate } = useSWR<DayExpensesResponse>(
+  const { data, error: loadError, mutate } = useSWR<DayExpensesResponse>(
     `/api/groups/${groupId}/days/${date}`,
     fetcher,
     { refreshInterval: POLL_INTERVAL_MS },
@@ -44,7 +45,7 @@ export function DayExpenseList({ groupId, date }: { groupId: string; date: strin
     if (!confirm("この支出を削除しますか？")) return;
     setError(null);
     try {
-      const res = await fetch(`/api/groups/${groupId}/expenses/${expenseId}`, { method: "DELETE" });
+      const res = await fetchWithTimeout(`/api/groups/${groupId}/expenses/${expenseId}`, { method: "DELETE" });
       if (res.status === 404) {
         setError("この支出は既に削除されています");
       } else if (!res.ok) {
@@ -86,6 +87,7 @@ export function DayExpenseList({ groupId, date }: { groupId: string; date: strin
         </Link>
       </header>
 
+      <StaleNotice error={loadError} hasData={data !== undefined} onRetry={() => void mutate()} />
       {error && <ErrorMessage testId="day-error">{error}</ErrorMessage>}
 
       {data !== undefined && data.expenses.length === 0 ? (

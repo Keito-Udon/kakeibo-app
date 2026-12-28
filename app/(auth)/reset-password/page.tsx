@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Field, Input } from "@/components/ui/field";
 import { ErrorMessage } from "@/components/ui/message";
+import { fetchWithTimeout } from "@/lib/fetcher";
 
 export default function ResetPasswordPage() {
   const [loginId, setLoginId] = useState("");
@@ -24,7 +25,7 @@ export default function ResetPasswordPage() {
     setError(null);
 
     try {
-      const res = await fetch("/api/auth/reset-password", {
+      const res = await fetchWithTimeout("/api/auth/reset-password", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ loginId, recoveryCode: code, password }),

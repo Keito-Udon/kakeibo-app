@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Field, Input } from "@/components/ui/field";
 import { ErrorMessage } from "@/components/ui/message";
-import { leaveIfSignedOut } from "@/lib/fetcher";
+import { fetchWithTimeout, leaveIfSignedOut } from "@/lib/fetcher";
 
 // 復旧コードの作り直し（006 FR-015）
 export default function RecoveryCodePage() {
@@ -23,7 +23,7 @@ export default function RecoveryCodePage() {
     setError(null);
 
     try {
-      const res = await fetch("/api/me/recovery-code", {
+      const res = await fetchWithTimeout("/api/me/recovery-code", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ password }),

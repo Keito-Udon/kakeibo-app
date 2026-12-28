@@ -11,6 +11,7 @@ import { buildMonthGrid } from "@/lib/calendar";
 import { addMonths } from "@/lib/date";
 import { fetcher } from "@/lib/fetcher";
 import { formatDayAmount, formatYearMonth, formatYen } from "@/lib/format";
+import { StaleNotice } from "@/components/stale-notice";
 
 // 他メンバーの変更を数秒以内に反映する（FR-021, research.md #8）
 const POLL_INTERVAL_MS = 3000;
@@ -31,7 +32,7 @@ export function MonthCalendar({
   yearMonth: string;
   today: string;
 }) {
-  const { data } = useSWR<MonthSummaryResponse & { balance: number | null }>(monthSummaryKey(groupId, yearMonth), fetcher, {
+  const { data, error: loadError, mutate } = useSWR<MonthSummaryResponse & { balance: number | null }>(monthSummaryKey(groupId, yearMonth), fetcher, {
     refreshInterval: POLL_INTERVAL_MS,
   });
 
@@ -47,6 +48,7 @@ export function MonthCalendar({
       data-group-id={groupId}
       className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-4 px-2 pb-12 pt-4 sm:px-4"
     >
+      <StaleNotice error={loadError} hasData={data !== undefined} onRetry={() => void mutate()} />
       <header className="flex flex-col gap-1">
         <div className="flex items-center justify-between gap-2">
           {/* 選択中のグループ名（FR-029） */}

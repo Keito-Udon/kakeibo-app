@@ -8,12 +8,13 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
 import { ErrorMessage } from "@/components/ui/message";
-import { HttpError, sendJson } from "@/lib/fetcher";
+import { HttpError, isUnreachable, NOT_CONNECTED, sendJson, UNCONFIRMED_CREATE } from "@/lib/fetcher";
 import { RATE_LIMIT_MESSAGE } from "@/lib/rate-limit";
 import { revalidateGroup } from "@/lib/swr-cache";
 import { countChars } from "@/lib/text";
 import { MEMO_MAX_CHARS, TITLE_MAX_CHARS } from "@/lib/validation/expense";
 import { AMOUNT_RANGE_TEXT } from "@/lib/validation/limits";
+import { newRequestId } from "@/lib/request-id";
 
 type Member = { id: string; displayName: string };
 
@@ -50,6 +51,7 @@ export function ExpenseForm({
   const [fundSource, setFundSource] = useState(initial.fundSource);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [requestId] = useState(newRequestId); // 030: この画面からの送り直しは1件になる
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -60,13 +62,15 @@ export function ExpenseForm({
       if (isEdit) {
         await sendJson("PATCH", `/api/groups/${groupId}/expenses/${expenseId}`, body);
       } else {
-        await sendJson("POST", `/api/groups/${groupId}/expenses`, body);
+        await sendJson("POST", `/api/groups/${groupId}/expenses`, { ...body, requestId });
       }
       await revalidateGroup(groupId);
       router.push(`/days/${spentOn}`);
     } catch (err) {
       // Edge Cases: 編集中に他のメンバーが削除した
-      if (isEdit && err instanceof HttpError && err.status === 404) {
+      if (isUnreachable(err)) {
+        setError(isEdit ? NOT_CONNECTED : UNCONFIRMED_CREATE);
+      } else if (isEdit && err instanceof HttpError && err.status === 404) {
         setError("この支出は既に削除されています");
       } else if (err instanceof HttpError && err.status === 429) {
         setError(RATE_LIMIT_MESSAGE);

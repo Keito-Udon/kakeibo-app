@@ -9,10 +9,11 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
 import { ErrorMessage } from "@/components/ui/message";
-import { HttpError, sendJson } from "@/lib/fetcher";
+import { HttpError, isUnreachable, NOT_CONNECTED, sendJson, UNCONFIRMED_CREATE } from "@/lib/fetcher";
 import { RATE_LIMIT_MESSAGE } from "@/lib/rate-limit";
 import { revalidateGroup } from "@/lib/swr-cache";
 import { MEMO_MAX_CHARS } from "@/lib/validation/expense";
+import { newRequestId } from "@/lib/request-id";
 
 export type DepositFormValues = {
   amount: number | null;
@@ -41,6 +42,7 @@ export function DepositForm({
   const [memo, setMemo] = useState(initial.memo);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [requestId] = useState(newRequestId); // 030
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -52,14 +54,18 @@ export function DepositForm({
       if (isEdit) {
         await sendJson("PATCH", `${url}/${depositId}`, body);
       } else {
-        await sendJson("POST", url, body);
+        await sendJson("POST", url, { ...body, requestId });
       }
       await revalidateGroup(groupId);
       router.push("/deposits");
     } catch (err) {
       const status = err instanceof HttpError ? err.status : null;
       setError(
-        status === 429
+        isUnreachable(err)
+          ? isEdit
+            ? NOT_CONNECTED
+            : UNCONFIRMED_CREATE
+          : status === 429
           ? RATE_LIMIT_MESSAGE
           : isEdit && status === 404
           ? "この入金は既に削除されています"

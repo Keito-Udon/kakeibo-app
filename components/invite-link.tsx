@@ -8,7 +8,8 @@ import useSWR from "swr";
 import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
 import { ErrorMessage } from "@/components/ui/message";
-import { fetcher, postJson } from "@/lib/fetcher";
+import { fetcher, fetchWithTimeout, postJson } from "@/lib/fetcher";
+import { StaleNotice } from "@/components/stale-notice";
 
 type InviteResponse = { invite: { inviteUrl: string } | null };
 
@@ -25,7 +26,7 @@ export function InviteLink({
   backHref: string;
 }) {
   const url = `/api/groups/${groupId}/invite`;
-  const { data, mutate } = useSWR<InviteResponse>(url, fetcher);
+  const { data, error: loadError, mutate } = useSWR<InviteResponse>(url, fetcher);
   const inviteUrl = data?.invite?.inviteUrl ?? null;
   const [copiedUrl, setCopiedUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -51,7 +52,7 @@ export function InviteLink({
   function handleRevoke() {
     if (!confirm("このリンクを無効にしますか？このリンクでは参加できなくなります。")) return;
     run(async () => {
-      const res = await fetch(url, { method: "DELETE" });
+      const res = await fetchWithTimeout(url, { method: "DELETE" });
       if (!res.ok) throw new Error(`failed: ${res.status}`);
     });
   }
@@ -82,6 +83,7 @@ export function InviteLink({
         <p className="mb-3 text-sm text-muted">
           招待リンクを受け取った人は、このグループに参加できます。期限はありません。
         </p>
+        <StaleNotice error={loadError} hasData={data !== undefined} onRetry={() => void mutate()} />
         {error && <ErrorMessage testId="invite-link-error">{error}</ErrorMessage>}
         {data !== undefined && !inviteUrl && (
           <Button variant="secondary" onClick={() => run(() => postJson(url, {}))} loading={loading}>

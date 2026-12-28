@@ -10,6 +10,7 @@ import { Card } from "@/components/ui/card";
 import { Field, Input } from "@/components/ui/field";
 import { ErrorMessage } from "@/components/ui/message";
 import { withNext } from "@/lib/safe-next";
+import { fetchWithTimeout } from "@/lib/fetcher";
 
 export function SignupForm({ next }: { next: string }) {
   const [loginId, setLoginId] = useState("");
@@ -25,7 +26,7 @@ export function SignupForm({ next }: { next: string }) {
     setError(null);
 
     try {
-      const res = await fetch("/api/auth/signup", {
+      const res = await fetchWithTimeout("/api/auth/signup", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ loginId, password, displayName }),

@@ -9,13 +9,14 @@ import { monthSummaryKey } from "@/components/month-calendar";
 import type { MonthSummaryResponse } from "@/lib/budget";
 import { fetcher } from "@/lib/fetcher";
 import { formatYearMonth, formatYen } from "@/lib/format";
+import { StaleNotice } from "@/components/stale-notice";
 
 // 他メンバーの変更を数秒以内に反映する（012 FR-005）
 const POLL_INTERVAL_MS = 3000;
 
 // 全員の支払額（S-11）。名前と金額は省略しない
 export function MemberSpendingList({ groupId, yearMonth }: { groupId: string; yearMonth: string }) {
-  const { data } = useSWR<MonthSummaryResponse>(monthSummaryKey(groupId, yearMonth), fetcher, {
+  const { data, error: loadError, mutate } = useSWR<MonthSummaryResponse>(monthSummaryKey(groupId, yearMonth), fetcher, {
     refreshInterval: POLL_INTERVAL_MS,
   });
 
@@ -39,6 +40,7 @@ export function MemberSpendingList({ groupId, yearMonth }: { groupId: string; ye
         )}
       </header>
 
+      <StaleNotice error={loadError} hasData={data !== undefined} onRetry={() => void mutate()} />
       <div className="flex flex-col gap-2">
         {data?.memberTotals.map((member) => (
           <MemberSpendingItem key={member.userId} member={member} />
