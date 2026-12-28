@@ -20,7 +20,7 @@ test("ログインしていなくても文書を読め、運営者と問い合�
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
     await expect(page.getByTestId("legal-operator")).toContainText("udon");
     await expect(page.getByTestId("legal-contact")).toContainText("m.keitoudon@gmail.com");
-    await expect(page.getByTestId("legal-updated")).toContainText("2026年12月27日");
+    await expect(page.getByTestId("legal-updated")).toContainText("2026年12月28日");
   }
 });
 
@@ -112,4 +112,21 @@ test("メニューから運営者あてのメールを作れる", async ({ page 
   await expect(item).toHaveAttribute("href", mailto);
   await expect(item).toContainText("問い合わせ・通報");
   await expect(item).toContainText("m.keitoudon@gmail.com");
+});
+
+// 025 FR-007, FR-008
+test("規約で通報と知らせ方が分かり、削除の名前がそろっている", async ({ page }) => {
+  await page.goto("/terms");
+  await expect(page.getByRole("heading", { name: "通報", exact: true })).toBeVisible();
+  await expect(page.getByRole("main")).toContainText("「問い合わせ・通報」から知らせてください");
+  await expect(page.getByRole("main")).toContainText("この規約の画面に掲載します");
+  await expect(page.getByRole("main")).not.toContainText("本サービス上で知らせ");
+
+  await signupAndLogin(page, uniqueLoginId("label"), "はなこ");
+  await expect(page.getByTestId("groups-new-delete-account")).toHaveText("アカウントの削除");
+  await createGroupWithBudget(page, "名前テスト", 20000);
+  await page.getByTestId("header-menu-button").click();
+  await expect(page.getByTestId("header-menu-delete-account")).toHaveText("アカウントの削除");
+  await page.getByTestId("header-menu-delete-account").click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("アカウントの削除");
 });

@@ -33,8 +33,8 @@ describe("アプリのメニュー", () => {
 
   it("Web版にもある項目は、同じ名前", () => {
     const web = readFileSync("components/header-menu.tsx", "utf8");
-    // 参加とテーマ色はアプリだけ。削除の名前は025でそろえる
-    const appOnly = ["join", "theme", "delete-account"];
+    // 参加とテーマ色はアプリだけ
+    const appOnly = ["join", "theme"];
     for (const item of MENU_ITEMS.filter(({ id }) => !appOnly.includes(id))) {
       expect(web).toMatch(new RegExp(`\\n\\s+${item.label}\\r?\\n`));
     }

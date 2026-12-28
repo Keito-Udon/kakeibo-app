@@ -107,7 +107,7 @@ export function CreateGroupForm({ backHref }: { backHref: string | null }) {
           href="/delete-account"
           className="text-sm text-muted hover:underline"
         >
-          アカウント削除
+          アカウントの削除
         </Link>
       )}
       {!hasGroup && (

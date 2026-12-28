@@ -24,14 +24,14 @@
 
 **確認**: 規約に今ない機能を前提にした文がなく、削除の名前がそろっている
 
-- [ ] T007 [US3] `tests/e2e/legal.spec.ts` に規約の「通報」と掲載による知らせ方、削除の名前の確認を足し、`tests/unit/app-menu.test.ts` の名前の一致の確認から削除の例外を外す
-- [ ] T008 [US3] `app/terms/page.tsx` を contracts/texts.md の「利用規約」のとおりに直す
-- [ ] T009 [US3] `components/header-menu.tsx`、`components/create-group-form.tsx`、`app/(dashboard)/delete-account/page.tsx` の「アカウント削除」を「アカウントの削除」にし、その名前で探す既存のテストも直す
+- [X] T007 [US3] `tests/e2e/legal.spec.ts` に規約の「通報」と掲載による知らせ方、削除の名前の確認を足し、`tests/unit/app-menu.test.ts` の名前の一致の確認から削除の例外を外す
+- [X] T008 [US3] `app/terms/page.tsx` を contracts/texts.md の「利用規約」のとおりに直す
+- [X] T009 [US3] `components/header-menu.tsx`、`components/create-group-form.tsx`、`app/(dashboard)/delete-account/page.tsx` の「アカウント削除」を「アカウントの削除」にし、その名前で探す既存のテストも直す
 
 ## Phase 4: 仕上げ
 
-- [ ] T010 `lib/app-info.ts` の更新日を実装した日にし、`tests/e2e/legal.spec.ts` の日付を合わせる
-- [ ] T011 `README.md` の機能の説明と表に025を足す
+- [X] T010 `lib/app-info.ts` の更新日を実装した日にし、`tests/e2e/legal.spec.ts` の日付を合わせる
+- [X] T011 `README.md` の機能の説明と表に025を足す
 - [ ] T012 quickstart.md の自動の確認を通す(利用者の `npm run dev` は止めず、E2Eは別のポートのサーバーで行う)
 - [ ] T013 quickstart.md の手での確認(利用者が行う)
 

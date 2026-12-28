@@ -65,7 +65,7 @@ export function HeaderMenu() {
           </Link>
           <Link data-testid="header-menu-delete-account" href="/delete-account" className={itemClass}>
             <UserX className="size-4 text-muted" aria-hidden="true" />
-            アカウント削除
+            アカウントの削除
           </Link>
           <a data-testid="header-menu-contact" href={CONTACT_MAILTO} className={itemClass}>
             <Mail className="size-4 shrink-0 text-muted" aria-hidden="true" />
