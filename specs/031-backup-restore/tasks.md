@@ -26,8 +26,8 @@
 ## Phase 4: 仕上げ
 
 - [X] T007 `README.md` に手順書への案内と仕様の表を足し、quickstart.md の控えと確認を実行し、自動の確認を通す
-- [ ] T008 利用者が手順書に沿って、控え、確認、利用中への復元を自分で実行する
-- [ ] T009 `docs/requirements/checklist.md` の「バックアップから実際に復元してみる」に印を付ける
+- [X] T008 利用者が手順書に沿って、控え、確認、利用中への復元を自分で実行する
+- [X] T009 `docs/requirements/checklist.md` の「バックアップから実際に復元してみる」に印を付ける
 
 ## Dependencies
 
