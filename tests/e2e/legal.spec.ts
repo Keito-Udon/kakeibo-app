@@ -72,3 +72,26 @@ test("タブの名前はさいふの輪で、ページの言語は日本語", as
     await expect(page.locator("html")).toHaveAttribute("lang", "ja");
   }
 });
+
+// 025 FR-001〜005
+test("ポリシーで、情報の扱いと請求の方法が分かる", async ({ page }) => {
+  await page.goto("/privacy");
+  for (const name of [
+    "端末に保存する情報",
+    "安全のための対策",
+    "開示などの請求",
+    "運営者と苦情の窓口",
+  ]) {
+    await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
+  }
+  for (const text of [
+    "招待リンクに期限はありません",
+    "同じ水準の保護を求めます",
+    "情報の利用への同意を取り下げる場合は、アカウントを削除してください",
+    "手数料はかかりません",
+    "氏名と住所は、請求があれば遅滞なくお答えします",
+    "入力した文章を残しません",
+  ]) {
+    await expect(page.getByRole("main")).toContainText(text);
+  }
+});
