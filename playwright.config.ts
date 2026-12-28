@@ -12,9 +12,10 @@ export default defineConfig({
     trace: "on-first-retry",
   },
   webServer: {
-    command: "npm run dev",
+    // CI（028）では、ビルドしたサーバーを新しく起動する
+    command: process.env.CI ? "npm run start" : "npm run dev",
     url: "http://localhost:3000",
-    reuseExistingServer: true,
+    reuseExistingServer: !process.env.CI,
     // E2Eは短時間に多くのアカウントを作るので、登録の回数制限を緩める（006 FR-022）
     env: { SIGNUP_LIMIT_PER_HOUR: "1000" },
     timeout: 60_000,

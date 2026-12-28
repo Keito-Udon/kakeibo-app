@@ -40,7 +40,8 @@ spec-kitのワークフロー（`.specify/`）を使い、仕様駆動で開発�
 | [023](specs/023-app-name-icon/spec.md) | アプリの名前とアイコン |
 | [025](specs/025-legal-review/spec.md) | 規約とプライバシーポリシーの見直し、問い合わせ・通報 |
 | [026](specs/026-app-menu-web-style/spec.md) | アプリのメニューをWeb版の見た目にする |
-| [027](specs/027-admin-role-controls/spec.md) | 管理者の操作を分かりやすくする |
+| [027](specs/027-admin-role-controls/spec.md) |
+| [028](specs/028-ci-checks/spec.md) | プッシュ時の自動確認(CI) | 管理者の操作を分かりやすくする |
 
 ## 主な機能
 
@@ -158,3 +159,13 @@ npm run lint
 （[`docs/design/architecture.md`](docs/design/architecture.md)）。
 
 技術の選定理由は、各機能の `specs/*/research.md` にある。
+
+## 自動の確認(CI)
+
+GitHubにプッシュするか、プルリクエストを作ると、次の確認が自動で動く([設定](.github/workflows/ci.yml))。
+
+- Web版: lint、ビルド、型、単体テスト、ブラウザのテスト(空のPostgreSQLを毎回用意する)
+- アプリ: 型
+
+結果は[Actionsの画面](https://github.com/Keito-Udon/kakeibo-app/actions)で見る。失敗した場合は、赤い印の実行を開き、
+仕事の名前、止まった手順の順に開くと、失敗したテストの名前が分かる。失敗してもプッシュは取り消されない。
