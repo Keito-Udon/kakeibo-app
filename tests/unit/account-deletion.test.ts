@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, describe, expect, it } from "vitest";
 
-import { deleteAccount, getGroupsToBeDeleted } from "@/lib/account-deletion";
+import { deleteAccount, eraseAccount, getGroupsToBeDeleted } from "@/lib/account-deletion";
 import { registerUser } from "@/lib/accounts";
 import { prisma } from "@/lib/db";
 import { createGroup } from "@/lib/groups";
@@ -183,7 +183,8 @@ describe("deleteAccount and groups", () => {
         await expect(prisma.group.count({ where: { id: groupId } })).resolves.toBe(0);
       }
     }
-  });
+    // パスワードの計算を含む処理を5回繰り返すので、全テストの同時実行では5秒を超えることがある
+  }, 20_000);
 
   it("does not let a deleted user join or create a group", async () => {
     const [owner, gone] = [await register(), await register()];
@@ -195,5 +196,19 @@ describe("deleteAccount and groups", () => {
     await expect(joinGroupByToken(gone.userId, token)).rejects.toThrow();
     await expect(createGroup(gone.userId, "復活")).rejects.toThrow();
     await expect(prisma.groupMember.count({ where: { userId: gone.userId } })).resolves.toBe(0);
+  });
+});
+
+// 031: 復元した後に、削除をやり直す
+describe("eraseAccount", () => {
+  it("パスワードなしで同じ削除をし、繰り返しても、いない利用者でも何もしない", async () => {
+    const { userId } = await register();
+    await eraseAccount(userId);
+    const erased = await prisma.user.findUniqueOrThrow({ where: { id: userId } });
+    expect(erased).toMatchObject({ loginId: `deleted:${userId}`, passwordHash: "" });
+
+    await eraseAccount(userId);
+    await expect(prisma.user.findUniqueOrThrow({ where: { id: userId } })).resolves.toEqual(erased);
+    await expect(eraseAccount("no-such-user")).resolves.toBeUndefined();
   });
 });

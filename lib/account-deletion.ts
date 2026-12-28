@@ -42,11 +42,17 @@ export async function deleteAccount(userId: string, password: string): Promise<b
     return false;
   }
 
+  await eraseAccount(userId);
+  return true;
+}
+
+// 削除の本体。画面からは deleteAccount を使う。復元した後のやり直し（031）でも呼ぶ
+export async function eraseAccount(userId: string): Promise<void> {
   await prisma.$transaction(async (tx) => {
     // 利用者、グループの順に固定して、同時の削除や参加を待たせる（research.md #2）
     await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${userId} FOR UPDATE`;
-    const current = await tx.user.findUniqueOrThrow({ where: { id: userId } });
-    if (current.deletedAt) return;
+    const current = await tx.user.findUnique({ where: { id: userId } });
+    if (!current || current.deletedAt) return;
 
     const memberships = await tx.groupMember.findMany({ where: { userId } });
     const groupIds = memberships.map((m) => m.groupId);
@@ -75,5 +81,4 @@ export async function deleteAccount(userId: string, password: string): Promise<b
     });
     logger.info("user.delete", { userId, deletedGroupCount });
   });
-  return true;
 }
