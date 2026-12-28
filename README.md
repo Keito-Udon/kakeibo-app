@@ -40,8 +40,9 @@ spec-kitのワークフロー（`.specify/`）を使い、仕様駆動で開発�
 | [023](specs/023-app-name-icon/spec.md) | アプリの名前とアイコン |
 | [025](specs/025-legal-review/spec.md) | 規約とプライバシーポリシーの見直し、問い合わせ・通報 |
 | [026](specs/026-app-menu-web-style/spec.md) | アプリのメニューをWeb版の見た目にする |
-| [027](specs/027-admin-role-controls/spec.md) |
-| [028](specs/028-ci-checks/spec.md) | プッシュ時の自動確認(CI) | 管理者の操作を分かりやすくする |
+| [027](specs/027-admin-role-controls/spec.md) | 管理者の操作を分かりやすくする |
+| [028](specs/028-ci-checks/spec.md) | プッシュ時の自動確認(CI) |
+| [029](specs/029-display-check/spec.md) | 表示の確認と調整 |
 
 ## 主な機能
 
