@@ -37,7 +37,8 @@ components/header-menu.tsx                 # 項目を足す、削除の名前
 components/create-group-form.tsx           # 同上(グループがない利用者)
 app/(dashboard)/delete-account/page.tsx    # 見出しの名前
 mobile/src/contact.ts                      # 新規: 宛先と件名
-mobile/components/side-menu.tsx            # 項目を足す
+mobile/src/menu.ts                         # 項目を足す
+mobile/components/header-menu.tsx          # 項目の動きとアイコン
 tests/unit/app-branding.test.ts            # アプリとWeb版の宛先が同じ
 tests/e2e/legal.spec.ts                    # 本文の項目とメニュー
 ```
