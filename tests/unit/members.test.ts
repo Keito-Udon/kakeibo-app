@@ -102,15 +102,24 @@ describe("listMembers and leaveGroup", () => {
 
 // 008 US2
 describe("setRole", () => {
-  it("promotes and demotes members, including oneself", async () => {
+  it("promotes and demotes other members", async () => {
     const [a, b] = [await user(), await user()];
     const groupId = await group([[a, "ADMIN"], [b]]);
 
     await setRole(a, groupId, b, "ADMIN");
     await expect(roles(groupId)).resolves.toEqual({ [a]: "ADMIN", [b]: "ADMIN" });
 
-    await setRole(a, groupId, a, "MEMBER");
-    await expect(roles(groupId)).resolves.toEqual({ [a]: "MEMBER", [b]: "ADMIN" });
+    await setRole(a, groupId, b, "MEMBER");
+    await expect(roles(groupId)).resolves.toEqual({ [a]: "ADMIN", [b]: "MEMBER" });
+  });
+
+  // 027 FR-003
+  it("refuses to demote oneself even with another admin", async () => {
+    const [a, b] = [await user(), await user()];
+    const groupId = await group([[a, "ADMIN"], [b, "ADMIN"]]);
+
+    await expect(setRole(a, groupId, a, "MEMBER")).rejects.toThrow("自分は一般にできません");
+    await expect(roles(groupId)).resolves.toEqual({ [a]: "ADMIN", [b]: "ADMIN" });
   });
 
   it("keeps the only admin and refuses non-admins", async () => {

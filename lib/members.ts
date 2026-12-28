@@ -80,8 +80,9 @@ export async function setRole(
     const members = await membersForAdmin(tx, actorId, groupId);
     const target = members.find((m) => m.userId === targetId);
     if (!target || target.role === role) return;
-    if (role === "MEMBER" && !members.some((m) => m.role === "ADMIN" && m.userId !== targetId)) {
-      throw new MemberError("管理者が1人以上必要です。先に他の管理者を指定してください");
+    // 自分は一般にできない（027 FR-003）。操作する人は管理者のまま残るので、管理者は1人以上になる
+    if (role === "MEMBER" && targetId === actorId) {
+      throw new MemberError("自分は一般にできません。他の管理者に依頼してください");
     }
     await tx.groupMember.update({ where: { id: target.id }, data: { role } });
     logger.info("member.role", { userId: actorId, targetId, groupId, role });
