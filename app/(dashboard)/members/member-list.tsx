@@ -86,7 +86,8 @@ export function MemberList({
             </p>
             {isAdmin && (
               <div className="flex flex-wrap gap-2">
-                {member.role === "MEMBER" ? (
+                {/* 027: 自分の役割は変えられない */}
+                {member.userId === currentUserId ? null : member.role === "MEMBER" ? (
                   <ActionForm
                     action={formAction}
                     pending={pending}
@@ -118,6 +119,12 @@ export function MemberList({
           </li>
         ))}
       </ul>
+
+      {isAdmin && isLast && (
+        <p data-testid="member-alone-hint" className="text-sm text-muted">
+          他のメンバーが参加すると、管理者に指定できます
+        </p>
+      )}
 
       {/* 010: グループの設定。切り替えは管理者だけ */}
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-surface p-3">

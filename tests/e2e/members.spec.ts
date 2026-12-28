@@ -74,8 +74,13 @@ test("管理者を引き継いで退出できる", async ({ browser }) => {
   await openMembers(admin);
   await row(admin, "一般の人").getByTestId("member-promote").click();
   await expect(row(admin, "一般の人").getByTestId("member-admin-badge")).toBeVisible();
-  await row(admin, "管理の人").getByTestId("member-demote").click();
-  await expect(row(admin, "管理の人").getByTestId("member-admin-badge")).toHaveCount(0);
+  // 027: 自分は一般にできない。管理者になった相手に戻してもらう
+  await expect(row(admin, "一般の人").getByTestId("member-demote")).toBeVisible();
+  await expect(row(admin, "管理の人").getByTestId("member-demote")).toHaveCount(0);
+  await openMembers(member);
+  await row(member, "管理の人").getByTestId("member-demote").click();
+  await expect(row(member, "管理の人").getByTestId("member-admin-badge")).toHaveCount(0);
+  await openMembers(admin);
   await expect(admin.getByTestId("member-remove")).toHaveCount(0);
   await admin.getByTestId("member-leave").click();
   await admin.waitForURL("/groups/new");
@@ -94,4 +99,13 @@ test("除外された人は画面が切り替わり、古いリンクで戻れ�
   await member.waitForURL("/groups/new", { timeout: 15_000 });
   await member.goto(invitePath);
   await expect(member.getByTestId("invite-error")).toBeVisible();
+});
+
+// 027 FR-004
+test("自分1人のグループでは、一般に戻す操作の代わりに案内が出る", async ({ page }) => {
+  await signupAndLogin(page, uniqueLoginId("alone"), "一人の人");
+  await createGroupWithBudget(page, "一人の家", 10000);
+  await openMembers(page);
+  await expect(page.getByTestId("member-alone-hint")).toHaveText("他のメンバーが参加すると、管理者に指定できます");
+  await expect(page.getByTestId("member-demote")).toHaveCount(0);
 });

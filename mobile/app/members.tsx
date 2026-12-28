@@ -14,6 +14,7 @@ import {
   setRole,
   setUseBudget,
 } from "../src/account/api";
+import { roleAction } from "../src/account/roles";
 import { ApiError } from "../src/api/client";
 import { client } from "../src/app-context";
 import { useRefresh } from "../src/use-refresh";
@@ -64,15 +65,13 @@ export default function MembersScreen() {
         }),
     );
 
-  const toggleRole = (member: Member) => {
-    const next = member.role === "ADMIN" ? "MEMBER" : "ADMIN";
+  const changeRole = (member: Member, next: Member["role"]) =>
     confirm(
       `${member.displayName}さんを${next === "ADMIN" ? "管理者にしますか？" : "一般に戻しますか？"}`,
       "管理者は、メンバーの管理と、他の人の記録の編集ができます。",
       "変える",
       () => change(() => setRole(client, groupId, member.userId, next)),
     );
-  };
 
   const remove = (member: Member) =>
     confirm(
@@ -93,33 +92,31 @@ export default function MembersScreen() {
       <ErrorNotice error={loaded.error} onRetry={loaded.reload} />
       {!data && !loaded.error ? <ActivityIndicator color={accent} /> : null}
       {notice ? <Text style={[styles.notice, { color: accent }]}>{notice}</Text> : null}
-      {data?.members.map((member) => (
-        <View key={member.userId} style={styles.item}>
-          <Text style={styles.name}>
-            {member.displayName}
-            {member.userId === data.myId ? "(自分)" : ""}
-            {member.role === "ADMIN" ? "・管理者" : ""}
-          </Text>
-          {isAdmin ? (
-            <View style={styles.actions}>
-              <Button
-                title={member.role === "ADMIN" ? "一般に戻す" : "管理者にする"}
-                variant="link"
-                disabled={busy}
-                onPress={() => toggleRole(member)}
-              />
-              {member.userId !== data.myId ? (
+      {data?.members.map((member) => {
+        const isSelf = member.userId === data.myId;
+        const next = roleAction(isAdmin, member.role, isSelf); // 027: 自分の役割は変えられない
+        return (
+          <View key={member.userId} style={styles.item}>
+            <Text style={styles.name}>
+              {member.displayName}
+              {isSelf ? "(自分)" : ""}
+              {member.role === "ADMIN" ? "・管理者" : ""}
+            </Text>
+            {next ? (
+              <View style={styles.actions}>
                 <Button
-                  title="除外"
+                  title={next === "MEMBER" ? "一般に戻す" : "管理者にする"}
                   variant="link"
                   disabled={busy}
-                  onPress={() => remove(member)}
+                  onPress={() => changeRole(member, next)}
                 />
-              ) : null}
-            </View>
-          ) : null}
-        </View>
-      ))}
+                <Button title="除外" variant="link" disabled={busy} onPress={() => remove(member)} />
+              </View>
+            ) : null}
+          </View>
+        );
+      })}
+      {isAdmin && alone ? <Text style={styles.hint}>他のメンバーが参加すると、管理者に指定できます</Text> : null}
       {data && isAdmin ? (
         <View style={styles.budget}>
           <Switch
@@ -143,6 +140,7 @@ const styles = StyleSheet.create({
   notice: { fontSize: 14 },
   item: { backgroundColor: colors.surface, borderRadius: 10, padding: 12, gap: 4 },
   name: { fontSize: 16, color: colors.text },
+  hint: { fontSize: 14, color: colors.muted },
   actions: { flexDirection: "row", gap: 24 },
   budget: { flexDirection: "row", alignItems: "center", gap: 12 },
 });
