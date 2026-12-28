@@ -1,9 +1,10 @@
 import { router, useLocalSearchParams } from "expo-router";
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 
 import { Button } from "../../components/button";
 import { ErrorNotice } from "../../components/error-notice";
 import { Screen } from "../../components/screen";
+import { isLargeText } from "../../src/layout";
 import { colors, useAccent } from "../../components/theme";
 import { client } from "../../src/app-context";
 import { loadDay } from "../../src/records/api";
@@ -12,6 +13,7 @@ import { useRefresh } from "../../src/use-refresh";
 
 export default function DayScreen() {
   const accent = useAccent();
+  const large = isLargeText(useWindowDimensions().fontScale);
   const { date, groupId } = useLocalSearchParams<{ date: string; groupId: string }>();
   const { data, error, reload } = useRefresh(date, () => loadDay(client, groupId, date));
 
@@ -32,7 +34,7 @@ export default function DayScreen() {
             router.push({ pathname: "/expense", params: { groupId, id: expense.id } })
           }
         >
-          <View style={styles.row}>
+          <View style={[styles.row, large && styles.wrap]}>
             <Text style={styles.title}>{expense.title}</Text>
             <Text style={styles.amount}>{formatYen(expense.amount)}</Text>
           </View>
@@ -53,6 +55,7 @@ export default function DayScreen() {
 const styles = StyleSheet.create({
   empty: { fontSize: 14, color: colors.muted, textAlign: "center" },
   item: { backgroundColor: colors.surface, borderRadius: 10, padding: 12, gap: 4 },
+  wrap: { flexWrap: "wrap" },
   row: { flexDirection: "row", justifyContent: "space-between", gap: 8 },
   title: { flexShrink: 1, fontSize: 16, color: colors.text },
   amount: { fontSize: 16, fontWeight: "bold", color: colors.text },

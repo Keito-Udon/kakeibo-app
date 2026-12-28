@@ -139,8 +139,8 @@ export default function MembersScreen() {
 const styles = StyleSheet.create({
   notice: { fontSize: 14 },
   item: { backgroundColor: colors.surface, borderRadius: 10, padding: 12, gap: 4 },
-  name: { fontSize: 16, color: colors.text },
+  name: { flexShrink: 1, fontSize: 16, color: colors.text },
   hint: { fontSize: 14, color: colors.muted },
-  actions: { flexDirection: "row", gap: 24 },
+  actions: { flexDirection: "row", flexWrap: "wrap", columnGap: 24 },
   budget: { flexDirection: "row", alignItems: "center", gap: 12 },
 });

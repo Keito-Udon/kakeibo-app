@@ -49,5 +49,5 @@ export default function GroupNewScreen() {
 
 const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: 12 },
-  label: { fontSize: 16, color: colors.text },
+  label: { flexShrink: 1, fontSize: 16, color: colors.text },
 });

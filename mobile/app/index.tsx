@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import { useState } from "react";
-import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 
 import { BudgetForm } from "../components/budget-form";
 import { Button } from "../components/button";
@@ -14,6 +14,7 @@ import { MonthSwitcher } from "../components/month-switcher";
 import { Screen } from "../components/screen";
 import { colors, useAccent } from "../components/theme";
 import { client } from "../src/app-context";
+import { HEADLINE_MAX_SCALE, isLargeText } from "../src/layout";
 import { loadCalendar } from "../src/records/api";
 import { todayJst } from "../src/records/dates";
 import { formatYen } from "../src/records/format";
@@ -23,6 +24,7 @@ const TOP_MEMBERS = 5; // 012
 
 export default function CalendarScreen() {
   const accent = useAccent();
+  const large = isLargeText(useWindowDimensions().fontScale); // 029
   const today = todayJst();
   const [yearMonth, setYearMonth] = useState(today.slice(0, 7));
   const { data, error, reload, reset } = useRefresh(yearMonth, () =>
@@ -44,7 +46,7 @@ export default function CalendarScreen() {
       title={group?.name ?? "さいふの輪"}
       top
       bar={
-        <View style={styles.bar}>
+        <View style={[styles.bar, large && styles.barLarge]}>
           <DailyTip date={today} />
           <MenuButton onPress={setMenuTop} />
         </View>
@@ -99,10 +101,13 @@ export default function CalendarScreen() {
           {month ? (
             <View style={styles.summary}>
               {month.useBudget ? (
-                <Text style={styles.label}>
+                <Text style={styles.label} maxFontSizeMultiplier={HEADLINE_MAX_SCALE}>
                   {month.remaining === null ? "予算なし" : "残額 "}
                   {month.remaining === null ? null : (
-                    <Text style={[styles.big, month.remaining < 0 && styles.over]}>
+                    <Text
+                      style={[styles.big, month.remaining < 0 && styles.over]}
+                      maxFontSizeMultiplier={HEADLINE_MAX_SCALE}
+                    >
                       {formatYen(month.remaining)}
                     </Text>
                   )}
@@ -111,6 +116,7 @@ export default function CalendarScreen() {
               {month.balance !== null ? (
                 <Text
                   style={styles.label}
+                  maxFontSizeMultiplier={HEADLINE_MAX_SCALE}
                   onPress={() =>
                     router.push({ pathname: "/deposits", params: { groupId: group.id } })
                   }
@@ -118,6 +124,7 @@ export default function CalendarScreen() {
                   財布の残高{" "}
                   <Text
                     style={[!month.useBudget && styles.big, month.balance < 0 && styles.over]}
+                    maxFontSizeMultiplier={HEADLINE_MAX_SCALE}
                   >
                     {formatYen(month.balance)}
                   </Text>
@@ -134,8 +141,8 @@ export default function CalendarScreen() {
             }
           />
           {/* 左に支払額の割合、右に支出の追加（021 FR-003, FR-005） */}
-          <View style={styles.actions}>
-            <View style={styles.totals}>
+          <View style={[styles.actions, large && styles.actionsLarge]}>
+            <View style={[styles.totals, large && styles.totalsLarge]}>
               {month ? <MemberTotals totals={month.memberTotals.slice(0, TOP_MEMBERS)} /> : null}
               {month && month.memberTotals.length > TOP_MEMBERS ? (
                 <Button
@@ -147,7 +154,7 @@ export default function CalendarScreen() {
                 />
               ) : null}
             </View>
-            <View style={styles.add}>
+            <View style={large ? null : styles.add}>
               <Button
                 title="支出を追加"
                 onPress={() =>
@@ -169,6 +176,9 @@ const styles = StyleSheet.create({
   actions: { flexDirection: "row", alignItems: "flex-start", gap: 8 },
   totals: { flex: 1, gap: 8 },
   add: { width: 128 },
+  barLarge: { alignItems: "flex-start" },
+  actionsLarge: { flexDirection: "column", alignItems: "stretch" },
+  totalsLarge: { flex: 0 },
   adSpace: { height: 50 },
   note: { fontSize: 14, color: colors.muted, textAlign: "center" },
   summary: { alignItems: "center", gap: 4 },

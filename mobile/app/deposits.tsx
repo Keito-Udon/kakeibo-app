@@ -1,9 +1,10 @@
 import { router, useLocalSearchParams } from "expo-router";
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 
 import { Button } from "../components/button";
 import { ErrorNotice } from "../components/error-notice";
 import { Screen } from "../components/screen";
+import { isLargeText } from "../src/layout";
 import { colors, useAccent } from "../components/theme";
 import { client } from "../src/app-context";
 import { loadDeposits } from "../src/records/api";
@@ -12,6 +13,7 @@ import { useRefresh } from "../src/use-refresh";
 
 export default function DepositsScreen() {
   const accent = useAccent();
+  const large = isLargeText(useWindowDimensions().fontScale);
   const { groupId } = useLocalSearchParams<{ groupId: string }>();
   const { data, error, reload } = useRefresh(groupId, () => loadDeposits(client, groupId));
 
@@ -42,7 +44,7 @@ export default function DepositsScreen() {
             router.push({ pathname: "/deposit", params: { groupId, id: deposit.id } })
           }
         >
-          <View style={styles.row}>
+          <View style={[styles.row, large && styles.wrap]}>
             <Text style={styles.name}>{deposit.paidBy.displayName}</Text>
             <Text style={styles.amount}>{formatYen(deposit.amount)}</Text>
           </View>
@@ -59,6 +61,7 @@ export default function DepositsScreen() {
 const styles = StyleSheet.create({
   empty: { fontSize: 14, color: colors.muted, textAlign: "center" },
   item: { backgroundColor: colors.surface, borderRadius: 10, padding: 12, gap: 4 },
+  wrap: { flexWrap: "wrap" },
   row: { flexDirection: "row", justifyContent: "space-between", gap: 8 },
   name: { flexShrink: 1, fontSize: 16, color: colors.text },
   amount: { fontSize: 16, fontWeight: "bold", color: colors.text },

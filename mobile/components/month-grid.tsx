@@ -1,5 +1,6 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 
+import { dayCircleSize, GRID_MAX_SCALE } from "../src/layout";
 import { monthGrid } from "../src/records/dates";
 import { formatDayAmount, WEEKDAYS } from "../src/records/format";
 import { colors, useAccent } from "./theme";
@@ -17,11 +18,13 @@ export function MonthGrid({
   onPress: (date: string) => void;
 }) {
   const accent = useAccent();
+  const circle = dayCircleSize(useWindowDimensions().fontScale);
+  const circleStyle = { width: circle, height: circle, lineHeight: circle, borderRadius: circle / 2 };
   return (
     <View style={styles.grid}>
       <View style={styles.week}>
         {WEEKDAYS.map((name) => (
-          <Text key={name} style={styles.weekday}>
+          <Text key={name} style={styles.weekday} maxFontSizeMultiplier={GRID_MAX_SCALE}>
             {name}
           </Text>
         ))}
@@ -40,15 +43,22 @@ export function MonthGrid({
                 onPress={() => onPress(date)}
               >
                 <Text
+                  maxFontSizeMultiplier={GRID_MAX_SCALE}
                   style={[
                     styles.day,
+                    circleStyle,
                     date === marked && [styles.marked, { backgroundColor: accent }],
                   ]}
                 >
                   {Number(date.slice(8))}
                 </Text>
                 {amounts?.[date] !== undefined ? (
-                  <Text style={styles.amount} numberOfLines={1} adjustsFontSizeToFit>
+                  <Text
+                    style={styles.amount}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    maxFontSizeMultiplier={GRID_MAX_SCALE}
+                  >
                     {formatDayAmount(amounts[date])}
                   </Text>
                 ) : null}
@@ -68,11 +78,7 @@ const styles = StyleSheet.create({
   cell: { flex: 1, minHeight: 40, alignItems: "center", paddingVertical: 4 },
   tall: { minHeight: 56 },
   day: {
-    width: 26,
-    height: 26,
-    lineHeight: 26,
     textAlign: "center",
-    borderRadius: 13,
     overflow: "hidden",
     fontSize: 13,
     color: colors.text,

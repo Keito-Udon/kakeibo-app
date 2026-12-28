@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
 
+import { HEADLINE_MAX_SCALE } from "../src/layout";
 import { tipFor } from "../src/tips";
 import { colors, useAccent } from "./theme";
 
@@ -8,8 +9,15 @@ export function DailyTip({ date }: { date: string }) {
   const accent = useAccent();
   return (
     <View style={styles.box} accessible>
-      <Text style={[styles.title, { color: accent }]}>本日の豆知識</Text>
-      <Text style={styles.tip}>{tipFor(date)}</Text>
+      <Text
+        style={[styles.title, { color: accent }]}
+        maxFontSizeMultiplier={HEADLINE_MAX_SCALE}
+      >
+        本日の豆知識
+      </Text>
+      <Text style={styles.tip} maxFontSizeMultiplier={HEADLINE_MAX_SCALE}>
+        {tipFor(date)}
+      </Text>
     </View>
   );
 }

@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
+import { GRID_MAX_SCALE, HEADLINE_MAX_SCALE } from "../src/layout";
 import { addMonths } from "../src/records/dates";
 import { formatYearMonth } from "../src/records/format";
 import { colors, useAccent } from "./theme";
@@ -21,7 +22,12 @@ export function MonthSwitcher({
       style={styles.arrow}
       onPress={() => onChange(addMonths(yearMonth, months))}
     >
-      <Text style={[styles.arrowText, { color: accent }]}>{text}</Text>
+      <Text
+        style={[styles.arrowText, { color: accent }]}
+        maxFontSizeMultiplier={GRID_MAX_SCALE}
+      >
+        {text}
+      </Text>
     </Pressable>
   );
   return (
@@ -32,7 +38,10 @@ export function MonthSwitcher({
         disabled={!onPressTitle}
         onPress={onPressTitle}
       >
-        <Text style={[styles.title, onPressTitle ? styles.link : null]}>
+        <Text
+          style={[styles.title, onPressTitle ? styles.link : null]}
+          maxFontSizeMultiplier={HEADLINE_MAX_SCALE}
+        >
           {formatYearMonth(yearMonth)}
         </Text>
       </Pressable>

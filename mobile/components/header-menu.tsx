@@ -20,6 +20,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { apiUrl, session } from "../src/app-context";
 import { CONTACT_EMAIL, CONTACT_MAILTO } from "../src/contact";
+import { LABEL_MAX_SCALE, menuWidth } from "../src/layout";
 import { type MenuItem, menuItems } from "../src/menu";
 import { THEMES } from "../src/theme/themes";
 import { colors, themeStore, useTheme } from "./theme";
@@ -53,7 +54,7 @@ export function HeaderMenu({
   onGroupChange: () => void; // 別のグループの内容になる前に、前の内容を消してもらう
 }) {
   const insets = useSafeAreaInsets();
-  const { height } = useWindowDimensions();
+  const { width, height, fontScale } = useWindowDimensions();
 
   // 閉じてから移る。戻るとカレンダーになる
   const open = (href: Href) => {
@@ -103,7 +104,12 @@ export function HeaderMenu({
       <View
         style={[
           styles.panel,
-          { top, right: insets.right + 12, maxHeight: height - top - insets.bottom - 8 },
+          {
+            top,
+            right: insets.right + 12,
+            width: menuWidth(fontScale, width),
+            maxHeight: height - top - insets.bottom - 8,
+          },
         ]}
       >
         <ScrollView style={styles.scroll}>
@@ -162,9 +168,11 @@ function ThemePicker() {
           >
             <View style={[styles.swatch, { backgroundColor: theme.color }]}>
               {/* 色だけに頼らず、印でも分かるようにする */}
-              {selected ? <Text style={styles.check}>✓</Text> : null}
+              {selected ? <Text style={styles.check} maxFontSizeMultiplier={LABEL_MAX_SCALE}>
+                  ✓
+                </Text> : null}
             </View>
-            <Text style={styles.themeName}>{theme.label}</Text>
+            <Text style={styles.themeName} maxFontSizeMultiplier={LABEL_MAX_SCALE}>{theme.label}</Text>
           </Pressable>
         );
       })}
@@ -175,7 +183,6 @@ function ThemePicker() {
 const styles = StyleSheet.create({
   panel: {
     position: "absolute",
-    width: 208,
     borderRadius: 12,
     borderWidth: 1,
     borderColor: colors.border,

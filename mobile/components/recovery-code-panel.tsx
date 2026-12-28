@@ -2,6 +2,7 @@ import * as Clipboard from "expo-clipboard";
 import { useState } from "react";
 import { StyleSheet, Switch, Text, View } from "react-native";
 
+import { HEADLINE_MAX_SCALE } from "../src/layout";
 import { Button } from "./button";
 import { colors, useAccent } from "./theme";
 
@@ -21,7 +22,7 @@ export function RecoveryCodePanel({
 
   return (
     <View style={styles.panel}>
-      <Text style={styles.code} selectable>
+      <Text style={styles.code} selectable maxFontSizeMultiplier={HEADLINE_MAX_SCALE}>
         {code}
       </Text>
       <Button
@@ -60,5 +61,5 @@ const styles = StyleSheet.create({
   },
   note: { fontSize: 14, color: colors.muted },
   confirm: { flexDirection: "row", alignItems: "center", gap: 12 },
-  confirmText: { fontSize: 16, color: colors.text },
+  confirmText: { flexShrink: 1, fontSize: 16, color: colors.text },
 });
