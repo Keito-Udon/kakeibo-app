@@ -27,8 +27,8 @@
 
 - [X] T009 quickstart.md の自動の確認を通す(利用者のサーバーは止めず、E2Eは別のポートで行う)
 - [X] T010 `README.md` の仕様の表に029を足す
-- [ ] T011 iPhoneで全画面を確認する(利用者が行う)。指摘を直し、`results.md` に記録する
-- [ ] T012 `docs/requirements/checklist.md` の表示の確認の項目に印を付ける
+- [X] T011 iPhoneで全画面を確認する(利用者が行う)。指摘を直し、`results.md` に記録する
+- [X] T012 `docs/requirements/checklist.md` の表示の確認の項目に印を付ける
 
 ## Dependencies
 
