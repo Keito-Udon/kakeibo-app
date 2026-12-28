@@ -6,6 +6,7 @@ import { isValidDate } from "@/lib/date";
 import { prisma } from "@/lib/db";
 import { getDayExpenses } from "@/lib/expenses";
 import { isGroupMember } from "@/lib/groups";
+import { isDuplicate, parseRequestId } from "@/lib/api/request-id";
 import { logger } from "@/lib/logger";
 import { limiters } from "@/lib/rate-limit";
 import { canModifyRecord } from "@/lib/permissions";
@@ -47,15 +48,37 @@ export async function createExpense({
 }: UserInput<GroupParams>): Promise<Reply> {
   const { groupId } = params;
   await requireRole(userId, groupId);
-  const parsed = expenseInputSchema.safeParse(await readJson(request));
-  if (!parsed.success) throw invalidInput(INPUT_ERROR);
+  const body = await readJson(request);
+  const parsed = expenseInputSchema.safeParse(body);
+  const requestId = parseRequestId(body);
+  if (!parsed.success || !requestId.success) throw invalidInput(INPUT_ERROR);
   // 支払者はグループのメンバーに限る（FR-017）
   if (!(await isGroupMember(parsed.data.paidById, groupId))) throw invalidInput(PAYER_ERROR);
+
+  // 同じ番号の送り直しは、前の記録を今回の内容に直して返す（030 FR-003）。回数の上限には数えない
+  const key = requestId.data ? { groupId, createdById: userId, requestId: requestId.data } : null;
+  const resend = async () => {
+    if (!key) return null;
+    const where = { groupId_createdById_requestId: key };
+    if (!(await prisma.expenseRecord.findUnique({ where }))) return null;
+    const expense = await prisma.expenseRecord.update({ where, data: parsed.data });
+    logger.info("expense.create.repeat", { groupId, expenseId: expense.id, userId });
+    return { status: 201, data: expense };
+  };
+  const repeated = await resend();
+  if (repeated) return repeated;
   if (!limiters.recordCreate.take(userId)) throw rateLimited();
 
-  const expense = await prisma.expenseRecord.create({
-    data: { ...parsed.data, groupId, createdById: userId },
-  });
+  let expense;
+  try {
+    expense = await prisma.expenseRecord.create({
+      data: { ...parsed.data, groupId, createdById: userId, requestId: requestId.data },
+    });
+  } catch (error) {
+    const concurrent = isDuplicate(error) ? await resend() : null;
+    if (concurrent) return concurrent;
+    throw error;
+  }
   logger.info("expense.create", {
     groupId,
     expenseId: expense.id,

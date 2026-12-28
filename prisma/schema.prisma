@@ -119,12 +119,14 @@ model ExpenseRecord {
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
   updatedById   String?
+  requestId     String? // 送信の番号。同じ番号の送り直しは1件にする（030）
 
   group     Group @relation(fields: [groupId], references: [id])
   paidBy    User  @relation("ExpensePaidBy", fields: [paidById], references: [id])
   createdBy User  @relation("ExpenseCreatedBy", fields: [createdById], references: [id])
   updatedBy User? @relation("ExpenseUpdatedBy", fields: [updatedById], references: [id])
 
+  @@unique([groupId, createdById, requestId])
   @@index([groupId, spentOn])
 }
 
@@ -140,12 +142,14 @@ model Deposit {
   updatedById String?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+  requestId   String? // 送信の番号（030）
 
   group     Group @relation(fields: [groupId], references: [id])
   paidBy    User  @relation("DepositPaidBy", fields: [paidById], references: [id])
   createdBy User  @relation("DepositCreatedBy", fields: [createdById], references: [id])
   updatedBy User? @relation("DepositUpdatedBy", fields: [updatedById], references: [id])
 
+  @@unique([groupId, createdById, requestId])
   @@index([groupId, depositedOn])
 }
 
