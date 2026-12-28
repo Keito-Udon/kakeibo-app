@@ -62,7 +62,7 @@ export default function CalendarScreen() {
         ) : null
       }
     >
-      <ErrorNotice error={error} onRetry={reload} />
+      <ErrorNotice error={error} onRetry={reload} stale={Boolean(data)} />
       {!data && !error ? <ActivityIndicator color={accent} /> : null}
       {data && !group ? (
         <>

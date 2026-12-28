@@ -103,6 +103,18 @@ describe("支出（017 US2）", () => {
     expect(calls).toEqual(["PATCH /groups/g1/expenses/e1", "DELETE /groups/g1/expenses/e1"]);
   });
 
+  // 030 FR-003
+  it("追加は送信の番号を送り、編集は送らない", async () => {
+    const { client, bodies } = setup({
+      "POST /groups/g1/expenses": () => json(201, {}),
+      "PATCH /groups/g1/expenses/e1": () => json(200, {}),
+    });
+    await records.saveExpense(client, "g1", draft, undefined, "request-id-000001");
+    await records.saveExpense(client, "g1", draft, "e1", "request-id-000001");
+    expect(bodies[0]).toMatchObject({ requestId: "request-id-000001" });
+    expect(bodies[1]).not.toHaveProperty("requestId");
+  });
+
   it("追加で通信に失敗したら、確認を促す（二重の記録を防ぐ）", async () => {
     const { client } = setup({ "POST /groups/g1/expenses": offline });
     await expect(records.saveExpense(client, "g1", draft)).rejects.toThrow(records.UNCONFIRMED);

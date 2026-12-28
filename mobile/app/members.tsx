@@ -89,7 +89,7 @@ export default function MembersScreen() {
     <Screen title={data ? `「${data.group.name}」のメンバー` : "メンバー"} top>
       <Button title="戻る" variant="link" onPress={() => router.back()} />
       <ErrorNotice error={error} />
-      <ErrorNotice error={loaded.error} onRetry={loaded.reload} />
+      <ErrorNotice error={loaded.error} onRetry={loaded.reload} stale={Boolean(data)} />
       {!data && !loaded.error ? <ActivityIndicator color={accent} /> : null}
       {notice ? <Text style={[styles.notice, { color: accent }]}>{notice}</Text> : null}
       {data?.members.map((member) => {

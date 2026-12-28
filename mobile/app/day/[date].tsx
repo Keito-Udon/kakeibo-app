@@ -20,7 +20,7 @@ export default function DayScreen() {
   return (
     <Screen title={formatDate(date)} subtitle={data ? `合計 ${formatYen(data.total)}` : ""} top>
       <Button title="戻る" variant="link" onPress={() => router.back()} />
-      <ErrorNotice error={error} onRetry={reload} />
+      <ErrorNotice error={error} onRetry={reload} stale={Boolean(data)} />
       {!data && !error ? <ActivityIndicator color={accent} /> : null}
       {data && data.expenses.length === 0 ? (
         <Text style={styles.empty}>この日の支出はありません。</Text>

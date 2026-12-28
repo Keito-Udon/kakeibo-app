@@ -24,7 +24,7 @@ export default function DepositsScreen() {
       top
     >
       <Button title="戻る" variant="link" onPress={() => router.back()} />
-      <ErrorNotice error={error} onRetry={reload} />
+      <ErrorNotice error={error} onRetry={reload} stale={Boolean(data)} />
       {!data && !error ? <ActivityIndicator color={accent} /> : null}
       <Button
         title="入金を記録"

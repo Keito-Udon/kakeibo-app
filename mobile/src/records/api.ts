@@ -57,7 +57,7 @@ export type ExpenseDraft = {
 export type DepositDraft = { amount: string; paidById: string; depositedOn: string; memo: string };
 
 export const UNCONFIRMED =
-  "サーバーにつながりませんでした。記録されたかを一覧で確認してから、もう一度お試しください";
+  "保存できたか分かりません。このままもう一度「保存する」を押してください（二重には記録されません）。画面を閉じた場合は、一覧を確認してください";
 
 const groupPath = (groupId: string) => `/groups/${groupId}`;
 
@@ -115,24 +115,37 @@ async function add(client: Client, path: string, body: unknown) {
   }
 }
 
-async function save(client: Client, path: string, body: unknown, id?: string) {
+// 送信の番号は追加の時だけ送る（030）。同じ番号の送り直しは、サーバーが1件にまとめる
+async function save(client: Client, path: string, body: object, id?: string, requestId?: string) {
   if (id) await client.request("PATCH", `${path}/${id}`, body);
-  else await add(client, path, body);
+  else await add(client, path, { ...body, requestId });
 }
 
-export async function saveExpense(client: Client, groupId: string, draft: ExpenseDraft, id?: string) {
+export async function saveExpense(
+  client: Client,
+  groupId: string,
+  draft: ExpenseDraft,
+  id?: string,
+  requestId?: string,
+) {
   const amount = parseAmount(draft.amount);
   if (!draft.title.trim()) throw new InputError("タイトルを入力してください");
-  await save(client, `${groupPath(groupId)}/expenses`, { ...draft, amount }, id);
+  await save(client, `${groupPath(groupId)}/expenses`, { ...draft, amount }, id, requestId);
 }
 
 export async function deleteExpense(client: Client, groupId: string, id: string) {
   await client.request("DELETE", `${groupPath(groupId)}/expenses/${id}`);
 }
 
-export async function saveDeposit(client: Client, groupId: string, draft: DepositDraft, id?: string) {
+export async function saveDeposit(
+  client: Client,
+  groupId: string,
+  draft: DepositDraft,
+  id?: string,
+  requestId?: string,
+) {
   const amount = parseAmount(draft.amount);
-  await save(client, `${groupPath(groupId)}/deposits`, { ...draft, amount }, id);
+  await save(client, `${groupPath(groupId)}/deposits`, { ...draft, amount }, id, requestId);
 }
 
 export async function deleteDeposit(client: Client, groupId: string, id: string) {

@@ -22,6 +22,7 @@ import {
   saveDeposit,
 } from "../src/records/api";
 import { todayJst } from "../src/records/dates";
+import { newRequestId } from "../src/records/request-id";
 import { useSubmit } from "../src/use-submit";
 
 type Loaded = { members: Member[]; deposit: Deposit | null };
@@ -30,6 +31,7 @@ export default function DepositScreen() {
   const accent = useAccent();
   const { groupId, id } = useLocalSearchParams<{ groupId: string; id?: string }>();
   const [loaded, setLoaded] = useState<Loaded | null>(null);
+  const [requestId] = useState(newRequestId); // 030: この画面からの送り直しは1件になる
   const [draft, setDraft] = useState<DepositDraft>({
     amount: "",
     paidById: "",
@@ -65,7 +67,7 @@ export default function DepositScreen() {
 
   const submit = () =>
     void run(async () => {
-      await saveDeposit(client, groupId, draft, id);
+      await saveDeposit(client, groupId, draft, id, requestId);
       router.back();
     });
 

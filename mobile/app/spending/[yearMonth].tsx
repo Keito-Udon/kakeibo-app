@@ -19,7 +19,7 @@ export default function MembersScreen() {
   return (
     <Screen title={`${formatYearMonth(yearMonth)}の支払額`} top>
       <Button title="戻る" variant="link" onPress={() => router.back()} />
-      <ErrorNotice error={error} onRetry={reload} />
+      <ErrorNotice error={error} onRetry={reload} stale={Boolean(data)} />
       {!data && !error ? <ActivityIndicator color={accent} /> : null}
       {data?.month ? <MemberTotals totals={data.month.memberTotals} /> : null}
     </Screen>

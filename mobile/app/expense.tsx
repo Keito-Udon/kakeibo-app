@@ -22,6 +22,7 @@ import {
 } from "../src/records/api";
 import { todayJst } from "../src/records/dates";
 import { formatYen } from "../src/records/format";
+import { newRequestId } from "../src/records/request-id";
 import { useSubmit } from "../src/use-submit";
 
 type Loaded = { members: Member[]; expense: Expense | null };
@@ -34,6 +35,7 @@ export default function ExpenseScreen() {
     date?: string;
   }>();
   const [loaded, setLoaded] = useState<Loaded | null>(null);
+  const [requestId] = useState(newRequestId); // 030: この画面からの送り直しは1件になる
   const [draft, setDraft] = useState<ExpenseDraft>({
     amount: "",
     title: "",
@@ -71,7 +73,7 @@ export default function ExpenseScreen() {
 
   const submit = () =>
     void run(async () => {
-      await saveExpense(client, groupId, draft, id);
+      await saveExpense(client, groupId, draft, id, requestId);
       router.back();
     });
 
