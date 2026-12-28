@@ -8,7 +8,11 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "db:backup": "tsx scripts/db.ts backup",
+    "db:verify": "tsx scripts/db.ts verify",
+    "db:restore": "tsx scripts/db.ts restore",
+    "db:erase": "tsx scripts/db.ts erase"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",
@@ -32,6 +36,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.5.3",
     "tailwindcss": "^4",
+    "tsx": "^4.23.16",
     "typescript": "^5",
     "vite-tsconfig-paths": "^6.1.1",
     "vitest": "^4.1.11"

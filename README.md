@@ -11,6 +11,7 @@ spec-kitのワークフロー（`.specify/`）を使い、仕様駆動で開発�
 |---|---|
 | 要件定義、利用の場面、チェックシート | [`docs/requirements/`](docs/requirements/requirements.md)（[利用の場面](docs/requirements/usecases.md)、[チェックシート](docs/requirements/checklist.md)） |
 | 全体設計、画面設計（iOSアプリ向け） | [`docs/design/`](docs/design/architecture.md)（[画面](docs/design/screens.md)） |
+| データベースのバックアップと復元の手順 | [`docs/operations/backup.md`](docs/operations/backup.md) |
 | 機能ごとの仕様・計画・タスク | [`specs/`](specs/)（下の表） |
 | 初期の企画メモ（2人向けだった当時のもの） | [`docs/project-plan.md`](docs/project-plan.md) |
 
@@ -44,6 +45,7 @@ spec-kitのワークフロー（`.specify/`）を使い、仕様駆動で開発�
 | [028](specs/028-ci-checks/spec.md) | プッシュ時の自動確認(CI) |
 | [029](specs/029-display-check/spec.md) | 表示の確認と調整 |
 | [030](specs/030-network-check/spec.md) | 通信が遅い時と切れた時の確認 |
+| [031](specs/031-backup-restore/spec.md) | バックアップと復元の手順 |
 
 ## 主な機能
 

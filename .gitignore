@@ -53,3 +53,6 @@ next-env.d.ts
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+# バックアップ（個人の情報を含むので公開しない。031）
+/backups/
